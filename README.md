@@ -2,7 +2,7 @@
 
 Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome can identify a field from star positions, suggest a starting profile and separate stars from diffuse light. You can then recover faint clouds, control the size of the stars and inspect each layer before saving the result.
 
-**[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_0_1_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_0_1.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_0_1.md)
+[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_0_1_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_0_1.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_0_1.md)
 
 | NGC 2264 · stacked image | Skycrome · Cone Nebula recipe |
 |:---:|:---:|
@@ -61,6 +61,7 @@ The catalogue extracts use [AT-HYG and OpenNGC](cataloghi/CREDITI.md) under CC B
 
 ## Project resources
 
+- [Compare the five edits interactively](https://popoloni.github.io/skycrome/#examples) or browse the [website source](https://github.com/popoloni/skycrome/tree/gh-pages).
 - [Read the manual by task](docs/README.md) or [rebuild the PDF](manual/README.md).
 - [Build the iOS distribution and run the test suites](BUILDING.md).
 - Explore the [processing engine](cielo), [mobile editor](mobile-app), [architecture](ARCHITETTURA.md) and [control ranges](REGOLAZIONI.md).
