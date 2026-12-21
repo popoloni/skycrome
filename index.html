@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skycrome — Deep-sky photo editor for iPhone, iPad and desktop</title>
-  <meta name="description" content="Develop stacked astrophotos with Skycrome. Compare five real edits, download Skycrome 3.0.1 for Pythonista or desktop and read the illustrated guide.">
+  <meta name="description" content="Develop stacked astrophotos with Skycrome. Compare five real edits, download Skycrome 3.1.0 for Pythonista or desktop and read the illustrated guide.">
   <meta name="author" content="Enrico Papalini">
   <meta name="theme-color" content="#03060b">
   <link rel="canonical" href="https://popoloni.github.io/skycrome/">
@@ -46,7 +46,7 @@
           <h1 id="headline">Faint light.<br><span>Fine detail.</span></h1>
           <p>Skycrome brings out faint nebulae and spiral arms in your stacked photos. Adjust the stars separately, right down to their size and colour.</p>
           <div class="actions">
-            <a class="pill" href="downloads/Skycrome_3_0_1_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
+            <a class="pill" href="downloads/Skycrome_3_1_0_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
             <a class="text-link" href="#examples">Compare photos <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></a>
           </div>
           <small>iPhone and iPad · Requires Pythonista 3 &nbsp;·&nbsp; <a href="#desktop">Desktop setup</a></small>
@@ -154,18 +154,18 @@
     <section class="section wrap" id="download" aria-labelledby="get-title">
       <img src="assets/icon.svg" alt="" width="58" height="58">
       <h2 id="get-title">Get Skycrome.</h2>
-      <p class="intro">Skycrome is free. On iPhone and iPad you’ll need <strong>Pythonista 3</strong> separately. The controls are in Italian and the illustrated English guide uses the same labels.</p>
+      <p class="intro">Skycrome is free. On iPhone and iPad you’ll need <strong>Pythonista 3</strong> separately. Switch between English and Italian in <strong>… → Language</strong>. The illustrated guide shows the Italian controls.</p>
       <div class="actions">
-        <a class="pill" href="downloads/Skycrome_3_0_1_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
+        <a class="pill" href="downloads/Skycrome_3_1_0_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
         <a class="text-link" href="downloads/Skycrome_Guide_3_0_1.pdf" target="_blank" rel="noopener">User guide (PDF) <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
-      <small>Skycrome 3.0.1 &nbsp;·&nbsp; iOS ZIP, 5.7 MB &nbsp;·&nbsp; <a href="downloads/SHA256SUMS.txt" download>SHA-256</a></small>
+      <small>Skycrome 3.1.0 &nbsp;·&nbsp; iOS ZIP, 5.8 MB &nbsp;·&nbsp; <a href="downloads/SHA256SUMS.txt" download>SHA-256</a></small>
       <div class="instructions">
         <h3>Getting started</h3>
         <p>Try the included Monkey Head Nebula first, or download the <a href="https://github.com/popoloni/skycrome/tree/main/examples">five photographs and their settings</a> from pages 38–47 of the guide.</p>
         <details>
           <summary>Install on iPhone or iPad</summary>
-          <p>Unzip the iOS download in Files. Copy the entire <code>Skycrome_3_0_1</code> folder into Pythonista 3. If you use iCloud, wait for the files to finish downloading.</p>
+          <p>Unzip the iOS download in Files. Copy the entire <code>Skycrome_3_1_0</code> folder into Pythonista 3. If you use iCloud, wait for the files to finish downloading.</p>
           <p>Open <code>mobile-app/main.py</code> and tap Run. Leave the script running while you edit. To use the classic interface instead, stop the script and run <code>Skycrome_v2_5_0.py</code>.</p>
         </details>
         <details id="desktop">
@@ -177,12 +177,12 @@ python mobile-app/main.py</code></pre>
         </details>
         <details>
           <summary>Make your first edit</summary>
-          <p>With the Monkey Head Nebula open, set <strong>Luce → Toni → Gamma</strong> to <strong>1.12</strong>. Wait for <strong>Sviluppo completato</strong>, then tap the split rectangle beside the object name and drag the divider.</p>
-          <p>Switch between <strong>Finale</strong>, <strong>Diffuso</strong> and <strong>Stelle</strong> to inspect the result and both layers. Save with <strong>Esporta → Salva in archivio</strong>.</p>
+          <p>With the Monkey Head Nebula open, set <strong>Light → Tones → Gamma</strong> to <strong>1.12</strong>. Wait for <strong>Processing complete</strong>, then tap the split rectangle beside the object name and drag the divider.</p>
+          <p>Switch between <strong>Final</strong>, <strong>Diffuse</strong> and <strong>Stars</strong> to inspect the result and both layers. Save with <strong>Export → Save to archive</strong>.</p>
         </details>
         <details>
           <summary>Open your own image</summary>
-          <p>Tap <strong>Apri</strong> to open a stacked image or a developed photo. Use <strong>File</strong> for TIFF and FITS to avoid photo library conversion. The editor works on one image at a time.</p>
+          <p>Tap <strong>Open</strong> to open a stacked image or a developed photo. Use <strong>Files</strong> for TIFF and FITS to avoid photo library conversion. The editor works on one image at a time.</p>
           <p>The editor limits the long edge to 2048 pixels. Choose 1280 before opening a file if memory is tight. Exports use the working resolution, so keep your original.</p>
         </details>
         <details>
