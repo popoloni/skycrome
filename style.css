@@ -67,13 +67,18 @@ nav { height: var(--nav); gap: clamp(26px,3vw,48px) }
 small { display: block; color: #b2bccc; font-size: 13px; line-height: 1.55; margin-top: 20px; letter-spacing: -.006em }
 #overview {
   isolation: isolate; position: relative; overflow: hidden;
-  background-color: #06070d;
-  background-image: linear-gradient(0deg,var(--bg),transparent 14%),
-    linear-gradient(90deg,rgba(1,4,10,.88),rgba(4,6,16,.73) 35%,rgba(4,6,18,.03) 54%,rgba(2,7,16,.38)),
-    url(assets/galaxy.webp);
-  background-repeat:no-repeat;
-  background-size:cover,cover,cover;
-  background-position:center,center,center 50%;
+  background-color: var(--bg);
+}
+.hero-photo {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+.hero-photo img {
+  width: 100%; height: 100%; object-fit: cover; margin-left: 6%;
+}
+.hero-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg,var(--bg),transparent 14%),
+              linear-gradient(90deg,var(--bg) 6%,#030610aa 40%,#04061208 53%,#02071066);
 }
 .hero {
   display: grid; grid-template-columns: 58% 42%; align-items: center;
@@ -220,12 +225,16 @@ footer .wrap div { gap: 22px; flex-wrap: wrap }
   .intro { font-size:17px }
 }
 @media (max-width: 700px) {
-  #overview {
-    background: linear-gradient(0deg,var(--bg),transparent 13%),
-                linear-gradient(#01040a9e,#01040ac9 34%,#01040a10 62%),
-                url(assets/galaxy.webp) 50% 50% / cover no-repeat;
+  /* Anchor the nucleus between the copy and the phone as the text wraps. */
+  .hero-photo { position: relative; width: 100vw; height: clamp(100px,28vw,140px) }
+  .hero-photo img, .hero-photo::after {
+    position: absolute; inset: 50% 0 auto; height: 960px; transform: translateY(-48%);
   }
-  .hero { display:flex; flex-direction:column; text-align:center; gap:44px; padding: 62px 0 56px }
+  .hero-photo img { margin-left: 0 }
+  .hero-photo::after {
+    background: linear-gradient(var(--bg),#01040a75 12%,#01040ab8 39%,transparent 48%,#01040a33 65%,var(--bg));
+  }
+  .hero { display:flex; flex-direction:column; text-align:center; padding: 62px 0 56px }
   .pitch { padding:0 }
   h1 { font-size: clamp(40px,11.9vw,67px); letter-spacing: -.054em; line-height: 1.04 }
   .pitch p { margin:20px auto 24px; font-size: clamp(17px,4.4vw,20px); max-width: 21.4em; text-wrap:balance }

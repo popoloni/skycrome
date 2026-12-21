@@ -11,13 +11,12 @@
   <meta property="og:title" content="Skycrome — Faint light. Fine detail.">
   <meta property="og:description" content="Bring out faint nebulae and spiral arms while adjusting stars separately. See five before-and-after photographs.">
   <meta property="og:url" content="https://popoloni.github.io/skycrome/">
-  <meta property="og:image" content="https://popoloni.github.io/skycrome/assets/galaxy.webp">
-  <meta property="og:image:alt" content="The Triangulum Galaxy developed in Skycrome">
+  <meta property="og:image" content="https://popoloni.github.io/skycrome/assets/andromeda-1920.webp">
+  <meta property="og:image:alt" content="The Andromeda Galaxy (M31)">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="preload" href="assets/galaxy.webp" as="image">
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=m31">
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -52,6 +51,12 @@
           </div>
           <small>iPhone and iPad · Requires Pythonista 3 &nbsp;·&nbsp; <a href="#desktop">Desktop setup</a></small>
         </div>
+        <picture class="hero-photo">
+          <source media="(max-width: 700px)" srcset="assets/andromeda-portrait.webp">
+          <img src="assets/andromeda-1920.webp" alt="" fetchpriority="high"
+               srcset="assets/andromeda-1920.webp 1920w, assets/andromeda-3705.webp 3705w"
+               sizes="(max-width: 1200px) 1200px, 100vw">
+        </picture>
         <div class="phone">
           <div class="glass">
             <div class="status" aria-hidden="true">
