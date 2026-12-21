@@ -533,7 +533,9 @@ function link(id,name,label=name){
 function help(){
  sheet('Skycrome '+$('about').querySelector('span').textContent,p(tr('Apri uno stack da File o Foto. Tocca il nome del campo per controllare il riconoscimento e il tipo di immagine.')),
  hasNative&&p(tr('Foto avvia il caricamento solo dopo la scelta. Se un pannello di Pythonista sparisce, tocca Annulla e riprova con Foto o File dalla pagina.')),
- head(tr('Regolazioni')),p(tr('Tocca il profilo per cambiarlo o per usare un solo modulo. Trascina un cursore per una simulazione immediata e tocca il numero per inserire un valore preciso.')),
+ head(tr('Regolazioni')),
+ p(tr('Le foto si aprono con Auto Classic. Nel profilo puoi provare Auto Adaptive per usare regolazioni suggerite da esempi simili. La percentuale misura la somiglianza con gli esempi.')),
+ p(tr('Tocca il profilo per cambiarlo o per usare un solo modulo. Trascina un cursore per una simulazione immediata e tocca il numero per inserire un valore preciso.')),
  p(tr('Quando rilasci il cursore, il motore ricalcola la foto in background. Puoi continuare a modificare. Il punto verde indica il risultato definitivo. L’esportazione usa sempre il motore completo.')),
  head(tr('Esame della foto')),p(tr('Pizzica o tocca due volte per ingrandire. Usa il confronto e trascina il divisore. Tocca il livello desiderato per isolare stelle e nebulosità. La mappa è disponibile se il campo è risolto.')),
  head(tr('Archivio locale')),p(tr('Esporta prima di cambiare immagine per conservare le modifiche. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.')),
@@ -574,6 +576,48 @@ window.addEventListener('drop',e=>{
  e.preventDefault();const file=e.dataTransfer.files[0];if(file&&!locked&&!modal.open)guard(()=>load('file',file));
 });
 function suggestion(){return el('p',tr('Consigliato · {profile}',{profile:tr(desc.suggested)})+'\n'+tr(desc.reason),'info')}
+// Adaptive suggestions are precomputed for this field and its current interpretation.
+// Commit a regular, editable recipe only when requested. No mode follows the next file.
+function autoChoices(d){
+ const a=d.adaptive;
+ const level={target:tr('Stesso soggetto'),family:tr('Stessa famiglia'),global:tr('Campi simili')}[a?.level];
+ const score=a?.confidence;
+ const validScore=Number.isFinite(score)&&score>=0&&score<=1;
+ const proposal=a?.accepted===true&&a.reason==='matched'&&level&&validScore?a.options:null;
+ const percent=validScore&&score.toLocaleString(i18n.language,{style:'percent',maximumFractionDigits:1});
+ const why={
+  no_model:tr('Modello assente. Usa Auto Classic.'),
+  no_match:tr('Nessun esempio compatibile. Usa Auto Classic.'),
+  low_confidence:percent?tr('Somiglianza {score}. Pochi esempi simili. Usa Auto Classic.',{score:percent}):
+   tr('Somiglianza insufficiente. Usa Auto Classic.'),
+  unsupported:tr('Tipo di immagine non supportato. Usa Auto Classic.'),
+  invalid_model:tr('Modello non valido. Usa Auto Classic.'),
+  unvalidated:tr('Suggerimento non ancora convalidato. Usa Auto Classic.')
+ };
+ const detail=proposal?level+' · '+tr('Somiglianza {score}',{score:percent}):
+  (why[a?.reason]||(a?why.invalid_model:why.no_model));
+ const profile=d.suggested;
+ function choice(id,glyph,name,hint,settings,feedback){
+  const item=row(glyph,name,hint,()=>{
+   if(!settings||d!==desc){close();return}
+   revise({...recipe,profile,module:null,options:clone(settings)});
+   notify(feedback);
+  });
+  item.id=id;
+  item.disabled=!settings;
+  if(settings&&!recipe.module&&recipe.profile===profile&&eq(recipe.options,settings)){
+   item.setAttribute('aria-current','true');
+   item.lastElementChild.replaceWith(icon('mark'));
+  }
+  return item;
+ }
+ return [
+  choice('autoClassic','magic','Auto Classic',tr('Usa suggerimento automatico'),
+         d.profiles[profile],'Auto Classic selezionato'),
+  choice('autoAdaptive','star','Auto Adaptive · beta',detail,
+         proposal,'Auto Adaptive selezionato')
+ ];
+}
 on('profile',()=>{
  const prof=options(Object.keys(desc.profiles).map(v=>[v,tr(v)]),recipe.profile);
  const mod=el('select');
@@ -586,10 +630,10 @@ on('profile',()=>{
   const o=module?desc.module_options[profile][module]:desc.profiles[profile];
   revise({...recipe,profile,module,options:clone(o)});
  }
- sheet(tr('Profilo e modalità'),suggestion(),field(tr('Profilo'),prof),field(tr('Modalità'),mod),
-  p(tr('Cambiare profilo o modulo ripristina le regolazioni di partenza. Puoi annullare la modifica.')),
-  button(tr('Applica profilo'),()=>apply(prof.value,mod.value||null)),
-  button(tr('Usa suggerimento automatico'),()=>apply(desc.suggested,null),'box'));
+ sheet(tr('Profilo e modalità'),suggestion(),...autoChoices(desc),
+  p(tr('Ogni scelta sostituisce le regolazioni correnti. Puoi annullare la modifica.')),
+  field(tr('Profilo'),prof),field(tr('Modalità'),mod),
+  button(tr('Applica profilo'),()=>apply(prof.value,mod.value||null)));
 });
 const tri=v=>v==='auto'?null:v==='yes';
 on('inspect',()=>{

@@ -1,0 +1,210 @@
+{
+  "action": "fit",
+  "cases": [
+    {
+      "adaptive": 0.0,
+      "classic": 0.05705497883395393,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 0.0,
+        "reference_clip": 0.0,
+        "reference_stars": 2048,
+        "star_retention": 1.0
+      },
+      "id": "NGC2174",
+      "level": "target",
+      "method": "label",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "NGC2174",
+      "trials": 2
+    },
+    {
+      "adaptive": 0.0,
+      "classic": 0.21339652297623737,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 4.2064779760831685e-06,
+        "reference_clip": 4.2064779760831685e-06,
+        "reference_stars": 1559,
+        "star_retention": 1.0
+      },
+      "id": "M33",
+      "level": "target",
+      "method": "label",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "M33",
+      "trials": 2
+    },
+    {
+      "adaptive": 0.0,
+      "classic": 0.22800380816823318,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 2.2605613425925925e-06,
+        "reference_clip": 2.2605613425925925e-06,
+        "reference_stars": 2046,
+        "star_retention": 1.0
+      },
+      "id": "NGC2264",
+      "level": "target",
+      "method": "label",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "NGC2264",
+      "trials": 2
+    },
+    {
+      "adaptive": 0.0,
+      "classic": 0.1679200774677876,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 0.0,
+        "reference_clip": 0.0,
+        "reference_stars": 2046,
+        "star_retention": 1.0
+      },
+      "id": "IC443",
+      "level": "target",
+      "method": "label",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "IC443",
+      "trials": 2
+    },
+    {
+      "adaptive": 0.0,
+      "classic": 0.20006236967233323,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 6.170220713797814e-06,
+        "reference_clip": 6.170220713797814e-06,
+        "reference_stars": 2048,
+        "star_retention": 1.0
+      },
+      "id": "M42",
+      "level": "target",
+      "method": "label",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "M42",
+      "trials": 2
+    }
+  ],
+  "cross_validation": {
+    "family/emission/0/0": {
+      "checks": [
+        {
+          "id": "NGC2174",
+          "reason": "no_match",
+          "target": "NGC2174"
+        },
+        {
+          "id": "NGC2264",
+          "reason": "no_match",
+          "target": "NGC2264"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "family/emission/1/1": {
+      "checks": [
+        {
+          "id": "M42",
+          "reason": "no_match",
+          "target": "M42"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "family/galaxy/0/0": {
+      "checks": [
+        {
+          "id": "M33",
+          "reason": "no_match",
+          "target": "M33"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "family/remnant/0/0": {
+      "checks": [
+        {
+          "id": "IC443",
+          "reason": "no_match",
+          "target": "IC443"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "global/0/0": {
+      "checks": [
+        {
+          "id": "NGC2174",
+          "reason": "low_confidence",
+          "target": "NGC2174"
+        },
+        {
+          "id": "M33",
+          "reason": "low_confidence",
+          "target": "M33"
+        },
+        {
+          "id": "NGC2264",
+          "reason": "no_match",
+          "target": "NGC2264"
+        },
+        {
+          "id": "IC443",
+          "reason": "no_match",
+          "target": "IC443"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "global/1/1": {
+      "checks": [
+        {
+          "id": "M42",
+          "reason": "no_match",
+          "target": "M42"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    }
+  },
+  "engine": "2.5.0",
+  "fallback_count": 0,
+  "model_rows": 5,
+  "passed": true,
+  "test_targets": 0,
+  "transfer": []
+}

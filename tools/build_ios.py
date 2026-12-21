@@ -12,7 +12,8 @@ SESSION = ROOT / 'mobile-app' / 'skymobile' / 'session.py'
 VERSION = next(ast.literal_eval(n.value) for n in ast.parse(SESSION.read_bytes()).body
                if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'VERSION')
 PREFIX = 'Skycrome_' + VERSION.replace('.', '_')
-DOWNLOAD = ROOT / 'downloads' / (PREFIX + '_iOS.zip')
+BETA = '-beta' in VERSION
+DOWNLOAD = ROOT / ('experimental' if BETA else 'downloads') / (PREFIX + '_iOS.zip')
 # The illustrated guide has its own release cycle.
 GUIDE = 'docs/Skycrome_Guide_3_0_1.pdf'
 FILES = ROOT / 'tools' / 'ios-files.txt'
@@ -35,6 +36,13 @@ def sources(include_pdf=True):
         if not path.resolve().is_relative_to(ROOT) or path.is_symlink() or not path.is_file():
             raise ValueError('Missing or unsafe source ' + name)
         data = path.read_bytes()
+        if BETA and name == 'tools/ios/README.md':
+            heading = (f'# Skycrome {VERSION} for Pythonista\n\n'
+                       'Experimental build. Keep the stable folder. Choose Profile → Auto Adaptive '
+                       'to try a suggestion for this image. Every image opens in Auto Classic.\n\n'
+                       'Versione sperimentale. Mantieni la cartella stabile. Scegli Profilo → '
+                       'Auto Adaptive per provare un suggerimento. Ogni foto si apre in Auto Classic.\n')
+            data = heading.encode('utf-8') + data.partition(b'\n')[2]
         if name.endswith('.py'):
             ast.parse(data, filename=name, feature_version=(3, 10))
         yield 'README.md' if name == 'tools/ios/README.md' else name, data

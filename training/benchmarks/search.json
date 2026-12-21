@@ -1,0 +1,134 @@
+{
+  "action": "fit",
+  "cases": [
+    {
+      "adaptive": 0.05705497883395393,
+      "classic": 0.05705497883395393,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 0.0,
+        "reference_clip": 0.0,
+        "reference_stars": 2048,
+        "star_retention": 1.0
+      },
+      "id": "NGC2174",
+      "level": "classic",
+      "passed": true,
+      "reason": "unvalidated",
+      "similarity": 0.2034,
+      "split": "test",
+      "target": "NGC2174"
+    },
+    {
+      "adaptive": 0.18598990702402265,
+      "classic": 0.21339652297623737,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 1.2018508503094765e-06,
+        "reference_clip": 4.2064779760831685e-06,
+        "reference_stars": 1559,
+        "star_retention": 1.0
+      },
+      "id": "M33",
+      "level": "target",
+      "method": "search",
+      "passed": true,
+      "reason": "matched",
+      "similarity": 1.0,
+      "split": "train",
+      "target": "M33",
+      "trials": 12
+    },
+    {
+      "adaptive": 0.22800380816823318,
+      "classic": 0.22800380816823318,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 2.0093878600823047e-06,
+        "reference_clip": 2.2605613425925925e-06,
+        "reference_stars": 2046,
+        "star_retention": 1.0
+      },
+      "id": "NGC2264",
+      "level": "classic",
+      "passed": true,
+      "reason": "no_match",
+      "similarity": 0.0,
+      "split": "test",
+      "target": "NGC2264"
+    },
+    {
+      "adaptive": 0.1679200774677876,
+      "classic": 0.1679200774677876,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 1.5070408950617283e-06,
+        "candidate_clip": 1.5070408950617283e-06,
+        "reference_clip": 0.0,
+        "reference_stars": 2046,
+        "star_retention": 1.0
+      },
+      "id": "IC443",
+      "level": "classic",
+      "passed": true,
+      "reason": "no_match",
+      "similarity": 0.0,
+      "split": "test",
+      "target": "IC443"
+    },
+    {
+      "adaptive": 0.20006236967233323,
+      "classic": 0.20006236967233323,
+      "guards": {
+        "added_black": 0.0,
+        "added_clip": 0.0,
+        "candidate_clip": 1.6676272199453551e-06,
+        "reference_clip": 6.170220713797814e-06,
+        "reference_stars": 2048,
+        "star_retention": 1.0
+      },
+      "id": "M42",
+      "level": "classic",
+      "passed": true,
+      "reason": "no_match",
+      "similarity": 0.0,
+      "split": "test",
+      "target": "M42"
+    }
+  ],
+  "cross_validation": {
+    "family/galaxy/0/0": {
+      "checks": [
+        {
+          "id": "M33",
+          "reason": "no_match",
+          "target": "M33"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    },
+    "global/0/0": {
+      "checks": [
+        {
+          "id": "M33",
+          "reason": "no_match",
+          "target": "M33"
+        }
+      ],
+      "enabled": false,
+      "evaluated_targets": 0,
+      "mean_relative_gain": 0.0
+    }
+  },
+  "engine": "2.5.0",
+  "fallback_count": 4,
+  "model_rows": 1,
+  "passed": true,
+  "test_targets": 4,
+  "transfer": []
+}

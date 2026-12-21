@@ -13,6 +13,8 @@ from cielo.algorithms.tone import _display_parameters, _render_linear_layers
 from cielo.arrays import _luma
 from cielo.controls import _IOS_MODULES
 from cielo.presets import _DEMO_EXTRAS
+from cielo.learning.features import extract_features
+from cielo.learning.predictor import fallback, suggest
 
 
 def read_mobile(path, staging, max_side=2048):
@@ -105,6 +107,7 @@ class Frame:
         self.rgb = rgb
         self.info = info
         self.plate = plate
+        self._adaptive_cache = {}
         self.stem = Path(str(stem).replace('\\', '/')).name or 'Foto'
         self._parked = False
 
@@ -150,6 +153,21 @@ class Frame:
             raise ValueError('Tipo di fotogramma non valido.')
         return api.select_frame_type(deepcopy(self.info), linear, mosaic)
 
+    def features(self, info):
+        return extract_features(self.rgb, dict(info, arcsec_per_pixel=self.plate.get('arcsec_per_pixel')))
+
+    def _adaptive(self, info, base):
+        # One small cached suggestion per interpretation, no work on slider events.
+        key = (info['linear'], info.get('mosaic_estimate'), info['suggested_profile'])
+        if key not in self._adaptive_cache:
+            try:
+                result = suggest(self.features(info), base)
+                _options(base, info['linear'], None, result['options'])
+            except (ValueError, ArithmeticError, MemoryError):
+                result = fallback(base, 'unsupported')
+            self._adaptive_cache[key] = result
+        return deepcopy(self._adaptive_cache[key])
+
     def describe(self, linear=None, mosaic=None):
         """Genera una bozza autonoma e serializzabile senza rileggere i pixel."""
         info = self._type(linear, mosaic)
@@ -179,6 +197,7 @@ class Frame:
             rms_px=scan.get('rms_px'), check_count=int(scan.get('check_count') or 0),
             format=info.get('source_format') or info.get('format', 'RGB'), bits=int(info.get('bits', 8)),
             reason=info['suggestion_reason'], suggested=info['suggested_profile'],
+            adaptive=self._adaptive(info, profiles[info['suggested_profile']]),
             profiles=profiles, fields=fields, modules=list(_IOS_MODULES),
             module_options=module_options, module_fields=module_fields,
             outputs=outputs, available=available, warnings=warnings,

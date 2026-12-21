@@ -21,7 +21,7 @@ from .diagnostics import _Journal, _journal_memory, complete_log
 from .model import Frame
 from . import native
 
-VERSION = '3.1.0'
+VERSION = '3.2.0-beta1'
 DEMO = Path(__file__).resolve().parents[1] / 'demo'
 LAYERS = ('final', 'diffuse', 'stars')
 NO_PRODUCTS = dict(compare=False, layers=False, png16=False, master=False, solve=False)

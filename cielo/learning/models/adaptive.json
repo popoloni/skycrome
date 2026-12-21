@@ -1,0 +1,294 @@
+{
+  "engine": "2.5.0",
+  "examples": [
+    {
+      "features": {
+        "family": "emission",
+        "filter": "unknown",
+        "instrument": "unknown",
+        "linear": false,
+        "mosaic": false,
+        "profile": "Nebulosa intensa",
+        "target": "NGC2174",
+        "values": [
+          0.559119,
+          0.604099,
+          0.448026,
+          0.513902,
+          0.204424,
+          0.644349,
+          0.398082,
+          0.483871,
+          0.542797,
+          0.720524,
+          0.781274,
+          0.371179,
+          0.0,
+          0.0,
+          0.499921,
+          0.5,
+          0.36,
+          0.5625
+        ]
+      },
+      "settings": {
+        "advanced": {
+          "faint_lift": 15,
+          "preserve_faint": 30,
+          "protect_stars": 35,
+          "sky_denoise": 25,
+          "sky_softness": 25
+        },
+        "noise_amount": 0.9
+      }
+    },
+    {
+      "features": {
+        "family": "galaxy",
+        "filter": "unknown",
+        "instrument": "unknown",
+        "linear": false,
+        "mosaic": false,
+        "profile": "Galassia / equilibrato",
+        "target": "M33",
+        "values": [
+          0.404128,
+          0.718606,
+          0.597375,
+          0.574699,
+          0.291344,
+          0.344969,
+          0.392947,
+          0.030303,
+          0.372435,
+          0.628627,
+          0.691,
+          0.0,
+          0.0,
+          0.0,
+          0.40112,
+          0.456476,
+          0.456476,
+          1.0
+        ]
+      },
+      "settings": {
+        "advanced": {
+          "faint_lift": 30,
+          "highlights": 22,
+          "local_large": 38,
+          "local_medium": 42,
+          "local_small": 16,
+          "protect_stars": 30,
+          "sat_blue": 16,
+          "sky_denoise": 20,
+          "sky_softness": 25,
+          "star_color": 117,
+          "star_light": 88,
+          "star_size": 86,
+          "temperature": -22,
+          "tint": 8,
+          "vibrance": 38
+        },
+        "diffuse_finish": {
+          "rgb": [
+            30,
+            65,
+            145,
+            202
+          ]
+        }
+      }
+    },
+    {
+      "features": {
+        "family": "emission",
+        "filter": "unknown",
+        "instrument": "unknown",
+        "linear": false,
+        "mosaic": false,
+        "profile": "Emissione adattiva",
+        "target": "NGC2264",
+        "values": [
+          0.555925,
+          0.479075,
+          0.439119,
+          0.484391,
+          0.170511,
+          0.64128,
+          0.422569,
+          0.755725,
+          0.536356,
+          0.702095,
+          0.801491,
+          0.135135,
+          1.0,
+          1.0,
+          0.499933,
+          0.5,
+          0.36,
+          0.5625
+        ]
+      },
+      "settings": {
+        "advanced": {
+          "faint_lift": 65,
+          "local_medium": 30,
+          "local_small": 25,
+          "preserve_faint": 35,
+          "protect_stars": 25,
+          "red_hue": -4,
+          "sat_cyan": 10,
+          "sat_red": 12,
+          "sky_denoise": 25,
+          "sky_softness": 45,
+          "star_light": 91,
+          "star_size": 89,
+          "suppress_green": 25
+        },
+        "diffuse_finish": {
+          "rgb": [
+            31,
+            76,
+            144,
+            198
+          ]
+        }
+      }
+    },
+    {
+      "features": {
+        "family": "remnant",
+        "filter": "unknown",
+        "instrument": "unknown",
+        "linear": false,
+        "mosaic": false,
+        "profile": "Emissione adattiva",
+        "target": "IC443",
+        "values": [
+          0.558977,
+          0.525761,
+          0.413568,
+          0.482268,
+          0.170511,
+          0.637975,
+          0.296656,
+          0.735537,
+          0.563471,
+          0.720524,
+          0.775244,
+          0.488455,
+          1.0,
+          0.0,
+          0.499956,
+          0.5,
+          0.36,
+          0.5625
+        ]
+      },
+      "settings": {
+        "advanced": {
+          "faint_lift": 34,
+          "fine_detail": 25,
+          "halo_reduction": 40,
+          "local_medium": 38,
+          "local_small": 45,
+          "protect_stars": 30,
+          "ring_guard": 35,
+          "sat_red": -8,
+          "sky_denoise": 30,
+          "sky_target": 24,
+          "star_light": 88,
+          "star_size": 84
+        },
+        "diffuse_finish": {
+          "rgb": [
+            32,
+            70,
+            141,
+            197
+          ]
+        }
+      }
+    },
+    {
+      "features": {
+        "family": "emission",
+        "filter": "unknown",
+        "instrument": "vespera-passenger",
+        "linear": true,
+        "mosaic": true,
+        "profile": "Campo automatico · M42",
+        "target": "M42",
+        "values": [
+          0.459316,
+          0.39043,
+          0.830129,
+          0.349277,
+          0.444398,
+          0.323646,
+          0.710238,
+          0.2,
+          0.365639,
+          0.348048,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.679729,
+          0.388535,
+          0.571429,
+          0.476562
+        ]
+      },
+      "settings": {
+        "advanced": {
+          "faint_lift": 55,
+          "highlights": 64,
+          "local_medium": 45,
+          "local_small": 35,
+          "protect_stars": 30,
+          "ring_guard": 35,
+          "sat_blue": 18,
+          "sat_cyan": 15,
+          "sky_softness": 45,
+          "sky_target": 21,
+          "star_light": 93,
+          "star_size": 91,
+          "temperature": -8,
+          "vibrance": 22
+        },
+        "diffuse_finish": {
+          "rgb": [
+            32,
+            69,
+            132,
+            190
+          ]
+        }
+      }
+    }
+  ],
+  "features": [
+    "sky",
+    "span",
+    "gradient",
+    "noise",
+    "chroma_noise",
+    "red_excess",
+    "blue_excess",
+    "red_coverage",
+    "bright_fraction",
+    "peak_density",
+    "sharpness",
+    "clipping",
+    "wide_core",
+    "mixed_emission",
+    "scale",
+    "width",
+    "height",
+    "aspect"
+  ],
+  "schema": "skycrome-neighbours-v1",
+  "transfer": []
+}

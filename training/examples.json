@@ -1,0 +1,37 @@
+[
+  {
+    "id": "NGC2174",
+    "target": "NGC2174",
+    "input": "../mobile-app/demo/NGC2174.png",
+    "reference": "../examples/NGC2174/final.png",
+    "recipe": "../examples/NGC2174/recipe.json"
+  },
+  {
+    "id": "M33",
+    "target": "M33",
+    "input": "../examples/M33/input.jpg",
+    "reference": "../examples/M33/final.png",
+    "recipe": "../examples/M33/recipe.json"
+  },
+  {
+    "id": "NGC2264",
+    "target": "NGC2264",
+    "input": "../examples/NGC2264/input.webp",
+    "reference": "../examples/NGC2264/final.png",
+    "recipe": "../examples/NGC2264/recipe.json"
+  },
+  {
+    "id": "IC443",
+    "target": "IC443",
+    "input": "../examples/IC443/input.webp",
+    "reference": "../examples/IC443/final.png",
+    "recipe": "../examples/IC443/recipe.json"
+  },
+  {
+    "id": "M42",
+    "target": "M42",
+    "input": "../examples/M42/input.tif",
+    "reference": "../examples/M42/final.png",
+    "recipe": "../examples/M42/recipe.json"
+  }
+]

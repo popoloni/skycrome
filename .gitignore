@@ -28,3 +28,8 @@ Thumbs.db
 .env.*
 /node_modules/
 /Prove-*/
+
+# Local training inputs, external references, fits and intermediate renders
+/private-training/
+/training/private/
+/training/runs/

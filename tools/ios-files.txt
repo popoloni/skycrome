@@ -56,6 +56,10 @@ cielo/formats/reader.py
 cielo/formats/tiff.py
 cielo/i18n.py
 cielo/journal.py
+cielo/learning/__init__.py
+cielo/learning/features.py
+cielo/learning/models/adaptive.json
+cielo/learning/predictor.py
 cielo/locales/__init__.py
 cielo/locales/classic.py
 cielo/locales/cli.py
