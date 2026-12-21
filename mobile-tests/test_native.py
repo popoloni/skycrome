@@ -1,0 +1,178 @@
+"""Lettura reale delle immagini con selettori Pythonista simulati."""
+from io import BytesIO
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+from zipfile import ZipFile
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'mobile-app'), str(ROOT)]
+
+from cielo import api
+from cielo.ui import pythonista
+from skymobile import native
+
+
+class NativeBridge(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.work = self.root / 'staging'
+        self.first = self.root / 'risultato.png'
+        self.second = self.root / 'stelle.png'
+        self.first.write_bytes(b'primo')
+        self.second.write_bytes(b'secondo')
+        self.progress = Mock()
+        self.thread = Mock()
+        self.thread.isMainThread.return_value = False
+        self.pick = Mock()
+        self.asset = Mock()
+        self.create = Mock()
+        self.send = Mock()
+        modules = dict(console=SimpleNamespace(open_in=self.send),
+                       dialogs=SimpleNamespace(pick_document=self.pick),
+                       ui=SimpleNamespace(Image=SimpleNamespace(from_data=Mock())),
+                       photos=SimpleNamespace(pick_asset=self.asset, create_image_asset=self.create),
+                       objc_util=SimpleNamespace(ObjCClass=Mock(return_value=self.thread),
+                                                 on_main_thread=lambda func:func))
+        for mock in (patch.dict(sys.modules, modules),
+                     patch.object(pythonista, '_IOS_SETTLE', 0),
+                     patch.object(pythonista, '_IOS_LAST_CLOSE', [0.])):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def test_optional_imports_and_thread_guard(self):
+        self.assertTrue(native.available())
+        with patch.dict(sys.modules, {'photos':None}):
+            self.assertFalse(native.available())
+            with self.assertRaises(RuntimeError):
+                native.load('photo', self.work, 1280, self.progress)
+            with self.assertRaises(RuntimeError):
+                native.share([self.first], 'share')
+        self.thread.isMainThread.return_value = True
+        with self.assertRaises(RuntimeError):
+            native.load('file', self.work, 1280, self.progress)
+        with self.assertRaises(RuntimeError):
+            native.share([self.first], 'photo')
+        for func in (self.create, self.send, self.asset, self.pick):
+            func.assert_not_called()
+
+    def test_tiff_from_file_preserves_16_bit_and_matches_classic(self):
+        original = self.root / 'Orione à Milano.tif'
+        signal = (np.arange(180*360*3).reshape(180,360,3) % 4096).astype('float32') / 65535.
+        api.save_tiff16(signal, original)
+        self.pick.return_value = str(original).encode()
+        before = original.read_bytes()
+        for side in (2048, 128):
+            rgb, info, stem = native.load('file', self.work, side, self.progress)
+            self.pick.assert_called_with(types=['public.data'])
+            self.assertEqual(stem, original.stem)
+            self.assertEqual(info['bits'], 16)
+            expected, meta = pythonista._ios_read_sized(original, self.work, side)
+            np.testing.assert_array_equal(rgb, expected)
+            self.assertEqual(info, meta)
+            if side == 2048:
+                np.testing.assert_array_equal(rgb, signal)
+        self.assertEqual(before, original.read_bytes())
+        self.assertTrue(self.progress.called)
+        self.asset.assert_not_called()
+
+    def test_light_mode_warns_and_invalid_tiff_keeps_its_error(self):
+        source = self.root / 'Vespera.tif'
+        api.save_tiff16(np.zeros((48,96,3), np.float32), source)
+        self.pick.return_value = str(source)
+        _, info, _ = native.load('file', self.work, 1280, self.progress)
+        self.assertIn('1280 px', info['warnings'][-1])
+        source.write_bytes(b'II*\x00' + b'\x00'*32)
+        with self.assertRaisesRegex(ValueError, 'TIFF'):
+            native.load('file', self.work, 1280, self.progress)
+        self.asset.assert_not_called()
+        sys.modules['ui'].Image.from_data.assert_not_called()
+
+    def test_photo_uses_edited_asset_and_size_limit(self):
+        stream = BytesIO()
+        Image.new('RGB', (480,240), '#c08080').save(stream, 'PNG')
+        stream.uti = 'public.png'
+        read = Mock(return_value=stream)
+        self.asset.return_value = SimpleNamespace(media_type='image', get_image_data=read)
+        rgb, info, stem = native.load('photo', self.work, 160, self.progress)
+        read.assert_called_once_with(original=False)
+        self.assertTrue(stream.closed)
+        self.assertEqual((stem, info['format'], rgb.shape), ('Foto', 'PNG', (80,160,3)))
+        self.pick.assert_not_called()
+
+    def test_cancelled_and_unavailable_sheet(self):
+        self.asset.return_value = self.pick.return_value = None
+        for source in ('file','photo'):
+            with self.assertRaises(native.Cancelled):
+                native.load(source, self.work, 2048, self.progress)
+        self.pick.side_effect = KeyboardInterrupt
+        with self.assertRaises(native.Cancelled):
+            native.load('file', self.work, 2048, self.progress)
+        self.pick.side_effect = ValueError('already being presented')
+        with self.assertRaisesRegex(RuntimeError,'interfaccia classica'):
+            native.load('file', self.work, 2048, self.progress)
+
+    def test_invalid_inputs_before_opening_sheets(self):
+        for source,side in (('other',2048),('file',-1)):
+            with self.assertRaises(ValueError):
+                native.load(source, self.work, side, self.progress)
+        with self.assertRaises(ValueError):
+            native.share([], 'share')
+        with self.assertRaises(ValueError):
+            native.share([self.first], 'other')
+        with self.assertRaises(OSError):
+            native.share([self.first,self.root/'missing.png'], 'photo')
+        self.pick.assert_not_called()
+        self.asset.assert_not_called()
+        self.create.assert_not_called()
+        self.send.assert_not_called()
+
+    def test_files_count_checked_without_retry(self):
+        paths = [self.first,self.second]
+        with patch.object(pythonista, '_ios_files_picker', side_effect=[2,0,1]) as picker:
+            native.share(paths, 'file')
+            picker.assert_called_once_with(paths)
+            with self.assertRaises(native.Cancelled):
+                native.share(paths, 'file')
+            with self.assertRaisesRegex(OSError, '1 di 2'):
+                native.share(paths, 'file')
+            self.assertEqual(picker.call_count, 3)
+
+    def test_photos_partial_save_and_preflight(self):
+        master = self.root / 'master.fits'
+        master.write_bytes(b'dati')
+        with self.assertRaises(ValueError):
+            native.share([self.first, master], 'photo')
+        self.create.assert_not_called()
+        self.create.side_effect = [object(), None]
+        with self.assertRaisesRegex(OSError, '1 di 2'):
+            native.share([self.first,self.second], 'photo')
+        self.assertEqual(self.create.call_count, 2)
+        self.create.side_effect = KeyboardInterrupt
+        with self.assertRaises(native.Cancelled):
+            native.share([self.first], 'photo')
+
+    def test_open_in_direct_and_temporary_zip(self):
+        self.send.return_value = 'app.id'
+        native.share([self.first], 'share')
+        self.send.assert_called_once_with(str(self.first))
+        def receive(filename):
+            with ZipFile(filename) as bundle:
+                self.assertEqual(bundle.namelist(), [self.first.name, self.second.name])
+                for path in (self.first,self.second):
+                    self.assertEqual(bundle.read(path.name), path.read_bytes())
+            return None
+        self.send.side_effect = receive
+        with self.assertRaises(native.Cancelled):
+            native.share([self.first,self.second], 'share')
+        self.assertFalse(Path(self.send.call_args.args[0]).exists())
+        self.assertTrue(self.first.exists())
+        self.assertTrue(self.second.exists())

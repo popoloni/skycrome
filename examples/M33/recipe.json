@@ -1,0 +1,54 @@
+{
+  "profile": "Galassia / equilibrato",
+  "linear": null,
+  "mosaic": null,
+  "module": null,
+  "options": {
+    "star_reduction": 0.85,
+    "shape_correction": 0.32,
+    "denoise_luma": 0.87,
+    "denoise_chroma": 0.99,
+    "sharpen": 0.48,
+    "contrast": 0.73,
+    "stretch": 0.47,
+    "gradient": true,
+    "neutralize": true,
+    "stellar_balance": true,
+    "deconvolution": true,
+    "deconv_detail": 0.77,
+    "deconv_stars": 0.65,
+    "dense_stars": true,
+    "boost_signal": 0.6,
+    "saturation": 0.51,
+    "halpha_color": 0.0,
+    "sky_warmth": 0.0,
+    "continuum": true,
+    "galaxy_tint": 0.65,
+    "artificial_spikes": 0.0,
+    "advanced": {
+      "star_size": 86,
+      "star_light": 88,
+      "protect_stars": 30,
+      "star_color": 117,
+      "sky_denoise": 20,
+      "sky_softness": 25,
+      "vibrance": 38,
+      "temperature": -22,
+      "sat_blue": 16,
+      "tint": 8,
+      "local_small": 16,
+      "local_medium": 42,
+      "local_large": 38,
+      "faint_lift": 30,
+      "highlights": 22
+    },
+    "diffuse_finish": {
+      "rgb": [
+        30,
+        65,
+        145,
+        202
+      ]
+    }
+  }
+}

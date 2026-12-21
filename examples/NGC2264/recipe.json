@@ -1,0 +1,56 @@
+{
+  "profile": "Emissione adattiva",
+  "linear": null,
+  "mosaic": null,
+  "module": null,
+  "options": {
+    "star_reduction": 0.8,
+    "shape_correction": 0.28,
+    "denoise_luma": 0.91,
+    "denoise_chroma": 0.99,
+    "sharpen": 0.48,
+    "contrast": 0.44,
+    "stretch": 0.48,
+    "gradient": true,
+    "neutralize": true,
+    "stellar_balance": false,
+    "deconvolution": true,
+    "deconv_detail": 0.78,
+    "deconv_stars": 0.38,
+    "dense_stars": true,
+    "boost_signal": 0.33,
+    "saturation": 0.59,
+    "halpha_color": 0.38,
+    "sky_warmth": 0.43,
+    "continuum": false,
+    "galaxy_tint": 0.0,
+    "artificial_spikes": 0.0,
+    "emission": true,
+    "sky_cleanup": 0.84,
+    "adaptive_emission": true,
+    "mixed_emission": true,
+    "advanced": {
+      "star_size": 89,
+      "star_light": 91,
+      "protect_stars": 25,
+      "preserve_faint": 35,
+      "sky_denoise": 25,
+      "sky_softness": 45,
+      "faint_lift": 65,
+      "local_small": 25,
+      "local_medium": 30,
+      "sat_red": 12,
+      "sat_cyan": 10,
+      "red_hue": -4,
+      "suppress_green": 25
+    },
+    "diffuse_finish": {
+      "rgb": [
+        31,
+        76,
+        144,
+        198
+      ]
+    }
+  }
+}

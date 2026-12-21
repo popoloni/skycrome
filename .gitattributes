@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.png binary
+*.webp binary
+*.jpeg binary
+*.jpg binary
+*.tif binary
+*.tiff binary
+*.pdf binary
+*.zip binary
+*.ttf binary

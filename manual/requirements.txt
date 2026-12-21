@@ -1,0 +1,6 @@
+# Optional documentation environment. Tested with CPython 3.12.
+reportlab==4.4.10
+pillow==13.0.0
+fonttools==4.61.1
+pymupdf==1.26.6
+pypdf==6.21.4
