@@ -23,6 +23,10 @@ TUNABLE = (
     'suppress_green', 'sat_red', 'sat_cyan', 'sat_blue', 'red_hue',
     'preserve_faint', 'sky_denoise', 'ring_guard', 'fine_detail',
 )
+# Absolute editor intensities are specific to a target and its Classic profile.
+_TARGET_CONTROLS = ('star_reduction', 'sharpen', 'contrast', 'boost_signal', 'denoise_luma',
+                    'denoise_chroma', 'deconv_detail', 'deconv_stars', 'saturation',
+                    'halpha_color', 'sky_cleanup', 'galaxy_tint')
 # Only these controls may cross object families. No colour, curves or star size.
 _GLOBAL_KEYS = ('sky_softness', 'faint_lift', 'protect_stars', 'preserve_faint',
                 'sky_denoise', 'ring_guard', 'fine_detail')
@@ -33,20 +37,20 @@ _MAX_MODEL_BYTES = 2 * 1024 * 1024
 
 def checked_settings(settings):
     """Reject arbitrary engine switches and unvalidated controller values."""
-    if not isinstance(settings, dict) or set(settings) - {'noise_amount', 'advanced', 'diffuse_finish'}:
+    if not isinstance(settings, dict) or set(settings) - {'noise_amount', 'advanced', 'diffuse_finish', *_TARGET_CONTROLS}:
         raise ValueError('Unsupported adjustment')
-    if 'noise_amount' in settings:
-        v = settings['noise_amount']
+    for key in set(settings).intersection((*_TARGET_CONTROLS, 'noise_amount')):
+        v = settings[key]
         if type(v) not in (int, float) or not 0 <= v <= 1:
-            raise ValueError('Invalid noise amount')
+            raise ValueError('Invalid adjustment strength')
     if 'advanced' in settings:
         advanced = settings['advanced']
-        if not isinstance(advanced, dict) or set(advanced).difference(TUNABLE):
+        if not isinstance(advanced, dict) or set(advanced).difference((*TUNABLE, 'star_threshold')):
             raise ValueError('Unsupported advanced setting')
         advanced_settings(advanced)
     if 'diffuse_finish' in settings:
         finish = settings['diffuse_finish']
-        if not isinstance(finish, dict) or set(finish) != {'rgb'}:
+        if not isinstance(finish, dict) or set(finish) not in ({'rgb'}, {'red','green','blue'}):
             raise ValueError('Unsupported curve')
         finish_settings(finish)
     return deepcopy(settings)
@@ -119,7 +123,7 @@ def _similarity(a, b):
     return math.exp(-distance / .055 - max(delta.values())**2 / .25)
 
 
-def _combine(neighbours, level):
+def _combine(neighbours, level, options):
     """Blend relative to neutral values. Missing adjustments carry neutral weight."""
     if level == 'target' and neighbours[0][0] >= .99999:
         return deepcopy(neighbours[0][1]['settings'])
@@ -144,10 +148,18 @@ def _combine(neighbours, level):
         result['noise_amount'] = noise
     if level == 'target':
         neutral = [32, 64, 128, 192]
-        curves = [r.get('diffuse_finish', {}).get('rgb', neutral) for r in rows]
-        curve = [round(mix(values, pt)) for values, pt in zip(zip(*curves), neutral)]
-        if curve != neutral:
-            result['diffuse_finish'] = {'rgb': curve}
+        # Target-level regression takes one vote from the nearest stack.
+        first = rows[0]
+        if 'star_threshold' in first.get('advanced', {}):
+            threshold = round(mix([first['advanced']['star_threshold']], 100))
+            result.setdefault('advanced', {})['star_threshold'] = threshold
+        if first.get('diffuse_finish'):
+            result['diffuse_finish'] = {
+                k: [round(mix([v], pt)) for v, pt in zip(values, neutral)]
+                for k, values in first['diffuse_finish'].items()}
+        for key in _TARGET_CONTROLS:
+            if key in first and key in options:
+                result[key] = round(mix([first[key]], options[key]), 3)
     return checked_settings(result)
 
 
@@ -196,7 +208,7 @@ def predict(features, options, model, levels=('target', 'family', 'global')):
         if len(candidates) < _MIN_TARGETS[level]:
             reason = 'low_confidence'
             continue
-        edits = _combine(candidates, level)
+        edits = _combine(candidates, level, options)
         if edits:
             return dict(options={**deepcopy(options), **edits}, accepted=True,
                         level=level, confidence=round(candidates[0][0], 4), reason='matched')

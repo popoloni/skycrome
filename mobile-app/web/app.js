@@ -594,7 +594,7 @@ function autoChoices(d){
   invalid_model:tr('Modello non valido. Usa Auto Classic.'),
   unvalidated:tr('Suggerimento non ancora convalidato. Usa Auto Classic.')
  };
- const detail=proposal?level+' · '+tr('Somiglianza {score}',{score:percent}):
+ const detail=proposal?(a.recovered_target?a.recovered_target+' · ':'')+level+' · '+tr('Somiglianza {score}',{score:percent}):
   (why[a?.reason]||(a?why.invalid_model:why.no_model));
  const profile=d.suggested;
  function choice(id,glyph,name,hint,settings,feedback){

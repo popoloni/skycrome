@@ -12,7 +12,7 @@ def main():
         cmd.add_argument('--out', required=True, help='New local experiment directory')
         cmd.add_argument('--previous', help='Reject regressions against this model too')
         if name == 'fit':
-            cmd.add_argument('--budget', type=int, default=24, help='Max trials per unlabelled pair')
+            cmd.add_argument('--budget', type=int, default=24, help='Initial trials per unlabelled pair before optional DWARF refinement')
         else:
             cmd.add_argument('--model', required=True, help='Frozen model for evaluation')
     kwargs = vars(parser.parse_args())

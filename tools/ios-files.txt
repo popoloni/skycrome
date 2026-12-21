@@ -60,6 +60,7 @@ cielo/learning/__init__.py
 cielo/learning/features.py
 cielo/learning/models/adaptive.json
 cielo/learning/predictor.py
+cielo/learning/recovery.py
 cielo/locales/__init__.py
 cielo/locales/classic.py
 cielo/locales/cli.py

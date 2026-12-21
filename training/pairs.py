@@ -14,6 +14,8 @@ from cielo.learning.predictor import checked_settings
 from training.metrics import ReferenceMetrics
 from training.optimize import optimize, safe_score
 from training.registration import align_reference
+from training.dwarf import align_dwarf
+from training.refine import refine
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'mobile-app'))
@@ -86,12 +88,19 @@ class Pair:
             raise ValueError('Unexpected field solution for ' + entry['id'])
         baseline = self.render(self.base)
         image = display_reference(entry['reference'])
-        reference, self.crop, self.registration = align_reference(
-            baseline, image, mode=entry.get('alignment', 'auto'))
+        alignment = entry.get('alignment', 'auto')
+        if alignment in ('dwarf', 'two_panels'):
+            if info['linear']:
+                raise ValueError('DWARF crop alignment requires a developed stack')
+            raw = Image.fromarray(np.rint(self.frame.rgb * 255).astype('uint8'))
+            reference, self.crop, self.registration = align_dwarf(raw, image, alignment)
+            self.reference, self.stack = reference, raw
+        else:
+            reference, self.crop, self.registration = align_reference(baseline, image, mode=alignment)
         self.metrics = ReferenceMetrics(reference)
         self.base_score = self.metrics.score(baseline.crop(self.crop))
 
-    def render(self, options):
+    def render_layers(self, options):
         result = self.frame.render({'options': options}, NO_PRODUCTS, self.folder, lambda _: None)
         final, diffuse, stars = result[:3]
         for y in range(0, final.height, 128):
@@ -99,7 +108,10 @@ class Pair:
             layers = np.asarray(diffuse.crop(box), dtype=np.uint16) + np.asarray(stars.crop(box))
             if not np.array_equal(layers, np.asarray(final.crop(box))):
                 raise ValueError('Exported layers do not reconstruct the final image')
-        return final
+        return final, diffuse, stars
+
+    def render(self, options):
+        return self.render_layers(options)[0]
 
     def score(self, options):
         if options == self.base:
@@ -113,6 +125,10 @@ class Pair:
         if 'recipe' not in self.entry:
             fit = optimize(evaluate, budget=budget)
             fit['method'] = 'search'
+            if self.entry.get('alignment') in ('dwarf', 'two_panels'):
+                def layers(settings):
+                    return self.render_layers({**self.base, **checked_settings(settings)})
+                return refine(fit, self.base, layers, self.crop, self.reference, self.metrics, self.stack)
             return fit
 
         # A labelled Skycrome edit is verified by rendering it. Never optimize

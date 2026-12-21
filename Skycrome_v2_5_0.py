@@ -7083,6 +7083,11 @@ def _box_count(mask, radius):
 
 
 def _model_halos(rgb, max_stars=20, level=.94, diagnostics=None):
+    """Preserve the original halo API and neutral rejection threshold."""
+    return _model_halos_tuned(rgb, max_stars, level, diagnostics, 0.)
+
+
+def _model_halos_tuned(rgb, max_stars, level, diagnostics, min_drop):
     """Azimuthal model of large saturated stars and of their extended halos.
 
     For every star with a saturated core of radius >= 2.5 px the 40th percentile
@@ -7136,6 +7141,15 @@ def _model_halos(rgb, max_stars=20, level=.94, diagnostics=None):
         score[max(0, cy-clear):cy+clear+1, max(0, cx-clear):cx+clear+1] = 0
         if r_core < 2.5 or core.sum() < 12:
             continue
+        if min_drop > 0. and r_core >= 4.5:
+            # At stricter detection settings a saturated galaxy nucleus
+            # must not be subtracted as a giant star. Require a measurable
+            # drop well outside the core, allowing large stellar discs.
+            outer = small[ya:yb, xa:xb][(dist >= 40.) & (dist < 48.)]
+            if outer.size >= 300 and small[cy, cx] - np.median(outer) < min_drop:
+                if diagnostics is not None:
+                    diagnostics['protected_cores'] = diagnostics.get('protected_cores', 0) + 1
+                continue
         if lower_threshold:
             # At lower thresholds accept only compact local maxima.
             vicinity = small[ya:yb,xa:xb]
@@ -7329,12 +7343,14 @@ def separate_layers(rgb, linear=False, dense=False, progress=None, mosaic=False)
 
 
 def separate_tuned(rgb, linear, dense, progress, mosaic, advanced):
-    """Scale the statistical threshold, leaving shape and saturated-core tests intact."""
+    """Raise the required outer contrast for bright cores at stricter thresholds."""
     rgb = np.asarray(rgb, dtype=np.float32)
     report = {}
     scale = advanced.get('star_threshold', 100) / 100.
-    work, halo, halo_peak, halo_centers = _model_halos(
-        rgb, level=.43 if mosaic and not linear else .94, diagnostics=None if linear else report)
+    drop = 0. if linear or mosaic else min(.38, max(0., 1.5*(scale-1.)))
+    work, halo, halo_peak, halo_centers = _model_halos_tuned(
+        rgb, max_stars=20, level=.43 if mosaic and not linear else .94, diagnostics=None if linear else report,
+        min_drop=drop)
     report['halo_count'] = len(halo_centers)
     diffuse, stars, sources, fit = separate_stars(work, linear=linear, threshold_sigma=4.4*scale)
     del work

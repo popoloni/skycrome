@@ -14,6 +14,7 @@ from cielo.arrays import _luma
 from cielo.controls import _IOS_MODULES
 from cielo.presets import _DEMO_EXTRAS
 from cielo.learning.features import extract_features
+from cielo.learning.recovery import recover
 from cielo.learning.predictor import fallback, suggest
 
 
@@ -108,6 +109,7 @@ class Frame:
         self.info = info
         self.plate = plate
         self._adaptive_cache = {}
+        self._recovered = None
         self.stem = Path(str(stem).replace('\\', '/')).name or 'Foto'
         self._parked = False
 
@@ -154,14 +156,27 @@ class Frame:
         return api.select_frame_type(deepcopy(self.info), linear, mosaic)
 
     def features(self, info):
-        return extract_features(self.rgb, dict(info, arcsec_per_pixel=self.plate.get('arcsec_per_pixel')))
+        # Never change Classic's field report, profile, type or WCS. A recovered
+        # identity is only evidence for matching an adaptive example.
+        scan = info.get('analysis') or {}
+        scale = self.plate.get('arcsec_per_pixel')
+        if scan.get('status') == 'unsolved' and not info.get('linear'):
+            if self._recovered is None:
+                self._recovered = recover(self.rgb, info)
+            if self._recovered:
+                scan = {**scan, **self._recovered}
+                scale = scan['arcsec_per_pixel']
+        return extract_features(self.rgb, dict(info, analysis=scan, arcsec_per_pixel=scale))
 
     def _adaptive(self, info, base):
         # One small cached suggestion per interpretation, no work on slider events.
         key = (info['linear'], info.get('mosaic_estimate'), info['suggested_profile'])
         if key not in self._adaptive_cache:
             try:
-                result = suggest(self.features(info), base)
+                features = self.features(info)
+                result = suggest(features, base)
+                if result['accepted'] and self._recovered:
+                    result['recovered_target'] = features['target']
                 _options(base, info['linear'], None, result['options'])
             except (ValueError, ArithmeticError, MemoryError):
                 result = fallback(base, 'unsupported')

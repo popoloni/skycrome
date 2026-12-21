@@ -1,0 +1,309 @@
+{
+  "adaptive_mean_loss": 0.18191,
+  "batch": "DWARF Mini, Stellar Studio automatic edits with star reduction",
+  "cases": [
+    {
+      "adaptive": 0.2344638,
+      "case": "D01",
+      "check_stars": 148,
+      "classic": 0.4660986,
+      "field": "IC1805",
+      "registration": "dwarf",
+      "retention": 0.979004,
+      "rms_px": 0.2051,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.1800609,
+      "case": "D02",
+      "check_stars": 157,
+      "classic": 0.5122541,
+      "field": "NGC7000",
+      "registration": "dwarf",
+      "retention": 0.996902,
+      "rms_px": 0.1852,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.15545,
+      "case": "D03",
+      "check_stars": 150,
+      "classic": 0.1872024,
+      "field": "NGC6960",
+      "registration": "dwarf",
+      "retention": 0.998489,
+      "rms_px": 0.2283,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.1679168,
+      "case": "D04",
+      "check_stars": 140,
+      "classic": 0.3123414,
+      "field": "M31",
+      "registration": "two_panels",
+      "retention": 0.998535,
+      "rms_px": 0.3144,
+      "trials": 29
+    },
+    {
+      "adaptive": 0.2116306,
+      "case": "D05",
+      "check_stars": 87,
+      "classic": 0.2856916,
+      "field": "NGC2174",
+      "registration": "dwarf",
+      "retention": 0.998047,
+      "rms_px": 0.2212,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.2915751,
+      "case": "D06",
+      "check_stars": 139,
+      "classic": 0.3854094,
+      "field": "M45",
+      "registration": "dwarf",
+      "retention": 0.991687,
+      "rms_px": 0.2366,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1485208,
+      "case": "D07",
+      "check_stars": 155,
+      "classic": 0.2966226,
+      "field": "M101",
+      "registration": "dwarf",
+      "retention": 1.0,
+      "rms_px": 0.1715,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1975493,
+      "case": "D08",
+      "check_stars": 151,
+      "classic": 0.3251279,
+      "field": "M81",
+      "registration": "dwarf",
+      "retention": 0.997957,
+      "rms_px": 0.2035,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.145159,
+      "case": "D09",
+      "check_stars": 154,
+      "classic": 0.2932865,
+      "field": "M106",
+      "registration": "dwarf",
+      "retention": 0.99686,
+      "rms_px": 0.2643,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1739197,
+      "case": "D10",
+      "check_stars": 110,
+      "classic": 0.4326793,
+      "field": "M97",
+      "registration": "dwarf",
+      "retention": 0.996942,
+      "rms_px": 0.2659,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1044626,
+      "case": "D11",
+      "check_stars": 152,
+      "classic": 0.1633751,
+      "field": "IC4665",
+      "registration": "dwarf",
+      "retention": 0.997535,
+      "rms_px": 0.238,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.1474008,
+      "case": "D12",
+      "check_stars": 84,
+      "classic": 0.3807286,
+      "field": "NGC7293",
+      "registration": "dwarf",
+      "retention": 1.0,
+      "rms_px": 0.2149,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.2482057,
+      "case": "D13",
+      "check_stars": 151,
+      "classic": 0.4172005,
+      "field": "M16",
+      "registration": "dwarf",
+      "retention": 0.970702,
+      "rms_px": 0.1225,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1533751,
+      "case": "D14",
+      "check_stars": 152,
+      "classic": 0.3919804,
+      "field": "M1",
+      "registration": "dwarf",
+      "retention": 0.998535,
+      "rms_px": 0.1681,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1701656,
+      "case": "D15",
+      "check_stars": 151,
+      "classic": 0.3111518,
+      "field": "M95",
+      "registration": "dwarf",
+      "retention": 0.997359,
+      "rms_px": 0.271,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1915023,
+      "case": "D16",
+      "check_stars": 151,
+      "classic": 0.3668941,
+      "field": "M74",
+      "registration": "dwarf",
+      "retention": 0.9952,
+      "rms_px": 0.2094,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1662735,
+      "case": "D17",
+      "check_stars": 144,
+      "classic": 0.2898534,
+      "field": "M33",
+      "registration": "dwarf",
+      "retention": 0.995112,
+      "rms_px": 0.2354,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.1855927,
+      "case": "D18",
+      "check_stars": 150,
+      "classic": 0.3929989,
+      "field": "NGC1333",
+      "registration": "dwarf",
+      "retention": 0.995327,
+      "rms_px": 0.1747,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.2115787,
+      "case": "D19",
+      "check_stars": 84,
+      "classic": 0.3437158,
+      "field": "NGC6946",
+      "registration": "dwarf",
+      "retention": 0.98291,
+      "rms_px": 0.2372,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1906749,
+      "case": "D20",
+      "check_stars": 111,
+      "classic": 0.2930495,
+      "field": "IC443",
+      "registration": "dwarf",
+      "retention": 0.998535,
+      "rms_px": 0.2042,
+      "trials": 27
+    },
+    {
+      "adaptive": 0.1908798,
+      "case": "D21",
+      "check_stars": 143,
+      "classic": 0.2649771,
+      "field": "NGC6888",
+      "registration": "dwarf",
+      "retention": 0.998535,
+      "rms_px": 0.3187,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1317726,
+      "case": "D22",
+      "check_stars": 73,
+      "classic": 0.3390119,
+      "field": "NGC4631",
+      "registration": "dwarf",
+      "retention": 1.0,
+      "rms_px": 0.3283,
+      "trials": 28
+    },
+    {
+      "adaptive": 0.1858057,
+      "case": "D23",
+      "check_stars": 81,
+      "classic": 0.40437,
+      "field": "M61",
+      "registration": "dwarf",
+      "retention": 1.0,
+      "rms_px": 0.1963,
+      "trials": 28
+    }
+  ],
+  "classic_mean_loss": 0.341566,
+  "evaluation": "In-sample, registered RGB, lower loss is better",
+  "guard_failures": 0,
+  "held_out_new_targets": 0,
+  "improved": 23,
+  "leave_one_target_out": {
+    "family/cluster/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/emission/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/emission/1/1": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/galaxy/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/planetary/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/reflection/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "family/remnant/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "global/0/0": {
+      "enabled": false,
+      "evaluated_targets": 0
+    },
+    "global/1/1": {
+      "enabled": false,
+      "evaluated_targets": 0
+    }
+  },
+  "new_pairs": 23,
+  "prior_examples_identical": 5,
+  "reduction_in_mean_loss": 0.467423,
+  "total_examples": 28,
+  "total_targets": 25,
+  "transfer_scopes": [],
+  "version": "3.2.0-beta2"
+}
