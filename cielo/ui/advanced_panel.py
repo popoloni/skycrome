@@ -1,4 +1,5 @@
 """Composizione e regolazioni per la UI classica. Nessun import di iOS a riposo."""
+from cielo.i18n import tr
 from cielo.api import ADVANCED_RANGES, advanced_settings, active_advanced, layer_preview
 
 
@@ -147,7 +148,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
     values = advanced_settings(options.get('advanced'))
     pages = dict(_DEVELOP_PAGES)
     if mixer:
-        pages = {name+' · '+sub:fields for name,group in _MIX_PAGES for sub,fields in group}
+        pages = {tr(name)+' · '+tr(sub):fields for name,group in _MIX_PAGES for sub,fields in group}
     back = 'Indietro'
 
     def edit(key,title):
@@ -155,15 +156,15 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
         current = values[key]
         steps = {'{:+d}   →   {}'.format(d,_tuning_text(key,current+d)):current+d
                  for d in (1,-1,5,-5,10,-10) if lo<=current+d<=hi}
-        steps['Ripristina · '+_tuning_text(key,neutral)] = neutral
+        steps[tr('Ripristina')+' · '+_tuning_text(key,neutral)] = neutral
         item = choose(title,list(steps)+['Inserisci valore…',back])
         if item == back:
             return
         if item in steps:
             values[key] = steps[item]
             return
-        message = 'Valore intero da {} a {}'.format(lo,hi)
-        raw = present('Valore avanzato',console.input_alert,title,message,str(current),'OK')
+        message = tr('Valore intero da {} a {}').format(lo,hi)
+        raw = present('Valore avanzato',console.input_alert,tr(title),message,str(current),'OK')
         if raw is None:
             return
         try:
@@ -171,8 +172,8 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
             if not lo<=number<=hi:
                 raise ValueError()
         except (ValueError,TypeError):
-            present('Avviso valori',console.alert,'Valore fuori scala',message,
-                    'Correggi',hide_cancel_button=True)
+            present('Avviso valori',console.alert,tr('Valore fuori scala'),message,
+                    tr('Correggi'),hide_cancel_button=True)
             return
         values[key] = number
 
@@ -190,13 +191,13 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
                 continue
             if not changed.get(switch,default):
                 if module and module!=active:
-                    present('Modulo disattivato',console.alert,title,
-                            'Il modulo scelto esclude questa fase. La regolazione resterà inattiva.',
+                    present('Modulo disattivato',console.alert,tr(title),
+                            tr('Il modulo scelto esclude questa fase. La regolazione resterà inattiva.'),
                             'OK',hide_cancel_button=True)
                     continue
-                answer = present('Attivazione fase',console.alert,title+' disattivata',
-                         'Attivare la fase per applicare le nuove regolazioni?',
-                         'Mantieni spenta','Attiva',hide_cancel_button=True)
+                answer = present('Attivazione fase',console.alert,tr('{} disattivata').format(tr(title)),
+                         tr('Attivare la fase per applicare le nuove regolazioni?'),
+                         tr('Mantieni spenta'),tr('Attiva'),hide_cancel_button=True)
                 if answer==2:
                     changed[switch] = True
         return changed
@@ -204,7 +205,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
     while True:
         try:
             items = list(pages)
-            blend = 'Fusione · '+('Scherma' if values['blend']=='screen' else 'Addizione')
+            blend = tr('Fusione')+' · '+tr('Scherma' if values['blend']=='screen' else 'Addizione')
             if mixer:
                 items.insert(0,blend)
             elif sliders:
@@ -237,7 +238,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
             return None
         while True:
             fields = pages[page]
-            labels = [title+'   '+_tuning_text(k,values[k]) for k,title in fields]
+            labels = [tr(title)+'   '+_tuning_text(k,values[k]) for k,title in fields]
             try:
                 picked = choose(page,labels+[back])
                 if picked==back:

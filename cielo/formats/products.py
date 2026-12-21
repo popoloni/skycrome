@@ -14,7 +14,7 @@ def save_session_image(image, path):
             part.unlink()
 
 
-def save_report(path, report):
+def write_report(path, report):
     import json
 
     def json_value(value):
@@ -22,10 +22,7 @@ def save_report(path, report):
             return value.tolist()
         return str(value)
 
-    try:
-        path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=json_value), encoding='utf-8')
-    except (TypeError, OSError, ValueError) as error:
-        print('Rapporto locale non disponibile:', error)
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=json_value), encoding='utf-8')
 
 
 def save_preview(image, path):

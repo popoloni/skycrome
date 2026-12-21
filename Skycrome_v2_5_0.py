@@ -8407,7 +8407,7 @@ def save_session_image(image, path):
             part.unlink()
 
 
-def save_report(path, report):
+def write_report(path, report):
     import json
 
     def json_value(value):
@@ -8415,10 +8415,7 @@ def save_report(path, report):
             return value.tolist()
         return str(value)
 
-    try:
-        path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=json_value), encoding='utf-8')
-    except (TypeError, OSError, ValueError) as error:
-        print('Rapporto locale non disponibile:', error)
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=json_value), encoding='utf-8')
 
 
 def save_preview(image, path):
@@ -8438,6 +8435,1375 @@ def preview_bytes(image):
     buf = io.BytesIO()
     image.save(buf, format='PNG', compress_level=1)
     return buf.getvalue()
+
+
+# ===== cielo.locales.engine =====
+"""English display text for shared Skycrome metadata, controls and notifications."""
+
+ENGINE_EN = {
+    # Profile and module names remain stable keys in recipes.
+    'Campo automatico': 'Auto field',
+    'Campo automatico · {target}': 'Auto field · {target}',
+    'Mosaico lineare / cielo urbano': 'Linear mosaic / urban sky',
+    'Mosaico / cielo urbano': 'Mosaic / urban sky',
+    'Emissione adattiva': 'Adaptive emission',
+    'Galassia / equilibrato': 'Galaxy / balanced',
+    'Nebulosa intensa': 'Vivid nebula',
+    'Nebulosa estesa / filtro dual-band': 'Extended nebula / dual-band filter',
+    'Pleiadi / nebulosa a riflessione': 'Pleiades / reflection nebula',
+    'Delicato': 'Gentle',
+    'Fondo mosaico': 'Mosaic background',
+    'Rumore': 'Noise',
+    'Stelle': 'Stars',
+    'Deconvoluzione': 'Deconvolution',
+    'Dettaglio': 'Detail',
+    'Colore': 'Colour',
+
+    # The classic UI includes the percentage unit in each numeric label.
+    'Riduzione stelle (%)': 'Star reduction (%)',
+    'Saturazione colore (%)': 'Colour saturation (%)',
+    'Tinta malva della galassia (%)': 'Mauve galaxy tint (%)',
+    'Spike artificiali (%)': 'Artificial spikes (%)',
+    'Rosso Hα cremisi (%)': 'Crimson Hα (%)',
+    'Fondo cielo caldo (%)': 'Sky warmth (%)',
+    'Arrotonda stelle isolate (%)': 'Round isolated stars (%)',
+    'Gradiente del mosaico (%)': 'Mosaic gradient (%)',
+    'Transizione cielo (%)': 'Sky transition (%)',
+    'Pulizia del fondo (%)': 'Background cleanup (%)',
+    'Rumore luminanza (%)': 'Luminance noise (%)',
+    'Rumore cromatico (%)': 'Colour noise (%)',
+    'Deconvoluzione diffuso (%)': 'Diffuse deconvolution (%)',
+    'Deconvoluzione stelle (%)': 'Star deconvolution (%)',
+    'Nitidezza dettagli (%)': 'Detail sharpness (%)',
+    'Contrasto locale (%)': 'Local contrast (%)',
+    'Evidenzia segnale diffuso (%)': 'Boost diffuse signal (%)',
+    'Intensità stretch (%)': 'Stretch strength (%)',
+    'Riduzione stelle': 'Star reduction',
+    'Saturazione colore': 'Colour saturation',
+    'Tinta malva della galassia': 'Mauve galaxy tint',
+    'Spike artificiali': 'Artificial spikes',
+    'Rosso Hα cremisi': 'Crimson Hα',
+    'Fondo cielo caldo': 'Sky warmth',
+    'Arrotonda stelle isolate': 'Round isolated stars',
+    'Gradiente del mosaico': 'Mosaic gradient',
+    'Transizione cielo': 'Sky transition',
+    'Pulizia del fondo': 'Background cleanup',
+    'Rumore luminanza': 'Luminance noise',
+    'Rumore cromatico': 'Colour noise',
+    'Deconvoluzione diffuso': 'Diffuse deconvolution',
+    'Deconvoluzione stelle': 'Star deconvolution',
+    'Nitidezza dettagli': 'Detail sharpness',
+    'Contrasto locale': 'Local contrast',
+    'Evidenzia segnale diffuso': 'Boost diffuse signal',
+    'Intensità stretch': 'Stretch strength',
+    'Correggi il gradiente': 'Correct gradient',
+    'Seconda separazione (campi affollati)': 'Second pass (crowded fields)',
+    'Neutralizza il fondo cielo': 'Neutralise sky background',
+    'Bilancia i colori sulle stelle': 'Balance colours using stars',
+    'Deconvoluzione adattiva': 'Adaptive deconvolution',
+    'Deconvoluzione su foto sviluppata': 'Deconvolve processed photo',
+
+    # Field identification and recommendations.
+    'Ricerca dei centri stellari sullo stack…': 'Finding star centres in the stack…',
+    'Confronto con {n} campi del catalogo locale…': 'Checking {n} fields in the local catalogue…',
+    'Secondo tentativo locale su campi più stretti e stelle sature…':
+        'Trying smaller fields and saturated stars in the local catalogue…',
+    'Campo risolto · {target} · {n} stelle · {scale}″/px': 'Field solved · {target} · {n} stars · {scale}″/px',
+    'coordinate': 'coordinates',
+    'Risoluzione locale non riuscita · ': 'Local plate solving failed',
+    'Risoluzione locale non riuscita · {error}': 'Local plate solving failed · {error}',
+    'Nessuna corrispondenza affidabile nel catalogo locale.': 'No reliable match in the local catalogue.',
+    'Il TIFF lineare ha un profilo specifico per {target}.': 'This linear TIFF has a dedicated profile for {target}.',
+    'Il profilo corregge il fondo del mosaico prima dello stretch.':
+        'This profile corrects the mosaic background before stretching.',
+    'Corregge il fondo per zone su una foto già sviluppata.':
+        'Corrects the background in sections of an already processed photo.',
+    '{reason} Il modello per mosaici lineari richiede un TIFF a 16 bit.':
+        '{reason} The linear mosaic model requires a 16-bit TIFF.',
+    'Emissione rossa e luce diffusa più fredda nello stesso campo. Trattamento misto con protezione delle stelle colorate.':
+        'This field contains both red emission and cooler diffuse light. The mixed profile preserves star colours.',
+    'Emissione rossa coerente nel {fraction}% delle zone. Contrasto e colore stimati sul livello diffuso.':
+        'Consistent red emission in {fraction}% of regions. Contrast and colour are estimated from the diffuse layer.',
+    '{reason} La stella più estesa richiede una riduzione separata.':
+        '{reason} The largest star needs separate size reduction.',
+    'La galassia richiede un trattamento del segnale diffuso e dei colori senza enfasi sul rosso.':
+        'This profile brings out diffuse light and colour in the galaxy without boosting red.',
+    'Privilegia la luce riflessa e mantiene le stelle più presenti.':
+        'Emphasises reflected light and keeps the stars more prominent.',
+    'Per un campo a prevalenza stellare conviene ridurre meno le stelle.':
+        'A gentler reduction suits this star-dominated field.',
+    'Una curva moderata protegge i passaggi scuri della nube.':
+        'A gentle curve preserves subtle transitions in the dark cloud.',
+    'Mantiene il trattamento abituale del fondo per questo TIFF lineare.':
+        'Applies standard background correction to this linear TIFF.',
+    'Il campo contiene una nebulosa. Il profilo valorizza il segnale diffuso e riduce le stelle.':
+        'The field contains a nebula. This profile brings out diffuse light and reduces the stars.',
+    'Campo singolo senza soggetto certo. Si parte con regolazioni moderate.':
+        'Single field with no confirmed target. Start with moderate adjustments.',
+    'Soggetto incerto. Si parte con regolazioni moderate e si evita di amplificare il rosso.':
+        'Target uncertain. Start with moderate adjustments and avoid boosting red.',
+
+    # Linear or processed, single frame or mosaic.
+    'Modalità TIFF scelta manualmente': 'TIFF mode selected manually',
+    'Formato fotografico già sviluppato': 'Already processed photo format',
+    'Indicazioni discordanti sulla curva dei toni': 'Conflicting tone curve information',
+    'Curva dei toni indicata nel file': 'Tone curve specified in the file',
+    'FITS con matrice Bayer': 'FITS with a Bayer pattern',
+    'FITS trattato come lineare per convenzione': 'FITS treated as linear by convention',
+    'Immagine a 8 bit trattata come sviluppata': '8-bit image treated as processed',
+    'Profilo colore sRGB o Display P3': 'sRGB or Display P3 colour profile',
+    'Campioni insufficienti': 'Too few samples',
+    'Fondo nullo o segnale insufficiente': 'Zero background or insufficient signal',
+    'TIFF Vaonis senza ICC e fondo debole': 'Vaonis TIFF with a faint background and no ICC profile',
+    'Fondo molto debole e picchi luminosi a elevata profondità': 'Very faint background and bright peaks at high bit depth',
+    'Fondo e mezzitoni già luminosi': 'Background and midtones are already bright',
+    'Curva dei toni non determinabile con sicurezza': 'Cannot reliably identify the tone curve',
+    'Indicazioni discordanti sulla copertura': 'Conflicting field coverage information',
+    'Copertura dichiarata nei metadati': 'Field coverage specified in the metadata',
+    'Matrice Bayer del sensore, probabile campo singolo': 'Sensor Bayer pattern, likely a single field',
+    'Campo risolto di {width}° × {height}° oltre la copertura tipica di Vespera':
+        'The solved field spans {width}° × {height}°, larger than a typical Vespera field',
+    'Nessuna indicazione affidabile sul numero di pannelli': 'No reliable information on the number of panels',
+
+    # Processing phases and warnings.
+    'Livelli, contrasto globale e curve RGB…': 'Adjusting levels, global contrast and RGB curves…',
+    'Campo non risolto. Sviluppo Mosaico lineare standard.': 'Field unsolved. Using the standard linear mosaic profile.',
+    'Profilo del campo · {style}': 'Field profile · {style}',
+    'mosaico': 'mosaic',
+    'riflessione': 'reflection',
+    'galassia': 'galaxy',
+    'emissione': 'emission',
+    'Fondo lineare del mosaico, esclusione delle sorgenti luminose…':
+        'Estimating the linear mosaic background and excluding bright sources…',
+    'Stima del fondo instabile. Prova il profilo Delicato.': 'Unstable background estimate. Try the Gentle profile.',
+    'Separazione delle stelle e protezione delle nebulose…': 'Separating stars and protecting nebulae…',
+    'Riduzione del rumore per scala e compressione delle alte luci…': 'Reducing noise at each scale and compressing highlights…',
+    'Deconvoluzione locale dello stack prima dello stretch…': 'Deconvolving the stack locally before stretching…',
+    'sRGB di visualizzazione, non fotometrico': 'Display sRGB, unsuitable for photometry',
+    'Aloni, misura delle stelle e separazione dei livelli…': 'Analysing halos, measuring stars and separating layers…',
+    'Seconda e terza separazione: stelle residue nel campo affollato…': 'Separating remaining stars in the crowded field on passes two and three…',
+    'Bilanciamento stellare · misura dei colori…': 'Star colour balance · measuring colours…',
+    'Campione stellare insufficiente per bilanciare i colori.': 'Too few stars to balance colours.',
+    'campione insufficiente': 'too few samples',
+    'colori già bilanciati': 'colours already balanced',
+    'applicato': 'applied',
+    'Bilanciamento stellare · {status} · campioni {n}': 'Star colour balance · {status} · {n} samples',
+    'Stima del cielo e riduzione del rumore…': 'Estimating the sky background and reducing noise…',
+    'Campioni insufficienti per il fondo curvo. Usata la correzione piana.':
+        'Too few samples for a curved background model. Used a flat plane instead.',
+    'Campioni di cielo insufficienti. Correzione del fondo saltata.': 'Too few sky samples. Skipped background correction.',
+    'Deconvoluzione locale con protezione del fondo…': 'Applying local deconvolution while protecting the background…',
+    'Contrasto, riduzione delle stelle e ricomposizione…': 'Adjusting contrast, reducing stars and recombining layers…',
+    'Separazione cromatica della luce diffusa e delle regioni rosse…': 'Separating diffuse light from red regions by colour…',
+    'Pulizia del fondo e protezione del segnale diffuso…': 'Cleaning the background and protecting diffuse light…',
+    'Regolazione separata e fusione di stelle e diffuso…': 'Adjusting and blending the stars and diffuse layer…',
+    'Misura locale dei profili stellari…': 'Measuring local star profiles…',
+    'lineare': 'linear',
+    'foto sviluppata': 'processed photo',
+    'spenta': 'off',
+    'saltata per PSF incerta': 'skipped due to uncertain PSF',
+    'Deconvoluzione saltata. Stelle isolate affidabili insufficienti.':
+        'Skipped deconvolution. Too few isolated stars for a reliable estimate.',
+    'PSF ellittica locale': 'Local elliptical PSF',
+    'PSF locale apparente su foto sviluppata': 'Apparent local PSF in the processed photo',
+    'diffuso multiscala': 'multiscale diffuse layer',
+    'PSF locale e residuo del segnale diffuso': 'Local PSF and residual diffuse signal',
+
+    # Validation, settings and presets.
+    'Parametro fuori intervallo: {key}': 'Parameter out of range · {key}',
+    'Regolazioni avanzate non riconosciute.': 'Unrecognised advanced settings.',
+    'Fusione non valida.': 'Invalid blend mode.',
+    'Valore intero fuori intervallo per {key}': 'Integer out of range for {key}',
+    'Servono due livelli RGB finiti delle stesse dimensioni.':
+        'Both RGB layers must have the same dimensions and contain only finite values.',
+    'I due livelli di visualizzazione devono essere fra 0 e 1.': 'Both display layers must have values between 0 and 1.',
+    'Valore intero richiesto per {key}': 'Enter a whole number for {key}',
+    'Regolazioni finali non riconosciute.': 'Unrecognised finishing settings.',
+    'Il nero deve precedere il bianco nella scala da 0 a 255.':
+        'The black point must be below the white point on the 0–255 scale.',
+    'Gamma deve essere tra 0,5 e 2.': 'Gamma must be between 0.5 and 2.',
+    'Il contrasto deve essere tra −100 e +100.': 'Contrast must be between −100 and +100.',
+    'Servono quattro punti per la curva {key}': 'The {key} curve requires four points',
+    'I punti della curva devono essere crescenti fra 1 e 254.': 'Curve points must increase in value between 1 and 254.',
+    'La tabella richiede almeno due campioni.': 'The table requires at least two samples.',
+    'Campioni insufficienti per il fondo lineare.': 'Too few samples for the linear background.',
+    'noise_amount deve essere un numero tra 0 e 1.': 'noise_amount must be a number between 0 and 1.',
+    'Intensità della correzione forme fuori intervallo.': 'Shape correction strength is out of range.',
+    'Stelle e immagine originale devono avere la stessa geometria.': 'The star layer and original image must have the same dimensions.',
+    'Il flusso nativo richiede il profilo Mosaico lineare.': 'Native processing requires the Linear mosaic profile.',
+    'Mosaico lineare richiede uno stack TIFF lineare a 16 bit.': 'Linear mosaic requires a linear 16-bit TIFF stack.',
+    'Qualsiasi': 'Any',
+    'Galassia': 'Galaxy',
+    'Nebulosa a riflessione': 'Reflection nebula',
+    'Nebulosa a emissione': 'Emission nebula',
+    'Resto di supernova': 'Supernova remnant',
+    'Nebulosa planetaria': 'Planetary nebula',
+    'Ammasso': 'Cluster',
+    'Nebulosa oscura': 'Dark nebula',
+    'Emissione': 'Emission',
+    'Nebulosa': 'Nebula',
+    'Pleiadi': 'Pleiades',
+    'Mosaico': 'Mosaic',
+    'Cartella dei preset non valida.': 'Invalid preset folder.',
+    'Usa un testo su una sola riga.': 'Enter text on a single line.',
+    'Nome ed etichette richiedono da 1 a 64 caratteri.': 'Names and tags must each contain 1 to 64 characters.',
+    'Formato preset non riconosciuto.': 'Unrecognised preset format.',
+    'Identificatore preset non valido.': 'Invalid preset ID.',
+    'Struttura del preset non valida.': 'Invalid preset structure.',
+    'Intensità non valida nel preset.': 'Invalid strength in preset.',
+    'Parametro non ammesso nel preset.': 'Unsupported parameter in preset.',
+    'File preset non valido.': 'Invalid preset file.',
+    'File preset troppo grande.': 'The preset file is too large.',
+    'Il preset è danneggiato o incompatibile.': 'The preset is damaged or incompatible.',
+    'Identificatore diverso dal file di origine.': 'The ID does not match the source file.',
+    'Preset non leggibile o incompatibile.': 'Unreadable or incompatible preset.',
+    'Preset modificato. Riapri la lista.': 'The preset has changed. Reopen the list.',
+    'Esiste già un preset con questo nome e queste etichette.': 'A preset with this name and these tags already exists.',
+    'Preset troppo grande.': 'The preset is too large.',
+    'Nome file già usato. Riprova.': 'This filename is already in use. Try again.',
+    'Esempio non disponibile.': 'Example unavailable.',
+
+    # Input, conversion and output.
+    'Foto': 'Photos',
+    'Immagine troppo piccola: occorrono almeno 24 pixel su ogni lato.':
+        'Image too small. Both dimensions must be at least 24 pixels.',
+    'Campo troppo stretto alla risoluzione di lavoro. Seleziona un altro ritaglio.':
+        'The field is too narrow at the working resolution. Choose a different crop.',
+    'altro ICC': 'other ICC profile',
+    'altro ICC → sRGB': 'other ICC profile → sRGB',
+    'nessuno': 'none',
+    'Il prodotto deve essere un’immagine RGB.': 'The output must be an RGB image.',
+    'Campioni non finiti: impossibile esportare il prodotto.': 'Cannot export an image with non-finite samples.',
+    'Intestazione FITS incompleta.': 'Incomplete FITS header.',
+    'Intestazione FITS troppo lunga.': 'FITS header too long.',
+    'Serve uno stack FITS con immagine primaria non compressa (mono o RGB).':
+        'Use a FITS stack with an uncompressed primary image, monochrome or RGB.',
+    'FITS: richiesti 1 o 3 piani, da 24 pixel a 12,5 megapixel per piano.':
+        'FITS requires 1 or 3 planes, at least 24 pixels per side and up to 12.5 megapixels per plane.',
+    'Dati FITS troncati: manca una parte del piano immagine.': 'Truncated FITS data. Part of the image plane is missing.',
+    'Matrice colore FITS non riconosciuta: {pattern}': 'Unrecognised FITS colour pattern · {pattern}',
+    'Il piano FITS non contiene campioni validi.': 'The FITS plane has no valid samples.',
+    'FITS Bayer senza ROWORDER. Assunte righe dal basso e matrice del sensore dall’alto.':
+        'Bayer FITS without ROWORDER. Assuming bottom-up rows and a top-down sensor pattern.',
+    'Scala FITS non valida.': 'Invalid FITS scale.',
+    'Il FITS di lavoro richiede uno stack FITS dichiarato lineare.': 'A working FITS file requires a FITS stack marked as linear.',
+    'Il FITS di lavoro richiede campioni di segnale non negativi.': 'Working FITS samples must be zero or greater.',
+    'TIFF illeggibile. Apri da File lo stack originale TIFF a 16 bit senza compressione. {error}':
+        'Cannot read this TIFF. Open the original uncompressed 16-bit TIFF stack from Files. {error}',
+    'Decoder iOS non disponibile.': 'iOS decoder unavailable.',
+    'Immagine troppo grande per questo flusso su iPhone.': 'Image too large for this workflow on iPhone.',
+    'Impossibile leggere il file {kind}. Esportalo come PNG senza ridimensionarlo. {error}':
+        'Cannot read the {kind} file. Export it as a PNG without resizing. {error}',
+    'Immagine {kind} decodificata da iOS come PNG a {bits} bit.': 'iOS decoded the {kind} image as a {bits}-bit PNG.',
+    'iOS non ha fornito i dati della foto.': 'iOS did not provide the photo data.',
+    'Foto non disponibile. Verifica il permesso Foto e che l’originale iCloud sia scaricato.':
+        'Photo unavailable. Check Photos access and make sure the iCloud original has downloaded.',
+    'Il decoder di Foto ha restituito una profondità non supportata. Importa il file originale da File.':
+        'Photos returned an unsupported bit depth. Import the original from Files.',
+    'Foto è stata decodificata da iOS in una copia PNG.': 'iOS decoded the photo into a PNG copy.',
+    'PNG 16 bit: richiesto un PNG non interlacciato in grigio o RGB.':
+        '16-bit PNG input requires a non-interlaced greyscale or RGB image.',
+    'PNG 16 bit oltre 12,5 megapixel. Ritaglia il campo prima di importarlo.':
+        'This 16-bit PNG exceeds 12.5 megapixels. Crop the field before importing.',
+    'PNG incompleto.': 'Incomplete PNG.',
+    'Blocco PNG troppo grande.': 'PNG chunk too large.',
+    'Dati PNG troncati.': 'Truncated PNG data.',
+    'Dimensioni PNG incoerenti.': 'Inconsistent PNG dimensions.',
+    'Errore CRC nei dati PNG.': 'CRC error in PNG data.',
+    'PNG 16 bit incompleto.': 'Incomplete 16-bit PNG.',
+    'Filtro PNG sconosciuto.': 'Unknown PNG filter.',
+    'Rapporto locale non disponibile:': 'Local report unavailable',
+    'Rapporto locale non disponibile: {error}': 'Local report unavailable · {error}',
+    'tiff_mode deve essere auto, linear o developed.': 'tiff_mode must be auto, linear or developed.',
+    'Il lato di lavoro deve essere fra 128 e 2560 pixel.': 'Working size must be between 128 and 2560 pixels.',
+    'Usa JPEG, PNG o uno stack FITS. TIFF e WebP dipendono dai codec disponibili.':
+        'Use JPEG, PNG or a FITS stack. TIFF and WebP support depends on the available codecs.',
+    'PNG 16 bit con profilo ICC sconosciuto. Esporta in sRGB o Display P3.':
+        'This 16-bit PNG has an unknown ICC profile. Export in sRGB or Display P3.',
+    'PNG senza ICC: i valori sono trattati come già sviluppati.': 'PNG without an ICC profile. Values are treated as already processed.',
+    'Profilo ICC non convertibile su questo dispositivo. Esporta in sRGB.':
+        'This device cannot convert the ICC profile. Export in sRGB.',
+    'TIFF troppo grande per questo flusso su iPhone.': 'TIFF too large for this workflow on iPhone.',
+    'Esporta un TIFF 16 bit non compresso, a strisce, con canali intercalati.':
+        'Export an uncompressed 16-bit TIFF with strips and interleaved channels.',
+    'Serve un TIFF RGB o grigio a 16 bit interi senza segno, senza canale alfa.':
+        'Use a 16-bit unsigned integer RGB or greyscale TIFF without an alpha channel.',
+    'Profilo ICC del TIFF sconosciuto. Esporta in sRGB o usa uno stack FITS.':
+        'Unknown TIFF ICC profile. Export in sRGB or use a FITS stack.',
+    'Tabella delle strisce TIFF incompleta.': 'Incomplete TIFF strip table.',
+    'Striscia TIFF troncata o dimensioni incoerenti.': 'Truncated TIFF strip or inconsistent dimensions.',
+    'Strisce TIFF sovrapposte.': 'Overlapping TIFF strips.',
+    'È richiesto un TIFF classico a 16 bit.': 'A classic 16-bit TIFF is required.',
+    'Lettura del TIFF incompleta.': 'Could not read the entire TIFF.',
+    'Richiesto uno stack TIFF lineare entro 32 megapixel.': 'Use a linear TIFF stack up to 32 megapixels.',
+
+    # Sky map, comparisons and progress from the optional online solver.
+    'Centro: AR {ra} deg    Dec {dec} deg': 'Centre · RA {ra} deg    Dec {dec} deg',
+    'Scala {scale} arcsec/pixel   |   {details}': 'Scale {scale} arcsec/pixel   |   {details}',
+    'AT-HYG / OpenNGC   |   {n} stelle   |   RMS {rms} px': 'AT-HYG / OpenNGC   |   {n} stars   |   RMS {rms} px',
+    'Coordinate risolte. Catalogo oggetti non disponibile.': 'Coordinates solved. Object catalogue unavailable.',
+    'Campo risolto. Nessun oggetto nominato dal catalogo nel campo.': 'Field solved. No named catalogue objects in this field.',
+    'Curva di visualizzazione FITS mancante.': 'Missing FITS display curve.',
+    'Il confronto richiede immagini con la stessa geometria.': 'Both images must have the same dimensions for comparison.',
+    'Elaborata': 'Processed',
+    'Stretch globale': 'Global stretch',
+    'Originale': 'Original',
+    'Dettaglio centrale 1:1': 'Centre crop 1:1',
+    'Livello di anteprima non riconosciuto.': 'Unknown preview layer.',
+    'Tempo di attesa per Astrometry.net terminato.': 'Astrometry.net timed out.',
+    'Risposta troppo grande.': 'Response too large.',
+    'Formato JSON inatteso.': 'Unexpected JSON format.',
+    'Astrometry.net non raggiungibile o risposta illeggibile ({error}).':
+        'Could not reach Astrometry.net or read its response ({error}).',
+    'Accesso ad Astrometry.net negato. Verificare la chiave API.': 'Astrometry.net denied access. Check your API key.',
+    'Astrometry.net: errore': 'Astrometry.net error',
+    'Astrometry.net: richiesta {n} in coda...': 'Astrometry.net request {n} queued…',
+    'Astrometry.net non ha elaborato la lista di stelle.': 'Astrometry.net did not process the star list.',
+    'Campo non risolto da Astrometry.net.': 'Astrometry.net could not solve this field.',
+    'Astrometry.net sta ancora elaborando la richiesta.': 'Astrometry.net is still processing the request.',
+    'Occorre la chiave API del proprio account Astrometry.net.': 'Enter the API key for your Astrometry.net account.',
+    'Meno di 12 stelle misurabili per identificare il campo.': 'At least 12 measurable stars are needed to identify the field.',
+    'Identificazione con Astrometry.net...': 'Solving the field with Astrometry.net…',
+    'Accesso negato: verificare la chiave API.': 'Access denied. Check your API key.',
+    'Astrometry.net non ha assegnato un numero alla richiesta.': 'Astrometry.net did not assign a request number.',
+    'Calibrazione astrometrica incoerente.': 'Inconsistent astrometric calibration.',
+    '{error} Richiesta {n}: https://nova.astrometry.net/status/{id}':
+        '{error} Request {n} · https://nova.astrometry.net/status/{id}',
+    'Catalogo non valido.': 'Invalid catalogue.',
+
+    # Display helpers for diagnostics. Saved logs keep their original events.
+    'memoria max n.d.': 'peak memory unavailable',
+    'memoria max {peak} MB, RSS attuale {rss} MB': 'peak memory {peak} MB, current RSS {rss} MB',
+    'memoria max n.d., RSS attuale {rss} MB': 'peak memory unavailable, current RSS {rss} MB',
+    'memoria max {peak} MB': 'peak memory {peak} MB',
+    'Impossibile leggere {file} ({error}).': 'Cannot read {file} ({error}).',
+    'Impossibile scrivere {file} ({error}).': 'Cannot write {file} ({error}).',
+    'Impossibile salvare {file} ({error}).': 'Cannot save {file} ({error}).',
+    'Impossibile ridurre {file} ({error}).': 'Cannot trim {file} ({error}).',
+}
+
+
+# ===== cielo.locales.classic =====
+"""Classic Pythonista menus, native panels and alerts."""
+
+CLASSIC_EN = {
+    'Componi stelle e diffuso': 'Blend stars and diffuse layer',
+    'Regolazioni avanzate': 'Advanced adjustments',
+    'Toni dei singoli livelli': 'Tone by layer',
+    'Preset personali': 'My presets',
+    'Rifinitura · toni e rumore': 'Finishing · tone and noise',
+    'Cambia file o foto': 'Change file or photo',
+    'Indietro': 'Back',
+    'Conserva e cambia file o foto': 'Keep and change file or photo',
+    'File': 'Files',
+    'Selettore File': 'Files picker',
+    'Selettore Foto': 'Photos picker',
+    'Scegli la foto astronomica': 'Choose an astrophotograph',
+    'Seleziona una fotografia statica.': 'Select a still photo.',
+    'Foto': 'Photos',
+    'Inserisci valore…': 'Enter value…',
+    'Percentuale da 0 a 100': 'Percentage from 0 to 100',
+    'Avviso valori': 'Value warning',
+    'Valore fuori scala': 'Value out of range',
+    'Usa una percentuale da 0 a 100, anche con la virgola.': 'Use a percentage from 0 to 100. You can enter decimals.',
+    'Correggi': 'Correct',
+    'Sì': 'Yes',
+    'No': 'No',
+    'Guida': 'Help',
+    'Applica': 'Apply',
+    'Annulla': 'Cancel',
+    'Salva anche i due livelli': 'Also save both layers',
+    'Salva confronto prima/dopo': 'Save before/after comparison',
+    'Salva mappa del cielo': 'Save sky map',
+    'Salva PNG sviluppato a 16 bit': 'Save processed 16-bit PNG',
+    'FITS di lavoro prima dello stretch': 'Working FITS before stretching',
+    'Intensità da 0 a 100. Lo zero disattiva il singolo ritocco.': 'Set each adjustment from 0 to 100. Zero turns it off.',
+    ' Rifinitura applica il {:g}% ai valori base della pulizia.': ' Finishing applies {:g}% of the base noise reduction settings.',
+    ' Per lo stretch, 0 è lo sviluppo più delicato e 100 il più intenso.': ' For stretch, 0 is the gentlest setting and 100 the strongest.',
+    'Deconvoluzione': 'Deconvolution',
+    ' Deconvoluzione usa stelle isolate del campo. Diffuso recupera contrasto nei dettagli, Stelle concentra i profili. Riduci i valori se vedi aloni.': ' Deconvolution uses isolated stars in the field. Use Diffuse to restore contrast in fine detail and Stars to tighten stellar profiles. Lower the values if you see haloes.',
+    ' Su foto già sviluppate la stima è approssimata.': ' On processed photos the estimate is approximate.',
+    'Fondo mosaico': 'Mosaic background',
+    ' Il fondo viene stimato prima dello stretch. Parti da 100 per il gradiente e abbassalo se le nebulosità estese si attenuano troppo. Transizione cielo regola la sfumatura verso il fondo.': ' The background is estimated before stretching. Start with the gradient at 100 and lower it if extended nebulosity fades too much. Sky transition controls how it fades into the background.',
+    ' Su M31, M45 e IC 2177, 98 ammorbidisce i margini in base al soggetto. A 0 ritrovi la transizione predefinita della 2.1.0.': ' For M31, M45 and IC 2177, 98 softens the edges according to the subject. Zero restores the default transition in version 2.1.0.',
+    ' Gradiente del mosaico corregge il fondo per zone. Inizia da 90. Per campi pieni di nebulosità diffusa scendi a 60–75. La neutralizzazione del colore è indipendente.': ' Mosaic gradient corrects the background by region. Start at 90. For fields full of diffuse nebulosity, try 60–75. Colour neutralisation is independent.',
+    'Rumore': 'Noise',
+    ' Pulizia del fondo riduce le chiazze del cielo e modera le ombre schiarite dal contrasto. A zero ritrovi la resa della 1.7.0.': ' Background cleanup reduces blotches in the sky and limits the brightening of shadows by contrast adjustments. Zero restores the effect of version 1.7.0.',
+    'Stelle': 'Stars',
+    ' L’arrotondamento agisce sulle stelle isolate con profilo allungato.': ' Rounding acts on isolated, elongated stars.',
+    ' La riduzione attenua le stelle rilevate. Controlla i due livelli prima di salvare se il campo è molto affollato.': ' Reduction dims detected stars. In crowded fields, check both layers before saving.',
+    ' Gli spike disegnano raggi artificiali sulle stelle più luminose. A zero sono disattivati.': ' Spikes add artificial rays to the brightest stars. Set to zero to disable them.',
+    'Colore': 'Colour',
+    ' Rosso Hα porta il rosso-arancio delle nebulose a emissione verso il cremisi.': ' Crimson Hα shifts the red-orange of emission nebulae towards crimson.',
+    ' Tinta malva è un effetto estetico. A zero rimangono i colori della foto con le sole correzioni attive.': ' Mauve tint is an artistic effect. At zero, the photo retains its colours with only the active corrections.',
+    'Regolazioni': 'Adjustments',
+    'Il PNG finale a 8 bit è sempre incluso.': 'The final 8-bit PNG is always included.',
+    ' Per conservare il PNG a 16 bit scegli Salva in File.': ' Choose Save to Files to keep the 16-bit PNG.',
+    ' Prima si cerca il campo in locale. Solo in caso di insuccesso è disponibile Astrometry.net, con conferma e chiave personale.': ' The field is first checked locally. If that fails, you can use Astrometry.net with your confirmation and personal key.',
+    'Uscite': 'Outputs',
+    'Prodotti da salvare': 'Files to save',
+    'Inserisci un numero fra 0 e 100 per ogni intensità.': 'Enter a number from 0 to 100 for each adjustment.',
+    'lineare': 'linear',
+    'sviluppata': 'processed',
+    'mosaico': 'mosaic',
+    'singolo': 'single field',
+    'mosaico n.d.': 'mosaic unknown',
+    'Tipo · {} · {}': 'Type · {} · {}',
+    'Campo automatico': 'Auto field',
+    'Mosaico lineare': 'Linear mosaic',
+    'Riflessione': 'Reflection',
+    'Nebulosa estesa': 'Extended nebula',
+    ' · soggetto incerto': ' · uncertain target',
+    '{} · {} stelle, {} di controllo': '{} · {} stars, {} check stars',
+    'Campo risolto': 'Field solved',
+    'Campo non risolto. Nessun soggetto assegnato.': 'Field not solved. No target assigned.',
+    'Curva scelta manualmente': 'Manually selected stretch',
+    'Copertura scelta manualmente': 'Manually selected coverage',
+    'Analisi locale': 'Local analysis',
+    'Stack lineare, prima dello stretch': 'Linear stack before stretch',
+    'Già sviluppato, con stretch': 'Already processed and stretched',
+    'Mosaico': 'Mosaic',
+    'Campo singolo': 'Single field',
+    'Ripristina stime automatiche': 'Restore automatic estimates',
+    'Tipo di immagine': 'Image type',
+    'Perché questo profilo?': 'Why this profile?',
+    'Profilo iniziale': 'Starting profile',
+    'stack lineare': 'linear stack',
+    'già sviluppato': 'already processed',
+    'Come è stato salvato il FITS?': 'How was the FITS file saved?',
+    'Ha già uno stretch': 'Already stretched',
+    'Lettura TIFF a 16 bit': 'Read 16-bit TIFF',
+    'Modalità di elaborazione': 'Processing mode',
+    'Automatico': 'Automatic',
+    'Personalizza': 'Customise',
+    'Modulo singolo': 'Single module',
+    'Quale modulo vuoi applicare?': 'Which module do you want to apply?',
+    'Avvia lo script con ▶ nell’editor di Pythonista.': 'Press ▶ in the Pythonista editor to run the script.',
+    'Pythonista non ha una finestra attiva.': 'Pythonista has no active window.',
+    'Il selettore File non è disponibile.': 'The Files picker is unavailable.',
+    'Anteprima': 'Preview',
+    'Dove salvo i prodotti?': 'Where should the files be saved?',
+    'Conserva solo in Pythonista': 'Keep in Pythonista only',
+    'Esporta in File': 'Export to Files',
+    'Esportazione in File confermata da iOS.': 'iOS confirmed the export to Files.',
+    'File ha confermato {} di {} prodotti. La sessione completa è nella cartella {} di Pythonista.': 'Files confirmed {} of {} outputs. The full session is in the {} folder in Pythonista.',
+    'Esportazione in File non riuscita:': 'Export to Files failed.',
+    'Avviso File': 'Files warning',
+    'File non disponibile': 'Files unavailable',
+    'I prodotti restano nella cartella di lavoro. Puoi conservarli in Pythonista o riprovare.': 'The files are still in your working folder. Keep them in Pythonista or try again.',
+    'Foto non ha confermato il salvataggio.': 'Photos did not confirm the save.',
+    'Aggiunta a Foto:': 'Added to Photos',
+    'PNG salvati in Foto. Seleziona in File la cartella per il master FITS.': 'PNGs saved to Photos. Choose a folder in Files for the master FITS.',
+    'Salvataggio in Foto non riuscito:': 'Could not save to Photos.',
+    'Avviso Foto': 'Photos warning',
+    'Foto non disponibile': 'Photos unavailable',
+    'Restano {} prodotti da esportare. Verifica i permessi oppure scegli File.': '{} files still need to be exported. Check permissions or choose Files.',
+    'Nessuna elaborazione locale disponibile.': 'No local edits available.',
+    'Elaborazioni salvate': 'Saved edits',
+    'Seleziona i prodotti da esportare': 'Select files to export',
+    'Livelli e contrasto': 'Levels and contrast',
+    'Curva ': 'Curve ',
+    'Riduzione del rumore': 'Noise reduction',
+    'Rifinitura numerica': 'Numeric finishing controls',
+    'Ripristina': 'Reset',
+    'Valore da {} a {}': 'Value from {} to {}',
+    'Valore di rifinitura': 'Finishing value',
+    'Anteprima di partenza non disponibile': 'Original preview unavailable',
+    'Rifinitura': 'Finishing',
+    'Pannello non disponibile. Uso i controlli numerici.': 'Panel unavailable. Using numeric controls.',
+    'Avviso cursori': 'Slider warning',
+    'Pannello non disponibile': 'Panel unavailable',
+    'Usa i gruppi numerici di Regolazioni avanzate.': 'Use the numeric groups in Advanced adjustments.',
+    'Toni del livello': 'Layer tone',
+    'Diffuso': 'Diffuse',
+    'Toni · ': 'Tone · ',
+    'Salva in Foto': 'Save to Photos',
+    'Salva in File': 'Save to Files',
+    'Anteprima finale': 'Final preview',
+    'Confronta prima e dopo': 'Compare before and after',
+    'Esamina i livelli': 'Inspect layers',
+    'Regola e riprova': 'Adjust and try again',
+    'Cambia profilo': 'Change profile',
+    'Scegli prodotti da salvare': 'Choose files to save',
+    'Esamina la mappa locale': 'Inspect local map',
+    'Indietro ai profili': 'Back to profiles',
+    'Deconvoluzione:': 'Deconvolution',
+    'spenta': 'off',
+    '{} profili stellari · {} zone · FWHM mediana {:.2f} px': '{} stellar profiles · {} regions · median FWHM {:.2f} px',
+    'Avviso confronto': 'Comparison warning',
+    'Confronto non disponibile': 'Comparison unavailable',
+    'Continua': 'Continue',
+    'Verifica ed esporta': 'Review and export',
+    'Mappa del campo': 'Field map',
+    'Anteprima non disponibile': 'Preview unavailable',
+    'Finale': 'Final',
+    'Segnale diffuso': 'Diffuse signal',
+    'Livello da ingrandire': 'Layer to enlarge',
+    'Anteprima non disponibile:': 'Preview unavailable.',
+    'Riparti dall’originale con il profilo': 'Start again from the original with a profile',
+    'Confronto': 'Comparison',
+    'Il confronto è in:': 'Comparison saved in',
+    'Modalità leggera · 1280 px': 'Lightweight mode · 1280 px',
+    'Skycrome · Per i TIFF scegli File': 'Skycrome · Choose Files for TIFFs',
+    'Riapri un risultato': 'Reopen a result',
+    'Diagnostica': 'Diagnostics',
+    'Apertura a 1280 px': 'Open at 1280 px',
+    'Avviso lettura': 'Read warning',
+    'Immagine non disponibile': 'Image unavailable',
+    'Dimensioni di lavoro: {} × {} pixel': 'Working size · {} × {} pixels',
+    'TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.': '16-bit TIFF. 16-bit PNG is enabled. Choose Save to Files to keep it.',
+    'Cartella in Pythonista: ': 'Pythonista folder ',
+    'Per riesportare, avvia lo script e scegli “Riapri un risultato”.': 'To export again, run the script and choose “Reopen a result”.',
+    'Esportazione non confermata. La mappa è stata saltata.': 'Export not confirmed. Map skipped.',
+    'Mappa con Astrometry.net': 'Map with Astrometry.net',
+    'Il campo non è stato risolto localmente. Per riprovare verranno inviate a nova.astrometry.net le posizioni in pixel delle sorgenti stellari e le dimensioni dell’immagine. La chiave personale serve per accedere al servizio. Procedere?': 'The local plate solver could not identify the field. To try again, Skycrome will send the star positions in pixels and the image dimensions to nova.astrometry.net. Your personal key is required to access the service. Continue?',
+    'Invia le coordinate': 'Send coordinates',
+    'Termina': 'Finish',
+    'Chiave API personale da nova.astrometry.net/api_help. Usata solo per questa richiesta.': 'Personal API key from nova.astrometry.net/api_help. Used only for this request.',
+    'Mappa saltata. I PNG elaborati sono disponibili.': 'Map skipped. The processed PNGs are available.',
+    'Mappa non disponibile:': 'Map unavailable.',
+    'Mappa salvata nella stessa cartella in Pythonista.': 'Map saved in the same folder in Pythonista.',
+    'Ultima interruzione': 'Last interruption',
+    'Registro completo': 'Full log',
+    'Percorso del registro': 'Log location',
+    'Registro di Pythonista': 'Pythonista log',
+    'Nessuna interruzione recuperabile.': 'No interruption to recover.',
+    'Il registro è vuoto.': 'The log is empty.',
+    'Mostra': 'Show',
+    'Copia testo': 'Copy text',
+    'Salva in File (.txt)': 'Save to Files (.txt)',
+    'Ultima voce\n': 'Last entry\n',
+    '\n\nIl testo completo è nella console di Pythonista.': '\n\nThe full text is in the Pythonista console.',
+    'Testo copiato negli appunti.': 'Text copied to clipboard.',
+    'Salvataggio non confermato. Puoi usare Copia testo.': 'Save not confirmed. You can use Copy text.',
+    'Operazione non riuscita ({}). Puoi scegliere un altro metodo.': 'Operation failed ({}). Try another method.',
+    'Ultima voce registrata\n{}\n{}\n\nIl picco di memoria è cumulativo. Per recuperare il testo scegli Diagnostica e poi Ultima interruzione.': 'Last recorded entry\n{}\n{}\n\nPeak memory is cumulative. To recover the text, choose Diagnostics and then Last interruption.',
+    'Chiusura inattesa': 'Unexpected shutdown',
+    'Modalità leggera. Anche il risultato ha il lato lungo limitato a 1280 px.': 'Lightweight mode also limits the longest side of the final image to 1280 px.',
+    'Valore {key}': 'Value {key}',
+    'Valore avanzato': 'Advanced value',
+    'Modulo disattivato': 'Module disabled',
+    'Attivazione fase': 'Enable step',
+    'Ritorno alla scelta File o Foto': 'Returning to Files or Photos',
+    'Avviso diagnostica': 'Diagnostics notice',
+    'Esporta diagnostica': 'Export diagnostics',
+    'Avviso sessione precedente': 'Previous session warning',
+    'Consenso Astrometry.net': 'Astrometry.net consent',
+    'Chiave Astrometry.net': 'Astrometry.net key',
+    'Revisione {n} · {seconds} s': 'Revision {n} · {seconds} s',
+    'Skycrome {version} · motore {engine}': 'Skycrome {version} · engine {engine}',
+    'ANNULLATA': 'CANCELLED',
+    'RIPOSO': 'IDLE',
+    'Risorse temporanee rilasciate': 'Temporary resources released',
+    'CONDIVISA': 'SHARED',
+    'FINE': 'END',
+    'ERRORE': 'ERROR',
+    'INIZIO': 'START',
+    'DIALOGO': 'DIALOGUE',
+    'CHIUSO': 'CLOSED',
+    'ANNULLA DIALOGO': 'CANCEL DIALOGUE',
+    'RIPROVA': 'RETRY',
+    'FASE': 'STEP',
+    'AVVISO': 'WARNING',
+    'DETTAGLIO': 'DETAIL',
+    'BOZZA': 'DRAFT',
+    'APPLICA': 'APPLY',
+    'SCARTATA': 'DISCARDED',
+    'SELEZIONE': 'SELECTION',
+    'PARAMETRO': 'SETTING',
+    'CONFERMATE': 'CONFIRMED',
+    'ELABORAZIONE': 'PROCESSING',
+    'COMPLETATA': 'COMPLETED',
+    'REGOLAZIONI': 'ADJUSTMENTS',
+    'RIFINITURA': 'FINISHING',
+    'LIMITE': 'LIMIT',
+    'SORGENTE': 'SOURCE',
+    'CAMBIO': 'CHANGE',
+    'CARICATA': 'LOADED',
+    'VISTA': 'VIEW',
+    'SALVATA': 'SAVED',
+    '{elapsed} s, {count} sorgenti': '{elapsed} s, {count} sources',
+    'Diagnostica disponibile dal menu iniziale.': 'Diagnostics is available from the main menu.',
+    'Skycrome · Apri questo script nell’editor di Pythonista 3 su iOS e premi ▶.': 'Skycrome · Open this script in the Pythonista 3 editor on iOS and press ▶.',
+    'Annullato. Le sessioni già salvate sono disponibili in “Riapri un risultato”.': 'Cancelled. Saved sessions are available under “Reopen a result”.',
+    'Elaborazione interrotta:': 'Processing stopped.',
+    'Errore': 'Error',
+    'Elaborazione interrotta': 'Processing stopped',
+    'Fusione': 'Blending',
+    'Opacità': 'Opacity',
+    'Protezione alte luci': 'Highlight protection',
+    'Fondo': 'Background',
+    'Livello cielo · 0 automatico': 'Sky level · 0 for auto',
+    'Morbidezza del fondo': 'Background softness',
+    'Segnale debole': 'Faint signal',
+    'Compressione alte luci': 'Highlight compression',
+    'Contrasto': 'Contrast',
+    'Dettagli piccoli': 'Small details',
+    'Strutture medie': 'Medium structures',
+    'Strutture ampie': 'Large structures',
+    'Profilo': 'Profile',
+    'Diametro': 'Diameter',
+    'Luminosità': 'Brightness',
+    'Riduzione aloni': 'Halo reduction',
+    'Protezione stelle deboli': 'Faint star protection',
+    'Saturazione stellare': 'Star saturation',
+    'Temperatura': 'Temperature',
+    'Tinta': 'Tint',
+    'Spike': 'Spikes',
+    'Intensità artificiale': 'Artificial intensity',
+    'Lunghezza': 'Length',
+    'Angolo': 'Angle',
+    'Soglia di luminosità': 'Brightness threshold',
+    'Generale': 'General',
+    'Saturazione diffuso': 'Diffuse saturation',
+    'Vividezza': 'Vibrance',
+    'Caldi': 'Warm',
+    'Rossi': 'Reds',
+    'Gialli': 'Yellows',
+    'Magenta': 'Magenta',
+    'Tonalità rossi': 'Red hue',
+    'Freddi': 'Cool',
+    'Verdi': 'Greens',
+    'Ciano': 'Cyan',
+    'Blu': 'Blue',
+    'Tonalità ciano': 'Cyan hue',
+    'Verde': 'Green',
+    'Riduzione verde in eccesso': 'Reduce excess green',
+    'Rumore e veli deboli': 'Noise and faint nebulosity',
+    'Protezione nebulosità debole': 'Faint nebulosity protection',
+    'Conservazione trama': 'Preserve texture',
+    'Pulizia solo cielo': 'Sky-only cleanup',
+    'Scala del rumore': 'Noise scale',
+    'Scala PSF': 'PSF scale',
+    'Protezione anelli': 'Ringing protection',
+    'Soglia sul rumore': 'Noise threshold',
+    'Regolarizzazione': 'Regularisation',
+    'Dettaglio multiscala': 'Multiscale detail',
+    'Fine': 'Fine',
+    'Medio': 'Medium',
+    'Ampio': 'Large',
+    'Gradiente': 'Gradient',
+    'Dimensione campioni': 'Sample size',
+    'Protezione emissione': 'Emission protection',
+    'Rilevamento stelle': 'Star detection',
+    'Soglia di separazione': 'Separation threshold',
+    'Stelle e diffuso': 'Stars and diffuse layer',
+    'Addizione': 'Add',
+    'Scherma': 'Screen',
+    'Dettagli': 'Details',
+    'Scale': 'Scales',
+    'Proteggi i veli deboli. Con rumore a zero questi controlli restano inattivi.': 'Protect faint nebulosity. These controls are inactive when noise reduction is zero.',
+    'La deconvoluzione richiede una PSF stimabile e intensità attiva.': 'Deconvolution requires a measurable PSF and non-zero strength.',
+    'Un campione più grande segue variazioni più ampie.': 'A larger sample follows broader variations.',
+    'Una soglia più bassa include sorgenti deboli e può includere rumore.': 'A lower threshold includes fainter sources and may also pick up noise.',
+    'Ripristina · ': 'Reset · ',
+    'Valore intero da {} a {}': 'Whole number from {} to {}',
+    'Il modulo scelto esclude questa fase. La regolazione resterà inattiva.': 'The selected module excludes this step. The adjustment will stay inactive.',
+    '{} disattivata': '{} is off',
+    'Attivare la fase per applicare le nuove regolazioni?': 'Enable this step to apply the new adjustments?',
+    'Mantieni spenta': 'Leave off',
+    'Attiva': 'Enable',
+    'Apri cursori': 'Open sliders',
+    'Composizione numerica': 'Numeric blending controls',
+    'Metodo di fusione': 'Blend mode',
+    'Rosso': 'Red',
+    'Punto di nero': 'Black point',
+    'Gamma': 'Gamma',
+    'Punto di bianco': 'White point',
+    'Contrasto globale': 'Global contrast',
+    'Ingresso {}   →': 'Input {}   →',
+    'Luminanza': 'Luminance',
+    'Prima dei toni': 'Before tone edits',
+    'Dettaglio': 'Detail',
+    'Livelli': 'Levels',
+    'Curve': 'Curves',
+    'Dopo': 'After',
+    'Prima': 'Before',
+    'Campo intero': 'Full field',
+    'Anteprima indicativa. Controlla il risultato a piena scala dopo Applica.': 'Approximate preview. Check at full size after tapping Apply.',
+    'Spike artificiali sulle stelle più luminose. Anteprima indicativa.': 'Artificial spikes on the brightest stars. Approximate preview.',
+    'Vista attuale. Ricalcolo con Applica. ': 'Current view. Tap Apply to recalculate. ',
+    'Rumore in attesa di Applica.': 'Tap Apply to update noise reduction.',
+    '\n\n100% mantiene i valori scelti. Prova 90% per i veli deboli. A 0% spegni la riduzione dedicata.\n\nIl rumore si aggiorna con Applica. Verifica poi in Anteprima finale.': '\n\n100% keeps the chosen settings. Try 90% for faint nebulosity. Set to 0% to turn off dedicated noise reduction.\n\nTap Apply, then check Final preview.',
+    'I quattro cursori cambiano l’uscita della curva.': 'The four sliders adjust the curve output.',
+    'Gamma sopra 1 schiarisce i mezzitoni.': 'Gamma above 1 brightens midtones.',
+    'RGB a nero {:.2f}%  ·  a bianco {:.2f}%': 'RGB at black {:.2f}%  ·  at white {:.2f}%',
+    'Dopo i toni': 'After tone edits',
+    'Applica preset': 'Apply preset',
+    'Salva regolazioni attuali': 'Save current adjustments',
+    'Elimina preset': 'Delete preset',
+    'Esempi 2.5.0': 'Examples 2.5.0',
+    'Inserisci etichetta…': 'Enter tag…',
+    'Qualsiasi': 'Any',
+    'Da 1 a 64 caratteri': '1 to 64 characters',
+    'Lineare': 'Linear',
+    'Sviluppata': 'Processed',
+    'Lin.': 'Lin.',
+    'Svil.': 'Proc.',
+    'Nome preset': 'Preset name',
+    'Salva le regolazioni di questo sviluppo': 'Save the adjustments for this edit',
+    'Telescopio': 'Telescope',
+    'Tipo di soggetto': 'Target type',
+    'Galassia': 'Galaxy',
+    'Nebulosa a emissione': 'Emission nebula',
+    'Nebulosa a riflessione': 'Reflection nebula',
+    'Resto di supernova': 'Supernova remnant',
+    'Nebulosa planetaria': 'Planetary nebula',
+    'Nebulosa': 'Nebula',
+    'Ammasso': 'Cluster',
+    'Sostituire il preset?': 'Replace this preset?',
+    'Sostituisci': 'Replace',
+    'Preset salvato': 'Preset saved',
+    'NGC2264 · Cono': 'NGC2264 · Cone',
+    'IC443 · Medusa': 'IC443 · Jellyfish',
+    'M33 · Triangolo': 'M33 · Triangulum',
+    'M42 · Orione': 'M42 · Orion',
+    'Campo automatico su TIFF lineare': 'Auto field on linear TIFF',
+    'Profilo usato nel confronto · ': 'Profile used in comparison · ',
+    '\n\nMantieni il tuo profilo. Sostituisci le regolazioni extra, incluse curve, composizione e dosaggio del rumore?': '\n\nKeep your profile and replace the extra adjustments, including curves, blending and noise reduction strength?',
+    'Preset ignorati': 'Skipped presets',
+    'File danneggiati o incompatibili in {}/Preset ({}).': 'Damaged or incompatible files in {}/Preset ({}).',
+    'Nessun preset disponibile': 'No presets available',
+    'Per crearne uno scegli Salva regolazioni attuali.': 'Choose Save current adjustments to create one.',
+    'Eliminare il preset?': 'Delete this preset?',
+    'Elimina': 'Delete',
+    'Preset eliminato': 'Preset deleted',
+    'Preset per questa immagine': 'Presets for this image',
+    '\n\nCompleto applica le regolazioni compatibili. Solo extra mantiene i valori base e richiama rifiniture, dosaggio rumore, composizione e controlli avanzati. Restano attivi il profilo e il campo attuali.': '\n\nFull applies compatible adjustments. Extras only keeps the base values and restores finishing, noise reduction strength, blending and advanced controls. The current profile and field stay active.',
+    'Come applicarlo?': 'How should this preset be applied?',
+    'Completo': 'Full',
+    'Solo extra': 'Extras only',
+    'Preset non disponibile': 'Preset unavailable',
+    'Lingua / Language': 'Language / Lingua',
+    'Lingua': 'Language',
+    'Impossibile salvare la lingua': 'Could not save language',
+}
+
+
+# ===== cielo.locales.web =====
+WEB_EN = {
+    'Skycrome · Sviluppo astronomico': 'Skycrome · Astrophotography editor',
+    'Skycrome, guida e informazioni': 'Skycrome help and information',
+    'Apri': 'Open',
+    'Esporta': 'Export',
+    'Altre opzioni': 'More options',
+    'Anteprima fotografica': 'Photo preview',
+    'Informazioni sul campo': 'Field information',
+    'Testa di Scimmia': 'Monkey Head',
+    'Nebulosa Cono': 'Cone Nebula',
+    'Nebulosa Medusa': 'Jellyfish Nebula',
+    'Aquila': 'Eagle',
+    'Triangolo': 'Triangulum',
+    'Pleiadi': 'Pleiades',
+    'Orione': 'Orion',
+    'Gabbiano': 'Seagull',
+    'Esempio': 'Demo',
+    'Confronta prima e dopo': 'Compare before and after',
+    'Schermo intero': 'Full screen',
+    'Esci da schermo intero': 'Exit full screen',
+    'Foto. Pizzica per ingrandire o tocca due volte.': 'Photo. Pinch or double-tap to zoom.',
+    'Nebulosa Testa di Scimmia, esempio incluso': 'Monkey Head Nebula, included example',
+    'Immagine elaborata': 'Processed image',
+    'Originale': 'Original',
+    'Elaborata': 'Processed',
+    'Apertura…': 'Opening…',
+    'Se il selettore si è chiuso, tocca Annulla.': 'If the picker has closed, tap Cancel.',
+    'Annulla apertura': 'Cancel opening',
+    'Annulla': 'Cancel',
+    'Livelli foto': 'Layers',
+    'Finale': 'Final',
+    'Diffuso': 'Diffuse',
+    'Segnale diffuso': 'Diffuse signal',
+    'Stelle': 'Stars',
+    'Solo stelle': 'Stars only',
+    'Mappa': 'Map',
+    'Riduci': 'Zoom out',
+    'Alterna adattamento e scala 1 a 1': 'Toggle between fit and actual size',
+    'Adatta': 'Fit',
+    'Ingrandisci': 'Zoom in',
+    'Regolazioni': 'Adjustments',
+    'Preset personali': 'My presets',
+    'Annulla modifica': 'Undo',
+    'Ripeti modifica': 'Redo',
+    'Ripristina profilo': 'Reset profile',
+    'Strumenti': 'Tools',
+    'Luce': 'Light',
+    'Colore': 'Colour',
+    'Dettagli': 'Details',
+    'Curve': 'Curves',
+    'Preparazione dei controlli…': 'Preparing controls…',
+    'Istogramma': 'Histogram',
+    'Stato e diagnostica': 'Status and diagnostics',
+    'Avvio motore locale': 'Starting local engine',
+    'Chiudi': 'Close',
+    'Il motore non risponde.': 'The engine is not responding.',
+    'Livello non disponibile. Riprova.': 'Layer unavailable. Try again.',
+    'Livello non disponibile.': 'Layer unavailable.',
+    'Tocca Apri per scegliere una foto o l’esempio.': 'Tap Open to choose a photo or the demo.',
+    'In attesa di una foto': 'Waiting for a photo',
+    'Anteprima rapida': 'Quick preview',
+    'Esempio pronto': 'Demo ready',
+    'Sviluppo completato': 'Processing complete',
+    'In modifica': 'Editing',
+    'Locale': 'Local',
+    'Profilo': 'Profile',
+    '{format} {bits} bit': '{bits}-bit {format}',
+    'Lineare': 'Linear',
+    'Sviluppata': 'Processed',
+    'Mosaico': 'Mosaic',
+    'WebGL non disponibile. Attivo Canvas 2D.': 'WebGL unavailable. Using Canvas 2D.',
+    'Anteprima': 'Preview',
+    'Apertura interrotta. Verifica lo stato del motore in Diagnostica.': 'Opening interrupted. Check the engine status in Diagnostics.',
+    'Lettura della foto…': 'Reading photo…',
+    'Calcolo in corso…': 'Processing…',
+    'Riprova': 'Retry',
+    'Apri uno stack da File o Foto. Tocca il nome del campo per controllare il riconoscimento e il tipo di immagine.': 'Open a stack from Files or Photos. Tap the field name to check the identification and image type.',
+    'Foto avvia il caricamento solo dopo la scelta. Se un pannello di Pythonista sparisce, tocca Annulla e riprova con Foto o File dalla pagina.': 'Photos starts loading only after you select an image. If a Pythonista picker disappears, tap Cancel and try Photos or Files from the browser.',
+    'Tocca il profilo per cambiarlo o per usare un solo modulo. Trascina un cursore per una simulazione immediata e tocca il numero per inserire un valore preciso.': 'Tap the profile to change it or use a single module. Drag a slider for an instant preview or tap its number to enter an exact value.',
+    'Quando rilasci il cursore, il motore ricalcola la foto in background. Puoi continuare a modificare. Il punto verde indica il risultato definitivo. L’esportazione usa sempre il motore completo.': 'When you release the slider, the engine processes the photo in the background. You can keep editing. The green dot means the final result is ready. Exports always use the full engine.',
+    'Esame della foto': 'Inspect the photo',
+    'Pizzica o tocca due volte per ingrandire. Usa il confronto e trascina il divisore. Tocca il livello desiderato per isolare stelle e nebulosità. La mappa è disponibile se il campo è risolto.': 'Pinch or double-tap to zoom. Turn on comparison and drag the divider. Select a layer to isolate the stars or the nebulosity. The map is available once the field is solved.',
+    'Archivio locale': 'Local archive',
+    'Esporta prima di cambiare immagine per conservare le modifiche. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.': 'Export before switching images to keep your edits. Your presets are available in future sessions. Tap the status bar to open the log.',
+    'Torna alla foto': 'Back to photo',
+    'Selettore non disponibile. Prova un altro metodo di apertura.': 'Picker unavailable. Try another way to open the photo.',
+    '2048 px · Più dettaglio': '2048 px · More detail',
+    '1280 px · Meno memoria': '1280 px · Less memory',
+    'Apri una foto': 'Open a photo',
+    'File': 'Files',
+    'TIFF, FITS e originali ad alta precisione': 'TIFF, FITS and high-precision originals',
+    'TIFF, FITS, PNG, JPEG, WebP e formati supportati': 'TIFF, FITS, PNG, JPEG, WebP and other supported formats',
+    'Foto': 'Photos',
+    'Scegli dalla libreria fotografica': 'Choose from your photo library',
+    'Lato massimo della prossima foto': 'Maximum long edge for the next photo',
+    'Per i TIFF e i FITS usa File. Cambiando foto perderai le regolazioni non esportate.': 'Use Files for TIFF and FITS. Export any edits you want to keep before switching photos.',
+    'Esempio incluso': 'Included demo',
+    'NGC 2174 · Testa di Scimmia': 'NGC 2174 · Monkey Head',
+    'Archivio': 'Archive',
+    'Risultati già esportati': 'Previous exports',
+    'Altri metodi di apertura': 'Other ways to open a photo',
+    'Foto con Pythonista': 'Photos via Pythonista',
+    'Usa se la libreria di sistema non risponde': 'Use this if the system photo library stops responding',
+    'File dalla pagina': 'Files from the browser',
+    'Selettore alternativo per file fino a 300 MiB': 'Alternative picker for files up to 300 MiB',
+    'Consigliato · {profile}': 'Recommended · {profile}',
+    'Sviluppo completo': 'Full processing',
+    'Profilo e modalità': 'Profile and mode',
+    'Modalità': 'Mode',
+    'Cambiare profilo o modulo ripristina le regolazioni di partenza. Puoi annullare la modifica.': 'Changing the profile or module resets your adjustments to their starting values. You can undo this change.',
+    'Applica profilo': 'Apply profile',
+    'Usa suggerimento automatico': 'Use recommended profile',
+    'Incerto': 'Uncertain',
+    'Già sviluppata': 'Already processed',
+    'Singolo campo': 'Single field',
+    '{count} stelle': '{count} stars',
+    'Campo non risolto nel catalogo locale': 'No field match in the local catalogue',
+    'Tipo di dati': 'Data type',
+    'Composizione': 'Composition',
+    'Ricalcola in automatico': 'Reprocess automatically',
+    'Sostituisci preset': 'Replace preset',
+    'Salva preset': 'Save preset',
+    'Nome': 'Name',
+    'Telescopio': 'Telescope',
+    'Tipo di soggetto': 'Target type',
+    'Sostituirai il preset «{name}» con le regolazioni correnti.': 'This will replace the preset “{name}” with your current adjustments.',
+    'Conferma sostituzione': 'Confirm replacement',
+    'Salva': 'Save',
+    'Inserisci un nome.': 'Enter a name.',
+    'Preset salvato': 'Preset saved',
+    'Indietro': 'Back',
+    'Applica solo le regolazioni extra': 'Apply additional adjustments only',
+    'Applica preset': 'Apply preset',
+    'Sostituisci con le regolazioni attuali': 'Replace with current adjustments',
+    'Elimina preset': 'Delete preset',
+    'Eliminare definitivamente «{name}»?': 'Permanently delete “{name}”?',
+    'Conferma eliminazione': 'Confirm deletion',
+    'Preset': 'Presets',
+    'Salva regolazioni attuali': 'Save current adjustments',
+    'Esempi di regolazione': 'Example adjustments',
+    'Diffuso e solo stelle': 'Diffuse and stars-only layers',
+    'Confronto con l’originale': 'Comparison with the original',
+    'Mappa stellare locale': 'Local star map',
+    'Master FITS': 'FITS master',
+    'PNG a 16 bit': '16-bit PNG',
+    'Autorizzo l’invio ad Astrometry.net per questa esportazione': 'I agree to send the data to Astrometry.net for this export',
+    'Mappa online': 'Online map',
+    'Servizio esterno facoltativo. Verranno inviati la chiave API, le dimensioni della foto e le coordinate dei centri stellari. La foto resta sul dispositivo.': 'This external service is optional. Your API key, image dimensions and star centroid coordinates will be sent to Astrometry.net. Your photo stays on this device.',
+    'Chiave API': 'API key',
+    'Invia coordinate ed esporta': 'Send coordinates and export',
+    'Servono la chiave e il consenso.': 'Enter your API key and give consent to continue.',
+    'PNG finale e rapporto': 'Final PNG and report',
+    'Lo sviluppo verrà completato prima del salvataggio.': 'Processing will finish before the image is saved.',
+    'Il risultato verrà conservato nell’archivio locale.': 'The result will be saved in the local archive.',
+    'Salva in archivio': 'Save to archive',
+    'Mappa online facoltativa': 'Optional online map',
+    'Richiede una chiave Astrometry.net': 'Requires an Astrometry.net API key',
+    'Seleziona almeno un file.': 'Select at least one file.',
+    'Attendi il completamento.': 'Wait for the current operation to finish.',
+    'Esportazione completata': 'Export complete',
+    'File esportati': 'Exported files',
+    'Salva in File': 'Save to Files',
+    'Salva PNG in Foto': 'Save PNG to Photos',
+    'Condividi': 'Share',
+    'Torna all’archivio': 'Back to archive',
+    'Qui troverai le tue esportazioni.': 'Your exports will appear here.',
+    'Diagnostica': 'Diagnostics',
+    'Sviluppi completati {completed} · Superati {discarded}': 'Completed renders {completed} · Superseded {discarded}',
+    'Riprova sviluppo': 'Retry processing',
+    'Copia diario': 'Copy log',
+    'Seleziona e copia il testo del diario.': 'Select the log text and copy it.',
+    'Diario copiato': 'Log copied',
+    'Salva diario in File': 'Save log to Files',
+    'Scarica diario': 'Download log',
+    'Riapri i file esportati': 'Reopen exported files',
+    'Disattiva modalità notte': 'Turn off night mode',
+    'Modalità notte': 'Night mode',
+    'Filtro rosso solo sullo schermo': 'Red filter for the display only',
+    'Stato del motore e diario': 'Engine status and log',
+    'Guida rapida': 'Quick guide',
+    'Motore': 'Engine',
+    'Sessione precedente': 'Previous session',
+    'L’ultima operazione non ha registrato la conclusione.': 'The last operation did not record its completion.',
+    'Apri diario': 'Open log',
+    'Continua': 'Continue',
+    'Lingua': 'Language',
+}
+
+
+# ===== cielo.locales.controls =====
+"""Skycrome mobile editor controls, hints and accessibility strings."""
+
+CONTROLS_EN = {
+    'Rosso': 'Red',
+    'Verde': 'Green',
+    'Blu': 'Blue',
+    'RGB': 'RGB',
+    'Tono rossi': 'Red hue',
+    'Tono ciano': 'Cyan hue',
+    'Nero': 'Black',
+    'Bianco': 'White',
+    'Gamma': 'Gamma',
+    'Contrasto': 'Contrast',
+    'Toni': 'Tones',
+    'Cielo': 'Sky',
+    'Fondo cielo': 'Sky background',
+    'Morbidezza': 'Softness',
+    'Veli deboli': 'Faint nebulosity',
+    'Alte luci': 'Highlights',
+    'Fondo cielo da 1 a 70 su 255. Auto mantiene il valore del profilo. Alte luci comprime le zone brillanti.':
+        'Set Sky background from 1 to 70 out of 255. Auto keeps the profile setting. Use Highlights to compress the brightest areas.',
+    'Gradiente': 'Gradient',
+    'Campioni': 'Samples',
+    'Proteggi nubi': 'Protect nebulae',
+    'I campioni grandi seguono le variazioni più ampie del fondo.':
+        'Larger samples follow broader changes in the background.',
+    'Fusione': 'Blending',
+    'Metodo': 'Method',
+    'Diffuso': 'Diffuse',
+    'Proteggi luci': 'Protect highlights',
+    'Regola il contributo stellare in Stelle. Le immagini esportate restano sommabili con entrambi i metodi.':
+        'Adjust the star layer under Stars. With either method, you can add the exported layers to recreate the final image.',
+    'Rumore': 'Noise',
+    'Dosaggio': 'Amount',
+    'Solo cielo': 'Sky only',
+    'Trama': 'Texture',
+    'Scala rumore': 'Noise scale',
+    'Il dosaggio moltiplica la riduzione del rumore del profilo. Aumenta Veli deboli e Trama per conservare più segnale.':
+        'Amount scales the noise reduction set by the profile. Increase Faint nebulosity and Texture to preserve more signal.',
+    'Deconvoluzione': 'Deconvolution',
+    'Scala PSF': 'PSF scale',
+    'Anti anelli': 'Ring protection',
+    'Soglia rumore': 'Noise threshold',
+    'Regolarità': 'Regularisation',
+    'La deconvoluzione richiede una misura attendibile delle stelle nel campo.':
+        'Deconvolution needs reliable measurements of the stars in the field.',
+    'Scale': 'Scales',
+    'Fine': 'Fine',
+    'Media': 'Medium',
+    'Ampia': 'Large',
+    'Modifica il recupero dei dettagli nella deconvoluzione.':
+        'Adjust how much detail deconvolution recovers at each scale.',
+    'Nitidezza': 'Sharpness',
+    'Dettagli fini': 'Fine detail',
+    'Strutture medie': 'Medium structures',
+    'Strutture ampie': 'Large structures',
+    'Le tre scale regolano il contrasto locale del diffuso.':
+        'These three scales control local contrast in the diffuse layer.',
+    'Profilo': 'Profile',
+    'Opacità': 'Opacity',
+    'Diametro': 'Diameter',
+    'Luminosità': 'Brightness',
+    'Riduci aloni': 'Reduce haloes',
+    'Stelle deboli': 'Faint stars',
+    'Opacità controlla il contributo in fusione. Stelle deboli protegge i picchi più tenui.':
+        'Opacity controls how much the stars contribute to the blend. Use Faint stars to protect the dimmest peaks.',
+    'Separa': 'Separate',
+    'Soglia': 'Threshold',
+    'Abbassa la soglia per includere sorgenti più deboli. Una soglia molto bassa può includere anche rumore.':
+        'Lower the threshold to include fainter sources. A very low threshold may also pick up noise.',
+    'Colore': 'Colour',
+    'Saturazione': 'Saturation',
+    'Temperatura': 'Temperature',
+    'Tinta': 'Tint',
+    'Spike': 'Spikes',
+    'Intensità': 'Strength',
+    'Lunghezza': 'Length',
+    'Angolo': 'Angle',
+    'Gli spike sono artificiali. Un’intensità sopra zero sostituisce gli eventuali spike del profilo.':
+        'These diffraction spikes are artificial. Set Strength above zero to override any spikes in the profile.',
+    'Vividezza': 'Vibrance',
+    'Riduci verde': 'Reduce green',
+    'Caldi': 'Warm',
+    'Rossi': 'Reds',
+    'Gialli': 'Yellows',
+    'Magenta': 'Magenta',
+    'Freddi': 'Cool',
+    'Verdi': 'Greens',
+    'Ciano': 'Cyan',
+    'Finale': 'Final',
+    'Stelle': 'Stars',
+    'Riduzione': 'Reduction',
+    'Arrotonda': 'Roundness',
+    'Dal profilo': 'Profile spikes',
+    'Tinta malva': 'Mauve tint',
+    'Rosso Hα': 'Hα red',
+    'Calore cielo': 'Sky warmth',
+    'Transizione': 'Transition',
+    'Mosaico': 'Mosaic',
+    'Pulizia fondo': 'Sky cleanup',
+    'Luminanza': 'Luminance',
+    'Crominanza': 'Chrominance',
+    'Contrasto locale': 'Local contrast',
+    'Segnale': 'Signal',
+    'Stretch': 'Stretch',
+    'Seconda separazione': 'Second separation pass',
+    'Neutralizza il fondo': 'Neutralise the background',
+    'Bilancia sulle stelle': 'Balance colours using stars',
+    'Deconvoluzione adattiva': 'Adaptive deconvolution',
+    'Il gradiente è disattivato. Attivalo per applicare le regolazioni.':
+        'Turn on gradient correction to apply these adjustments.',
+    'La deconvoluzione è disattivata. Attivala per applicare queste regolazioni.':
+        'Turn on deconvolution to apply these adjustments.',
+    'Regolazioni': 'Adjustments',
+    'Addizione': 'Add',
+    'Scherma': 'Screen',
+    'Auto': 'Auto',
+    'Modifica {title}, {value}': 'Edit {title}, {value}',
+    'Da {low} a {high} · passo {step}': 'From {low} to {high} · step {step}',
+    'Inverti segno': 'Reverse sign',
+    'Ripristina {value}': 'Reset to {value}',
+    'Annulla': 'Cancel',
+    'OK': 'OK',
+    'Conferma': 'Confirm',
+    'Ingresso {level}': 'Input {level}',
+    'Ripristina curva {channel}': 'Reset {channel} curve',
+    'Livelli': 'Levels',
+    'Canale': 'Channel',
+}
+
+
+# ===== cielo.locales.cli =====
+"""Command-line labels. Profile identifiers and file names are language independent."""
+
+CLI_EN = {
+    'Sviluppo astrofotografico locale': 'Local astrophotography processing',
+    'Sorgente e destinazione': 'Input and output',
+    'Opzioni': 'Options',
+    'sorgente': 'source',
+    'cartella': 'folder',
+    'Stack TIFF lineare a 16 bit o foto già sviluppata': 'Linear 16-bit TIFF stack or processed photo',
+    'Cartella dei risultati, nuova o vuota': 'New or empty output folder',
+    'Mostra la guida ed esci': 'Show this help and exit',
+    'Lingua per questo comando': 'Language for this command',
+    'Esempi': 'Examples',
+    'Campo e mosaico richiedono un TIFF lineare. Galassia e nebulosa richiedono una foto già sviluppata.':
+        'Field and mosaic require a linear TIFF. Galaxy and nebula require a processed photo.',
+    'Salva solo la soluzione JSON': 'Save only the plate solution as JSON',
+    'Limita il lato maggiore a 2048 px': 'Limit the longest side to 2048 px',
+    'Disattiva deconvoluzione': 'Disable deconvolution',
+    'Deconvoluzione del diffuso in percentuale': 'Diffuse layer deconvolution, 0–100 percent',
+    'Deconvoluzione delle stelle in percentuale': 'Star deconvolution, 0–100 percent',
+    'Transizione cielo 0–100. Nei tre campi dedicati, 0 ripristina la resa di serie della 2.1.0.':
+        'Sky transition, 0–100. For the three dedicated fields, 0 restores the 2.1.0 default.',
+    'Scegli una nuova cartella o una cartella vuota per evitare sovrascritture.':
+        'Choose a new or empty output folder to avoid overwriting files.',
+    'Serve un TIFF lineare a 16 bit entro 32 megapixel.': 'Use a linear 16-bit TIFF up to 32 megapixels.',
+    'Occorre un TIFF lineare a 16 bit.': 'A linear 16-bit TIFF is required.',
+    'Galassia e nebulosa richiedono una fotografia sviluppata.':
+        'The galaxy and nebula profiles require a processed photo.',
+    'Transizione cielo è disponibile su mosaico lineare.': 'Sky transition requires a linear mosaic.',
+    'Scegli una percentuale compresa tra 0 e 100.': 'Choose a percentage between 0 and 100.',
+    'Nessuna identificazione affidabile nel catalogo locale.': 'No reliable match in the local catalogue.',
+    'Salvato in': 'Saved to',
+}
+
+
+# ===== cielo.locales.mobile =====
+"""Local server, native picker and mobile session."""
+MOBILE_EN = {
+    'Lingua non disponibile.': 'Language unavailable.',
+    'Lingua per questa sessione': 'Language for this session',
+    'Stampa l’indirizzo senza aprire la pagina': 'Print the address without opening the page',
+    'Porta locale, 0 per scelta automatica': 'Local port, 0 for automatic selection',
+    'Cartella dell’archivio': 'Archive folder',
+    'Porta fuori intervallo.': 'Port outside the valid range.',
+    'RSS attuale {rss}, memoria max {peak}': 'Current RSS {rss}, peak memory {peak}',
+    'n.d.': 'n/a',
+    'Revisione {n} · elaborazione {elapsed} s': 'Revision {n} · processing {elapsed} s',
+    'Revisione {n} · elaborazione {elapsed} s · selezione {wait} s': 'Revision {n} · processing {elapsed} s · selection {wait} s',
+    'Richiesta utente · {operation}': 'User request · {operation}',
+    'Intensità non valida per {key}': 'Invalid strength for {key}',
+    'Regolazioni non valide.': 'Invalid adjustments.',
+    'Modulo non disponibile per questo profilo.': 'This module is unavailable for this profile.',
+    'Interruttore non valido per {key}': 'Invalid toggle setting for {key}',
+    'Regolazioni non valide per {key}': 'Invalid adjustments for {key}',
+    'Valore fuori intervallo per {key}': 'Value out of range for {key}',
+    'Parametro non modificabile nel profilo scelto.': 'This setting cannot be edited in the selected profile.',
+    'Scrittura incompleta': 'Incomplete write',
+    'Serve un fotogramma RGB di almeno 24 pixel per lato.': 'Choose an RGB image at least 24 pixels wide and high.',
+    'Tipo di fotogramma non valido.': 'Invalid frame type.',
+    'Ricetta non valida.': 'Invalid recipe.',
+    'Profilo non disponibile per questo tipo di immagine.': 'Profile unavailable for this type of image.',
+    'Selezione dei prodotti non valida.': 'Invalid selection of output files.',
+    'Prodotto non disponibile per questa immagine: {product}': 'Output unavailable for this image: {product}',
+    'Preparazione del confronto…': 'Preparing comparison…',
+    'Nessuna soluzione locale per questo campo.': 'No local plate solution for this field.',
+    'Nome non valido.': 'Invalid name.',
+    'Campo JSON duplicato.': 'Duplicate JSON field.',
+    'Numero JSON non valido.': 'Invalid JSON number.',
+    'Numero JSON fuori intervallo.': 'JSON number out of range.',
+    'Richiesta non valida.': 'Invalid request.',
+    'Lunghezza della richiesta non valida.': 'Invalid request length.',
+    'File troppo grande. Limite 300 MiB.': 'File too large. Maximum size is 300 MiB.',
+    'Richiesta JSON troppo grande.': 'JSON request too large.',
+    'Richiesta vuota.': 'Empty request.',
+    'Invia i dati del file direttamente.': 'Send the file data directly.',
+    'Parametri di caricamento non validi.': 'Invalid upload settings.',
+    'Scegli un lato di 1280 o 2048 pixel.': 'Choose a long edge of 1280 or 2048 pixels.',
+    'Formato non supportato. Usa JPEG, PNG, WebP, HEIF, TIFF o FITS.':
+        'Unsupported format. Use JPEG, PNG, WebP, HEIF, TIFF or FITS.',
+    'Trasferimento interrotto.': 'Transfer interrupted.',
+    'Host non valido.': 'Invalid host.',
+    'Origine non valida.': 'Invalid origin.',
+    'È richiesto un oggetto JSON.': 'A JSON object is required.',
+    'Richiesta incompleta.': 'Incomplete request.',
+    'Risorsa non disponibile.': 'Resource unavailable.',
+    'Errore locale. Consulta la console di Skycrome.': 'Local error. Check the Skycrome console.',
+    'Identificatore di apertura non valido.': 'Invalid file selection ID.',
+    'Sessione terminata.': 'Session ended.',
+    'Apertura già annullata.': 'Opening already cancelled.',
+    'Attendi la conclusione dell’operazione corrente.': 'Wait for the current operation to finish.',
+    'Preparazione…': 'Preparing…',
+    'Dimensione non valida.': 'Invalid size.',
+    'Annullato': 'Cancelled',
+    'Memoria insufficiente. Riprova a 1280 px.': 'Not enough memory. Try again at 1280 px.',
+    'Operazione non riuscita.': 'Operation failed.',
+    'Astrometry.net non ha restituito una mappa. Controlla chiave e connessione.':
+        'Astrometry.net did not return a map. Check your API key and connection.',
+    'Risorse temporanee rilasciate': 'Temporary resources released',
+    'Apertura della destinazione…': 'Opening destination…',
+    'Operazione completata': 'Operation complete',
+    'File ricevuto dalla pagina · decodifica…': 'File received · decoding…',
+    'Sviluppo automatico…': 'Applying automatic adjustments…',
+    'Preparazione dei livelli…': 'Preparing layers…',
+    'Preparazione del salvataggio…': 'Preparing to save…',
+    'Scrittura dell’archivio…': 'Writing to the archive…',
+    'Salvato in {folder}': 'Saved in {folder}',
+    'Preset non trovato.': 'Preset not found.',
+    'Seleziona un preset.': 'Select a preset.',
+    'Conferma la sostituzione del preset.': 'Confirm that you want to replace the preset.',
+    'Conferma la rimozione del preset.': 'Confirm that you want to delete the preset.',
+    'Sessione non disponibile.': 'Session unavailable.',
+    'Destinazione non disponibile.': 'Destination unavailable.',
+    'Seleziona i prodotti da condividere.': 'Choose the files to share.',
+    'Seleziona almeno un PNG.': 'Select at least one PNG.',
+    'Lato non valido.': 'Invalid edge length.',
+    'Usa il selettore del browser.': 'Use the browser’s file picker.',
+    'La foto è cambiata. Riapri la vista.': 'The photo has changed. Reopen this view.',
+    'Specificare le regolazioni.': 'Specify the adjustments.',
+    'Conferma l’invio delle posizioni e indica una chiave.': 'Enter an API key and confirm sending star positions.',
+    'Comando sconosciuto.': 'Unknown command.',
+    'Un pannello iOS è ancora aperto. Chiudilo prima di riprovare oppure importa dalla libreria di sistema.':
+        'An iOS panel is still open. Close it before trying again or import from the system library.',
+    'I selettori nativi richiedono Pythonista su iPhone o iPad.':
+        'Native pickers require Pythonista on iPhone or iPad.',
+    'Il selettore va avviato fuori dal thread grafico di iOS.': 'Start the picker outside the iOS UI thread.',
+    'Operazione annullata.': 'Operation cancelled.',
+    'Un componente di Pythonista non è disponibile.': 'A Pythonista component is unavailable.',
+    'Il selettore iOS non si è aperto. Chiudi gli altri pannelli e riprova oppure usa l’interfaccia classica.':
+        'The iOS picker did not open. Close other panels and retry, or use the classic interface.',
+    'Scelta annullata.': 'Selection cancelled.',
+    'Il selettore iOS si è interrotto.': 'The iOS picker closed unexpectedly.',
+    'Scegli l’immagine in {source}…': 'Choose an image in {source}…',
+    'Scelta in {source} annullata.': 'Selection in {source} cancelled.',
+    'Selettore File chiuso · decodifica del file…': 'Files picker closed · decoding file…',
+    'Selettore Foto chiuso · trasferimento della foto…': 'Photos picker closed · transferring photo…',
+    'Trasferimento da Foto completato · decodifica dell’immagine…': 'Photos transfer complete · decoding image…',
+    'Scegli File o Foto.': 'Choose Files or Photos.',
+    'Decodifica completata · rilascio delle risorse di importazione…': 'Image decoded · freeing import resources…',
+    'Immagine caricata · {width} × {height} px': 'Image loaded · {width} × {height} px',
+    'Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.':
+        'Select only PNGs for Photos. Choose Files for other formats.',
+    'Salvataggio non confermato.': 'Save not confirmed.',
+    'Foto ha confermato {count} di {total} immagini. Verifica i permessi prima di riprovare.':
+        'Photos confirmed {count} of {total} images. Check permissions before retrying.',
+    'Condivisione annullata o nessuna app compatibile.': 'Sharing cancelled or no compatible app found.',
+    'Scegli File, Foto o Condividi.': 'Choose Files, Photos or Share.',
+    'Seleziona almeno un prodotto.': 'Select at least one output file.',
+    'Uno dei prodotti selezionati non è disponibile.': 'One of the selected files is unavailable.',
+    'Controlla i nomi dei file selezionati.': 'Check the selected file names.',
+    'Esportazione annullata.': 'Export cancelled.',
+    'File ha confermato {count} di {total} prodotti.': 'Files confirmed {count} of {total} items.',
+}
+
+
+# ===== cielo.i18n =====
+"""Offline UI text only. Never translate recipe keys or user-supplied names."""
+from contextvars import ContextVar
+import locale
+import os
+from pathlib import Path
+import re
+import tempfile
+
+
+
+# Native names are intentional. A language remains recognisable in every UI.
+_LANGUAGES = {
+    'en': ('English', {**ENGINE_EN, **CLASSIC_EN, **CLI_EN, **MOBILE_EN, **CONTROLS_EN, **WEB_EN}),
+    'it': ('Italiano', {}),
+}
+_LANG = ContextVar('skycrome_language', default=None)
+_I18N_FIELD = re.compile(r'\{([a-zA-Z_]\w*)\}')
+_I18N_PATTERNS = {}
+# Nested labels in engine sentences only. A path or preset called "Stelle" is data.
+NESTED_UI_FIELDS = ('details', 'error', 'peak', 'profile', 'reason', 'rss',
+                    'source', 'status', 'style', 'title')
+
+
+def language_options():
+    return [(code, entry[0]) for code, entry in _LANGUAGES.items()]
+
+
+def language_code(value):
+    """Match BCP 47 and POSIX locales. Unknown or absent locales use English."""
+    code = re.split('[-_.@]', str(value).strip().lower(), 1)[0]
+    return code if code in _LANGUAGES else 'en'
+
+
+def browser_language(header):
+    """Match the best supported, non-excluded language in Accept-Language."""
+    best, quality = 'en', 0
+    for part in header.split(','):
+        tag, _, option = part.strip().partition(';')
+        code = tag.strip().lower().split('-')[0]
+        if code not in _LANGUAGES:
+            continue
+        try:
+            weight = float(option.strip().removeprefix('q=')) if option else 1.0
+        except ValueError:
+            continue
+        if quality < weight <= 1:
+            best, quality = code, weight
+    return best if header else None
+
+
+def preferred_language(root=None, hint=None):
+    """Store preferences in the local archive, independent of temporary server ports."""
+    try:
+        path = (Path(root) if root is not None else app_folder()) / 'language.txt'
+        if path.is_file() and not path.is_symlink() and path.stat().st_size <= 32:
+            code = path.read_text(encoding='ascii').strip()
+            if code in _LANGUAGES:
+                return code
+    except (OSError, UnicodeError):
+        pass
+    value = os.getenv('SKYCROME_LANG') or hint
+    if not value:
+        try:
+            value = locale.getlocale()[0]
+        except (ValueError, locale.Error):
+            value = None
+    return language_code(value)
+
+
+def get_language():
+    code = _LANG.get()
+    if code is None:
+        code = preferred_language()
+        _LANG.set(code)
+    return code
+
+
+def use_language(code):
+    """Set a context-local language without writing to disk."""
+    if not isinstance(code, str) or code not in _LANGUAGES:
+        raise ValueError('Lingua non disponibile.')
+    return _LANG.set(code)
+
+
+def set_language(code, root=None):
+    if not isinstance(code, str) or code not in _LANGUAGES:
+        raise ValueError('Lingua non disponibile.')
+    folder = Path(root) if root is not None else app_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=str(folder), delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            handle.write((code + '\n').encode('ascii'))
+            handle.close()
+            temp.replace(folder / 'language.txt')
+        finally:
+            temp.unlink(missing_ok=True)
+    use_language(code)
+
+
+def translations(code):
+    """A partial future catalogue inherits English. Italian uses source strings."""
+    if code == 'it':
+        return {}
+    return {**_LANGUAGES['en'][1], **_LANGUAGES[code][1]}
+
+
+def message_patterns(code):
+    """Adapt already-formatted engine messages without changing the engine API.
+
+    Use the same literal-only templates in Python and the browser. Longer fixed
+    text wins over a general pattern. Values in explicit UI templates are opaque.
+    """
+    if code not in _I18N_PATTERNS:
+        patterns = []
+        for source, target in translations(code).items():
+            parts = _I18N_FIELD.split(source)
+            if len(parts) == 1:
+                continue
+            literals, fields = parts[::2], parts[1::2]
+            if not any(literals):
+                continue
+            pattern = '^' + r'([\s\S]+?)'.join(re.escape(s) for s in literals) + '$'
+            patterns.append((sum(map(len, literals)), re.compile(pattern), fields, target))
+        _I18N_PATTERNS[code] = sorted(patterns, key=lambda p: -p[0])
+    return _I18N_PATTERNS[code]
+
+
+def tr(message, language=None, _depth=0):
+    """Translate a UI message. Format explicit templates *after* lookup."""
+    code = language or get_language()
+    if code == 'it' or not message or not isinstance(message, str):
+        return message
+    exact = _LANGUAGES[code][1].get(message, _LANGUAGES['en'][1].get(message))
+    if exact is not None:
+        return exact
+    if _depth < 4 and len(message) <= 2048:
+        for _, pattern, fields, target in message_patterns(code):
+            match = pattern.fullmatch(message)
+            if match:
+                values = dict(zip(fields, match.groups()))
+                for key in fields:
+                    if key in NESTED_UI_FIELDS:
+                        values[key] = tr(values[key], code, _depth+1)
+                return _I18N_FIELD.sub(lambda m: values[m[1]], target)
+    return message
 
 
 # ===== cielo.formats.color =====
@@ -12489,6 +13855,7 @@ def _nova_draw_map(image, info):
     elif not info["objects"]:
         lines.append("Campo risolto. Nessun oggetto nominato dal catalogo nel campo.")
     # Il margine supplementare mantiene integro il campo anche su ritagli stretti.
+    lines = [tr(line) for line in lines]
     canvas_width = max(width, max(_nova_label(sample, line, font)[1] + 18 for line in lines))
     canvas = Image.new("RGB", (canvas_width, height + 8 + len(lines) * spacing), "#15212a")
     canvas.paste(image, (0, 0))
@@ -12575,10 +13942,10 @@ def comparison_image(rgb, info, final, report):
     font = _nova_font(21)
     for i, (frame, label) in enumerate(((original, 'Stretch globale' if report.get('linear_mosaic') else 'Originale'), (final, 'Elaborata'))):
         x = i*(cell+gap)
-        _safe_text(pen, (x+14, 9), label, font, 'white')
+        _safe_text(pen, (x+14, 9), tr(label), font, 'white')
         show = frame.resize(view_size, _LANCZOS) if frame.size != view_size else frame
         canvas.paste(show, (x+(cell-view_size[0])//2, label_h))
-        _safe_text(pen, (x+14, base_y+9), 'Dettaglio centrale 1:1', font, '#bce0de')
+        _safe_text(pen, (x+14, base_y+9), tr('Dettaglio centrale 1:1'), font, '#bce0de')
         stamp = frame.crop((x0, y0, x0+crop_w, y0+crop_h))
         canvas.paste(stamp, (x+(cell-crop_w)//2, base_y+label_h))
     return canvas
@@ -12685,6 +14052,13 @@ import time
 
 from PIL import Image
 
+
+
+def save_report(path, report):
+    try:
+        write_report(path, report)
+    except (TypeError, OSError, ValueError) as error:
+        print(tr('Rapporto locale non disponibile: {error}').format(error=error))
 
 
 def develop_tiff_native(path, display_sink=None, progress=print, options=None):
@@ -13200,7 +14574,7 @@ class _FinishDraft:
                     ('Punto di bianco', t['black']+1, 255, t['white']),
                     ('Contrasto globale', -100, 100, t['contrast'])]
         values = [0] + t[page] + [255]
-        return [('Ingresso {}   →'.format(x), values[i]+1, values[i+2]-1, values[i+1])
+        return [(tr('Ingresso {}   →').format(x), values[i]+1, values[i+2]-1, values[i+1])
                 for i,x in enumerate(finish_settings()['rgb'])]
 
     def set_value(self, page, index, value):
@@ -13231,13 +14605,13 @@ class _FinishDraft:
         values = [(label, opts[k]) for k,label in (
             ('denoise_luma','Luminanza'), ('denoise_chroma','Colore'),
             ('sky_cleanup','Fondo')) if k in opts]
-        return '   ·   '.join('{} {:.1f}%'.format(label,100*v).replace('.',',')
+        return '   ·   '.join('{} {:.1f}%'.format(tr(label),100*v).replace('.', ',' if get_language() == 'it' else '.')
                             for label,v in values)
 
     @staticmethod
     def formatted(page, i, value):
         if page == 'levels' and i == 1:
-            return '{:.2f}'.format(value/100.).replace('.',',')
+            return '{:.2f}'.format(value/100.).replace('.', ',' if get_language() == 'it' else '.')
         if page == 'levels' and i == 3:
             return '{:+d}'.format(value)
         return str(value) + ('%' if page == 'noise' else '')
@@ -13257,7 +14631,7 @@ def _finish_show(views, draft):
         def __init__(self):
             self.ready = False
             self.frame = (0,0,390,780)
-            self.name = getattr(draft,'title','Rifinitura')
+            self.name = tr(getattr(draft,'title','Rifinitura'))
             self.background_color = '#0c111a'
             self.accepted = False
             self.error = None
@@ -13278,7 +14652,7 @@ def _finish_show(views, draft):
 
             def button(text, fn, parent):
                 item = ui.Button()
-                item.title = text
+                item.title = tr(text)
                 item.tint_color = '#91e6dc'
                 item.font = ('<system-bold>',14)
                 item.action = fn
@@ -13287,7 +14661,7 @@ def _finish_show(views, draft):
 
             def tabs(titles):
                 item = ui.SegmentedControl()
-                item.segments = titles
+                item.segments = [tr(label) for label in titles]
                 item.selected_index = 0
                 item.action = self.changed
                 item.background_color = '#a6bacc'
@@ -13398,29 +14772,29 @@ def _finish_show(views, draft):
                 if i >= len(rows):
                     continue
                 text,lo,hi,val = rows[i]
-                title.text = '{}   {}'.format(text,draft.formatted(page,i,val))
+                title.text = '{}   {}'.format(tr(text),draft.formatted(page,i,val))
                 minus.enabled, plus.enabled, bar.touch_enabled = val>lo, val<hi, hi>lo
                 bar.value = (val-lo)/max(1,hi-lo)
             if mix:
-                self.toggle.title = 'Dopo' if self.before else 'Prima'
-                self.zoom.title = 'Campo intero' if self.centre else 'Dettaglio'
-                self.message.text = ('Anteprima indicativa. Controlla il risultato a piena scala dopo Applica.'
-                    if page!=(2,2) else 'Spike artificiali sulle stelle più luminose. Anteprima indicativa.')
+                self.toggle.title = tr('Dopo') if self.before else tr('Prima')
+                self.zoom.title = tr('Campo intero') if self.centre else tr('Dettaglio')
+                self.message.text = (tr('Anteprima indicativa. Controlla il risultato a piena scala dopo Applica.')
+                    if page!=(2,2) else tr('Spike artificiali sulle stelle più luminose. Anteprima indicativa.'))
                 if develop:
-                    self.toggle.title = 'Finale' if self.before else 'Diffuso'
-                    self.message.text = 'Vista attuale. Ricalcolo con Applica. '+draft.hints[page[0]]
+                    self.toggle.title = tr('Finale') if self.before else tr('Diffuso')
+                    self.message.text = tr('Vista attuale. Ricalcolo con Applica. ')+tr(draft.hints[page[0]])
                 self.photo.image = native(draft.preview(views,int(self.centre),self.before))
                 self.layout()
                 return
             pending = draft.start_amount != draft.amount
-            note = 'Rumore in attesa di Applica.' if pending else ''
+            note = tr('Rumore in attesa di Applica.') if pending else ''
             if page == 'noise':
-                self.message.text = (draft.noise_text()+'\n\n100% mantiene i valori scelti. '
+                self.message.text = (draft.noise_text()+tr('\n\n100% mantiene i valori scelti. '
                     'Prova 90% per i veli deboli. A 0% spegni la riduzione dedicata.\n\n'
-                    'Il rumore si aggiorna con Applica. Verifica poi in Anteprima finale.')
+                    'Il rumore si aggiorna con Applica. Verifica poi in Anteprima finale.'))
             else:
-                hint = ('I quattro cursori cambiano l’uscita della curva.' if curve else
-                        'Gamma sopra 1 schiarisce i mezzitoni.')
+                hint = (tr('I quattro cursori cambiano l’uscita della curva.') if curve else
+                        tr('Gamma sopra 1 schiarisce i mezzitoni.'))
                 if not curve and not pending:
                     # Use input samples for clipping warnings. The boundaries
                     # are shared by all three channels.
@@ -13429,11 +14803,11 @@ def _finish_show(views, draft):
                     dark = sum(sum(hist[k:k+low+1]) for k in (0,256,512))
                     light = sum(sum(hist[k+high:k+256]) for k in (0,256,512))
                     unit = 100./sum(hist)
-                    note = 'RGB a nero {:.2f}%  ·  a bianco {:.2f}%'.format(
-                        dark*unit,light*unit).replace('.',',')
+                    note = tr('RGB a nero {:.2f}%  ·  a bianco {:.2f}%').format(
+                        dark*unit,light*unit).replace('.', ',' if get_language() == 'it' else '.')
                 self.message.text = hint+'\n'+note
-            self.toggle.title = 'Dopo i toni' if self.before else 'Prima dei toni'
-            self.zoom.title = 'Campo intero' if self.centre else 'Dettaglio'
+            self.toggle.title = tr('Dopo i toni') if self.before else tr('Prima dei toni')
+            self.zoom.title = tr('Campo intero') if self.centre else tr('Dettaglio')
             sample = views[int(self.centre)]
             current = sample if self.before else finish_thumbnail(sample,draft.tone)
             self.photo.image = native(current)
@@ -13447,7 +14821,7 @@ def _finish_show(views, draft):
                     self.canvas.content_offset = (0,0)
                     if mix:
                         titles,index = draft.subtabs(self.page()[0])
-                        self.channel.segments = titles
+                        self.channel.segments = [tr(label) for label in titles]
                         self.channel.selected_index = index
                 elif mix and getattr(sender,'name','') == 'finish_channel':
                     if not develop and self.page()[0]==0:
@@ -13529,10 +14903,10 @@ def presets_menu(options, info, choose, present, cancel_type, module=None):
     custom = 'Inserisci etichetta…'
 
     def alert(title, body, *buttons):
-        return present(title,console.alert,title,body,*buttons,hide_cancel_button=True)
+        return present(title,console.alert,tr(title),body,*(tr(button) for button in buttons),hide_cancel_button=True)
 
     def text(title, body):
-        result = present(title,console.input_alert,title,body,'','OK')
+        result = present(title,console.input_alert,tr(title),body,'','OK')
         if result is None:
             raise cancel_type()
         return unicodedata.normalize('NFC',result.strip())
@@ -13542,22 +14916,31 @@ def presets_menu(options, info, choose, present, cancel_type, module=None):
         selected = choose(title, labels+[custom,back])
         if selected == back:
             raise cancel_type()
-        return text(title,'Da 1 a 64 caratteri') if selected == custom else selected
+        return text(title,tr('Da 1 a 64 caratteri')) if selected == custom else selected
+
+    def tags(row):
+        # Keep personal tags and names verbatim. Translate only built-in categories.
+        categories = ('Qualsiasi', 'Galassia', 'Nebulosa a emissione', 'Nebulosa a riflessione',
+                      'Resto di supernova', 'Nebulosa planetaria', 'Nebulosa oscura', 'Nebulosa',
+                      'Ammasso', 'Mosaico')
+        scope, subject = row['telescope'], row['subject']
+        return (tr(scope) if scope == 'Qualsiasi' else scope,
+                tr(subject) if subject in categories else subject)
 
     def summary(row):
-        return '{}\n{} · {} · {}'.format(row['name'],row['telescope'],row['subject'],
-                                        'Lineare' if row['linear'] else 'Sviluppata')
+        return '{}\n{} · {} · {}'.format(row['name'],*tags(row),
+                                        tr('Lineare') if row['linear'] else tr('Sviluppata'))
 
     def select(rows, title):
-        labels = ['{} · {} · {} · {} · {}'.format(i+1, r['name'],r['telescope'],r['subject'],
-                  'Lin.' if r['linear'] else 'Svil.') for i,r in enumerate(rows)]
+        labels = ['{} · {} · {} · {} · {}'.format(i+1, r['name'],*tags(r),
+                  tr('Lin.') if r['linear'] else tr('Svil.')) for i,r in enumerate(rows)]
         label = choose(title,labels+[back])
         if label == back:
             raise cancel_type()
         return rows[labels.index(label)]
 
     def save_current(rows):
-        name = text('Nome preset','Salva le regolazioni di questo sviluppo')
+        name = text('Nome preset',tr('Salva le regolazioni di questo sviluppo'))
         scope,subject = preset_hints(info)
         scope = tag('Telescopio',scope,['DWARF','Vespera'])
         subject = tag('Tipo di soggetto',subject,['Galassia','Nebulosa a emissione',
@@ -13588,21 +14971,21 @@ def presets_menu(options, info, choose, present, cancel_type, module=None):
             selected = choose('Esempi 2.5.0',list(examples)+[back])
             if selected==back:
                 return None
-            note = ('Profilo usato nel confronto · '+examples[selected]+
-                    '\n\nMantieni il tuo profilo. Sostituisci le regolazioni extra, '
-                    'incluse curve, composizione e dosaggio del rumore?')
+            note = (tr('Profilo usato nel confronto · ')+tr(examples[selected])+
+                    tr('\n\nMantieni il tuo profilo. Sostituisci le regolazioni extra, '
+                    'incluse curve, composizione e dosaggio del rumore?'))
             if alert(selected,note,'Annulla','Applica')==2:
                 return example_settings(options,selected.split()[0])
             return None
         warnings = []
         rows = list_presets(info,warnings=warnings)
         if warnings:
-            alert('Preset ignorati','File danneggiati o incompatibili in {}/Preset ({}).'
+            alert('Preset ignorati',tr('File danneggiati o incompatibili in {}/Preset ({}).')
                   .format(app_folder().name,len(warnings)),'Continua')
         if action == store:
             save_current(rows)
         elif not rows:
-            alert('Nessun preset disponibile','Per crearne uno scegli Salva regolazioni attuali.','OK')
+            alert('Nessun preset disponibile',tr('Per crearne uno scegli Salva regolazioni attuali.'),'OK')
         elif action == remove:
             selected = select(rows,remove)
             if alert('Eliminare il preset?',summary(selected),'Annulla','Elimina') == 2:
@@ -13610,17 +14993,17 @@ def presets_menu(options, info, choose, present, cancel_type, module=None):
                 alert('Preset eliminato',selected['name'],'OK')
         elif action == load:
             selected = select(rows,'Preset per questa immagine')
-            message = (summary(selected)+'\n\nCompleto applica le regolazioni compatibili. '
+            message = (summary(selected)+tr('\n\nCompleto applica le regolazioni compatibili. '
                        'Solo extra mantiene i valori base e richiama rifiniture, '
                        'dosaggio rumore, composizione e controlli avanzati. '
-                       'Restano attivi il profilo e il campo attuali.')
+                       'Restano attivi il profilo e il campo attuali.'))
             choice = alert('Come applicarlo?',message,'Completo','Solo extra','Annulla')
             if choice in (1,2):
                 return apply_preset(options,info,selected,module=module,extras_only=choice==2)
     except (cancel_type, KeyboardInterrupt):
         return None
     except (OSError,ValueError) as error:
-        alert('Preset non disponibile',str(error),'OK')
+        alert('Preset non disponibile',tr(str(error)),'OK')
     return None
 
 
@@ -13773,7 +15156,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
     values = advanced_settings(options.get('advanced'))
     pages = dict(_DEVELOP_PAGES)
     if mixer:
-        pages = {name+' · '+sub:fields for name,group in _MIX_PAGES for sub,fields in group}
+        pages = {tr(name)+' · '+tr(sub):fields for name,group in _MIX_PAGES for sub,fields in group}
     back = 'Indietro'
 
     def edit(key,title):
@@ -13781,15 +15164,15 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
         current = values[key]
         steps = {'{:+d}   →   {}'.format(d,_tuning_text(key,current+d)):current+d
                  for d in (1,-1,5,-5,10,-10) if lo<=current+d<=hi}
-        steps['Ripristina · '+_tuning_text(key,neutral)] = neutral
+        steps[tr('Ripristina')+' · '+_tuning_text(key,neutral)] = neutral
         item = choose(title,list(steps)+['Inserisci valore…',back])
         if item == back:
             return
         if item in steps:
             values[key] = steps[item]
             return
-        message = 'Valore intero da {} a {}'.format(lo,hi)
-        raw = present('Valore avanzato',console.input_alert,title,message,str(current),'OK')
+        message = tr('Valore intero da {} a {}').format(lo,hi)
+        raw = present('Valore avanzato',console.input_alert,tr(title),message,str(current),'OK')
         if raw is None:
             return
         try:
@@ -13797,8 +15180,8 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
             if not lo<=number<=hi:
                 raise ValueError()
         except (ValueError,TypeError):
-            present('Avviso valori',console.alert,'Valore fuori scala',message,
-                    'Correggi',hide_cancel_button=True)
+            present('Avviso valori',console.alert,tr('Valore fuori scala'),message,
+                    tr('Correggi'),hide_cancel_button=True)
             return
         values[key] = number
 
@@ -13816,13 +15199,13 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
                 continue
             if not changed.get(switch,default):
                 if module and module!=active:
-                    present('Modulo disattivato',console.alert,title,
-                            'Il modulo scelto esclude questa fase. La regolazione resterà inattiva.',
+                    present('Modulo disattivato',console.alert,tr(title),
+                            tr('Il modulo scelto esclude questa fase. La regolazione resterà inattiva.'),
                             'OK',hide_cancel_button=True)
                     continue
-                answer = present('Attivazione fase',console.alert,title+' disattivata',
-                         'Attivare la fase per applicare le nuove regolazioni?',
-                         'Mantieni spenta','Attiva',hide_cancel_button=True)
+                answer = present('Attivazione fase',console.alert,tr('{} disattivata').format(tr(title)),
+                         tr('Attivare la fase per applicare le nuove regolazioni?'),
+                         tr('Mantieni spenta'),tr('Attiva'),hide_cancel_button=True)
                 if answer==2:
                     changed[switch] = True
         return changed
@@ -13830,7 +15213,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
     while True:
         try:
             items = list(pages)
-            blend = 'Fusione · '+('Scherma' if values['blend']=='screen' else 'Addizione')
+            blend = tr('Fusione')+' · '+tr('Scherma' if values['blend']=='screen' else 'Addizione')
             if mixer:
                 items.insert(0,blend)
             elif sliders:
@@ -13863,7 +15246,7 @@ def advanced_menu(options,choose,present,cancel_type,mixer=False,linear=False,mo
             return None
         while True:
             fields = pages[page]
-            labels = [title+'   '+_tuning_text(k,values[k]) for k,title in fields]
+            labels = [tr(title)+'   '+_tuning_text(k,values[k]) for k,title in fields]
             try:
                 picked = choose(page,labels+[back])
                 if picked==back:
@@ -14123,7 +15506,7 @@ def _ios_present(label, function, *args, **kwargs):
 
 
 def _ios_progress(message):
-    print(message)
+    print(tr(message))
     _diary('FASE', message)
 
 
@@ -14166,11 +15549,41 @@ class _IOSRenderProgress:
 
 
 def _ios_choice(title, items):
+    return _ios_choice_labels(title, items, translate=True)
+
+
+def _ios_choice_labels(title, items, *, translate):
+    """Only translate the labels shown to the user. Callers keep stable identifiers."""
     import dialogs
-    choice = _ios_present(title, dialogs.list_dialog, title=title, items=items)
+    labels = {}
+    for value in items:
+        label = tr(value) if translate else value
+        # A future locale may use one word for two distinct commands.
+        distinct = label
+        index = 1
+        while distinct in labels:
+            index += 1
+            distinct = '{} ({})'.format(label, index)
+        labels[distinct] = value
+    choice = _ios_present(title, dialogs.list_dialog, title=tr(title), items=list(labels))
     if choice is None:
         raise _IOSCancelled()
-    return choice
+    return labels[choice]
+
+
+def _ios_language():
+    current = get_language()
+    choices = {('✓ ' if code == current else '') + name: code
+               for code, name in language_options()}
+    try:
+        selected = _ios_choice_labels('Lingua', list(choices), translate=False)
+        set_language(choices[selected])
+    except (_IOSCancelled, KeyboardInterrupt):
+        return
+    except (ValueError, OSError) as exc:
+        import console
+        _ios_present('Lingua', console.alert, tr('Impossibile salvare la lingua'),
+                     tr(str(exc)), 'OK', hide_cancel_button=True)
 
 
 def _ios_load(source, workdir):
@@ -14195,11 +15608,11 @@ def _ios_load_sized(source, workdir, max_side):
         return rgb, info, path.stem
 
     import photos
-    asset = _ios_present('Selettore Foto', photos.pick_asset, title='Scegli la foto astronomica')
+    asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
     if asset is None:
         raise _IOSCancelled()
     if asset.media_type != 'image':
-        raise ValueError('Seleziona una fotografia statica.')
+        raise ValueError(tr('Seleziona una fotografia statica.'))
     if max_side == 2048:
         rgb, info = load_photo_asset(asset, workdir, _ios_read_frame)
     else:
@@ -14214,7 +15627,7 @@ def _ios_high_depth(info):
 def _ios_edit_number(field, value):
     """Una sola percentuale per volta. Annulla qui lascia intatta la bozza."""
     import console
-    title = field['title'].replace(' (%)', '')
+    title = tr(field['title']).replace(' (%)', '')
     try:
         current = float(str(value).replace(',', '.'))
         if not 0 <= current <= 100:
@@ -14237,7 +15650,7 @@ def _ios_edit_number(field, value):
             return choices[choice]
         while True:
             raw = _ios_present('Valore ' + field['key'], console.input_alert, title,
-                               'Percentuale da 0 a 100', str(value), 'OK')
+                               tr('Percentuale da 0 a 100'), str(value), 'OK')
             if raw is None:
                 return value
             try:
@@ -14246,9 +15659,9 @@ def _ios_edit_number(field, value):
                     return parsed
             except (ValueError, OverflowError):
                 pass
-            _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                         'Usa una percentuale da 0 a 100, anche con la virgola.',
-                         'Correggi', hide_cancel_button=True)
+            _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                         tr('Usa una percentuale da 0 a 100, anche con la virgola.'),
+                         tr('Correggi'), hide_cancel_button=True)
     except (_IOSCancelled, KeyboardInterrupt):
         return value
 
@@ -14268,10 +15681,10 @@ def _ios_edit_fields(title, sections):
         for field in sorted(fields, key=lambda f: f['key'] != last):
             value = draft[field['key']]
             if field['type'] == 'switch':
-                label = 'Sì' if value else 'No'
+                label = tr('Sì') if value else tr('No')
             else:
-                label = str(value).replace('.', ',') + '%'
-            rows[label + ' · ' + field['title'].replace(' (%)', '')] = field
+                label = str(value).replace('.', ',' if get_language() == 'it' else '.') + '%'
+            rows[label + ' · ' + tr(field['title']).replace(' (%)', '')] = field
         try:
             choice = _ios_choice(title, ['Applica', 'Annulla'] + list(rows) + ['Guida'])
         except (_IOSCancelled, KeyboardInterrupt):
@@ -14284,7 +15697,7 @@ def _ios_edit_fields(title, sections):
             return None
         if choice == 'Guida':
             for heading, _, help_text in sections:
-                _ios_present('Guida', console.alert, heading, help_text, 'OK',
+                _ios_present('Guida', console.alert, tr(heading), help_text, 'OK',
                              hide_cancel_button=True)
             continue
         field = rows[choice]
@@ -14314,51 +15727,51 @@ def _ios_form(options, outputs, linear, module=None, products_only=False, high_d
     extras = [dict(type='switch', key=key, title=title, value=outputs[key]) for key, title in titles]
     sections = []
     if fields:
-        help_text = 'Intensità da 0 a 100. Lo zero disattiva il singolo ritocco.'
+        help_text = tr('Intensità da 0 a 100. Lo zero disattiva il singolo ritocco.')
         if 'noise_amount' in options:
-            help_text += (' Rifinitura applica il {:g}% ai valori base della pulizia.'
+            help_text += (tr(' Rifinitura applica il {:g}% ai valori base della pulizia.')
                           .format(100*options['noise_amount']))
         if linear:
-            help_text += ' Per lo stretch, 0 è lo sviluppo più delicato e 100 il più intenso.'
+            help_text += tr(' Per lo stretch, 0 è lo sviluppo più delicato e 100 il più intenso.')
         if module in (None, 'Deconvoluzione'):
-            help_text += (' Deconvoluzione usa stelle isolate del campo. Diffuso recupera contrasto'
-                          ' nei dettagli, Stelle concentra i profili. Riduci i valori se vedi aloni.')
+            help_text += (tr(' Deconvoluzione usa stelle isolate del campo. Diffuso recupera contrasto'
+                          ' nei dettagli, Stelle concentra i profili. Riduci i valori se vedi aloni.'))
             if not linear:
-                help_text += ' Su foto già sviluppate la stima è approssimata.'
+                help_text += tr(' Su foto già sviluppate la stima è approssimata.')
         if module in (None, 'Fondo mosaico') and options.get('mosaic'):
             if options.get('linear_mosaic'):
-                help_text += (' Il fondo viene stimato prima dello stretch. Parti da 100 per il'
+                help_text += (tr(' Il fondo viene stimato prima dello stretch. Parti da 100 per il'
                               ' gradiente e abbassalo se le nebulosità estese si attenuano troppo.'
-                              ' Transizione cielo regola la sfumatura verso il fondo.')
+                              ' Transizione cielo regola la sfumatura verso il fondo.'))
                 if options.get('field_auto'):
-                    help_text += (' Su M31, M45 e IC 2177, 98 ammorbidisce i margini in base al soggetto.'
-                                  ' A 0 ritrovi la transizione predefinita della 2.1.0.')
+                    help_text += (tr(' Su M31, M45 e IC 2177, 98 ammorbidisce i margini in base al soggetto.'
+                                  ' A 0 ritrovi la transizione predefinita della 2.1.0.'))
             else:
-                help_text += (' Gradiente del mosaico corregge il fondo per zone. Inizia da 90.'
+                help_text += (tr(' Gradiente del mosaico corregge il fondo per zone. Inizia da 90.'
                               ' Per campi pieni di nebulosità diffusa scendi a 60–75.'
-                              ' La neutralizzazione del colore è indipendente.')
+                              ' La neutralizzazione del colore è indipendente.'))
         if module in (None, 'Rumore') and 'sky_cleanup' in options:
-            help_text += (' Pulizia del fondo riduce le chiazze del cielo e modera le ombre'
-                          ' schiarite dal contrasto. A zero ritrovi la resa della 1.7.0.')
+            help_text += (tr(' Pulizia del fondo riduce le chiazze del cielo e modera le ombre'
+                          ' schiarite dal contrasto. A zero ritrovi la resa della 1.7.0.'))
         if module in (None, 'Stelle'):
             if not options.get('linear_mosaic'):
-                help_text += ' L’arrotondamento agisce sulle stelle isolate con profilo allungato.'
-            help_text += (' La riduzione attenua le stelle rilevate. Controlla i due livelli'
-                          ' prima di salvare se il campo è molto affollato.')
+                help_text += tr(' L’arrotondamento agisce sulle stelle isolate con profilo allungato.')
+            help_text += (tr(' La riduzione attenua le stelle rilevate. Controlla i due livelli'
+                          ' prima di salvare se il campo è molto affollato.'))
             if options.get('continuum'):
-                help_text += (' Gli spike disegnano raggi artificiali sulle stelle più luminose.'
-                              ' A zero sono disattivati.')
+                help_text += (tr(' Gli spike disegnano raggi artificiali sulle stelle più luminose.'
+                              ' A zero sono disattivati.'))
         if module in (None, 'Colore'):
-            help_text += ' Rosso Hα porta il rosso-arancio delle nebulose a emissione verso il cremisi.'
+            help_text += tr(' Rosso Hα porta il rosso-arancio delle nebulose a emissione verso il cremisi.')
             if options.get('continuum'):
-                help_text += (' Tinta malva è un effetto estetico. A zero rimangono i colori'
-                              ' della foto con le sole correzioni attive.')
+                help_text += (tr(' Tinta malva è un effetto estetico. A zero rimangono i colori'
+                              ' della foto con le sole correzioni attive.'))
         sections.append((module or 'Regolazioni', fields, help_text))
-    output_help = 'Il PNG finale a 8 bit è sempre incluso.'
+    output_help = tr('Il PNG finale a 8 bit è sempre incluso.')
     if high_depth:
-        output_help += ' Per conservare il PNG a 16 bit scegli Salva in File.'
-    output_help += (' Prima si cerca il campo in locale. Solo in caso di insuccesso'
-                    ' è disponibile Astrometry.net, con conferma e chiave personale.')
+        output_help += tr(' Per conservare il PNG a 16 bit scegli Salva in File.')
+    output_help += (tr(' Prima si cerca il campo in locale. Solo in caso di insuccesso'
+                    ' è disponibile Astrometry.net, con conferma e chiave personale.'))
     sections.append(('Uscite', extras, output_help))
     while True:
         title = 'Prodotti da salvare' if products_only else 'Regolazioni'
@@ -14373,9 +15786,9 @@ def _ios_form(options, outputs, linear, module=None, products_only=False, high_d
         except (KeyError, TypeError, ValueError):
             for field in fields + extras:
                 field['value'] = result.get(field['key'], field['value'])
-            _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                         'Inserisci un numero fra 0 e 100 per ogni intensità.',
-                         'Correggi', hide_cancel_button=True)
+            _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                         tr('Inserisci un numero fra 0 e 100 per ogni intensità.'),
+                         tr('Correggi'), hide_cancel_button=True)
 
 
 def _ios_step(title, items, guided, back=True):
@@ -14394,14 +15807,14 @@ def _ios_step(title, items, guided, back=True):
 
 
 def _ios_type_label(info):
-    transfer = 'lineare' if info['linear'] else 'sviluppata'
+    transfer = tr('lineare') if info['linear'] else tr('sviluppata')
     if info['analysis']['linear'] is None and info.get('linear_override') is None:
         transfer += '?'
-    coverage = {True: 'mosaico', False: 'singolo', None: 'mosaico n.d.'}[info['mosaic_estimate']]
+    coverage = {True: tr('mosaico'), False: tr('singolo'), None: tr('mosaico n.d.')}[info['mosaic_estimate']]
     if (info.get('mosaic_override') is None and info['mosaic_estimate'] is not None
             and info.get('mosaic_hint') is None):
         coverage = '≈ ' + coverage
-    return 'Tipo · {} · {}'.format(transfer, coverage)
+    return tr('Tipo · {} · {}').format(transfer, coverage)
 
 
 def _ios_suggested_label(info):
@@ -14412,8 +15825,9 @@ def _ios_suggested_label(info):
     else:
         label = {'Pleiadi / nebulosa a riflessione':'Riflessione',
                  'Nebulosa estesa / filtro dual-band':'Nebulosa estesa'}.get(name, name.split(' / ')[0])
+    label = tr(label)
     if not target:
-        return '★ ' + label + ' · soggetto incerto'
+        return '★ ' + label + tr(' · soggetto incerto')
     return '★ ' + target + ' · ' + label
 
 
@@ -14421,17 +15835,17 @@ def _ios_diagnosis(info):
     import console
     scan = info['analysis']
     if scan['status'] == 'solved':
-        field = '{} · {} stelle, {} di controllo'.format(
-            scan.get('target') or 'Campo risolto', scan['matches'], scan['check_count'])
+        field = tr('{} · {} stelle, {} di controllo').format(
+            scan.get('target') or tr('Campo risolto'), scan['matches'], scan['check_count'])
         if scan['rms_px'] is not None:
             field += ' · RMS {:.2f} px'.format(scan['rms_px'])
     else:
-        field = 'Campo non risolto. Nessun soggetto assegnato.'
+        field = tr('Campo non risolto. Nessun soggetto assegnato.')
     tone = scan['linear_reason'] if info.get('linear_override') is None else 'Curva scelta manualmente'
     coverage = scan['mosaic_reason'] if info.get('mosaic_override') is None else 'Copertura scelta manualmente'
     text = '{}\n\n{}\n{}. {}.\n\n{}\n{}'.format(
-        field, _ios_type_label(info), tone, coverage, info['suggested_profile'], info['suggestion_reason'])
-    _ios_present('Analisi locale', console.alert, 'Analisi locale', text, 'OK', hide_cancel_button=True)
+        field, _ios_type_label(info), tr(tone), tr(coverage), tr(info['suggested_profile']), tr(info['suggestion_reason']))
+    _ios_present('Analisi locale', console.alert, tr('Analisi locale'), text, 'OK', hide_cancel_button=True)
 
 
 def _ios_change_type(info):
@@ -14486,7 +15900,7 @@ def _ios_profile_pick(info, guided, back):
 def _ios_reading(info, guided, is_fits):
     stack = 'Stack lineare, prima dello stretch'
     detected = info['analysis']['default_linear'] if guided else bool(info.get('linear'))
-    auto = 'Auto · ' + ('stack lineare' if detected else 'già sviluppato')
+    auto = 'Auto · ' + (tr('stack lineare') if detected else tr('già sviluppato'))
     if is_fits:
         title = 'Come è stato salvato il FITS?'
         items = ([auto] if guided else []) + [stack, 'Ha già uno stretch']
@@ -14565,7 +15979,7 @@ def _ios_files_picker(paths):
     from objc_util import ObjCClass, ObjCInstance, create_objc_class, on_main_thread
 
     if ObjCClass('NSThread').isMainThread():
-        raise RuntimeError('Avvia lo script con ▶ nell’editor di Pythonista.')
+        raise RuntimeError(tr('Avvia lo script con ▶ nell’editor di Pythonista.'))
     done = threading.Event()
     state = {'count': 0}
 
@@ -14590,7 +16004,7 @@ def _ios_files_picker(paths):
                     if window:
                         break
         if not window:
-            raise RuntimeError('Pythonista non ha una finestra attiva.')
+            raise RuntimeError(tr('Pythonista non ha una finestra attiva.'))
         presenter = window.rootViewController()
         while presenter.presentedViewController() and not presenter.presentedViewController().isBeingDismissed():
             presenter = presenter.presentedViewController()
@@ -14600,7 +16014,7 @@ def _ios_files_picker(paths):
         urls = [ObjCClass('NSURL').fileURLWithPath_(str(path)) for path in paths]
         picker = ObjCClass('UIDocumentPickerViewController').alloc().initForExportingURLs_asCopy_(urls, True)
         if not picker:
-            raise RuntimeError('Il selettore File non è disponibile.')
+            raise RuntimeError(tr('Il selettore File non è disponibile.'))
         delegate = delegate_class.alloc().init()
         state.update(picker=picker, delegate=delegate)
         picker.setDelegate_(delegate)
@@ -14663,34 +16077,34 @@ def _ios_export(paths, destination=None):
             try:
                 count = _ios_present('Esporta in File', _ios_files_picker, pending)
                 if count == len(pending):
-                    print('Esportazione in File confermata da iOS.')
+                    print(tr('Esportazione in File confermata da iOS.'))
                     return 'Foto' if album_complete else 'File'
-                print('File ha confermato {} di {} prodotti. La sessione completa è '
-                      'nella cartella {} di Pythonista.'.format(count, len(pending), app_folder().name))
+                print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
+                      'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
                 return 'Foto' if album_complete else None
             except Exception as error:
-                print('Esportazione in File non riuscita:', error)
-                _ios_present('Avviso File', console.alert, 'File non disponibile',
-                             'I prodotti restano nella cartella di lavoro. '
-                             'Puoi conservarli in Pythonista o riprovare.', 'OK', hide_cancel_button=True)
+                print(tr('Esportazione in File non riuscita:'), tr(str(error)))
+                _ios_present('Avviso File', console.alert, tr('File non disponibile'),
+                             tr('I prodotti restano nella cartella di lavoro. '
+                             'Puoi conservarli in Pythonista o riprovare.'), 'OK', hide_cancel_button=True)
         elif destination == 'Foto':
             try:
                 for path in pngs:
                     if photos.create_image_asset(str(path)) is None:
-                        raise OSError('Foto non ha confermato il salvataggio.')
-                    print('Aggiunta a Foto:', path.name)
+                        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+                    print(tr('Aggiunta a Foto:'), path.name)
                     pending.remove(path)
                 album_complete = True
                 if not pending:
                     return 'Foto'
-                print('PNG salvati in Foto. Seleziona in File la cartella per il master FITS.')
+                print(tr('PNG salvati in Foto. Seleziona in File la cartella per il master FITS.'))
                 destination = 'File'
                 continue
             except Exception as error:
-                print('Salvataggio in Foto non riuscito:', error)
-                _ios_present('Avviso Foto', console.alert, 'Foto non disponibile',
-                             'Restano {} prodotti da esportare. '
-                             'Verifica i permessi oppure scegli File.'.format(len(pending)),
+                print(tr('Salvataggio in Foto non riuscito:'), tr(str(error)))
+                _ios_present('Avviso Foto', console.alert, tr('Foto non disponibile'),
+                             tr('Restano {} prodotti da esportare. '
+                             'Verifica i permessi oppure scegli File.').format(len(pending)),
                              'OK', hide_cancel_button=True)
         destination = None
     return None
@@ -14700,13 +16114,13 @@ def _ios_recover(root):
     jobs = sorted((p for p in root.glob('*') if p.is_dir() and list(p.glob('*_finale.png'))),
                   key=lambda p: p.name, reverse=True)
     if not jobs:
-        print('Nessuna elaborazione locale disponibile.')
+        print(tr('Nessuna elaborazione locale disponibile.'))
         raise _IOSCancelled()
-    job = root / _ios_choice('Elaborazioni salvate', [p.name for p in jobs])
+    job = root / _ios_choice_labels('Elaborazioni salvate', [p.name for p in jobs], translate=False)
     import dialogs
     files = sorted(p.name for p in job.iterdir() if p.suffix.lower() in ('.png', '.fits') and not p.name.startswith('.'))
     selection = _ios_present('Seleziona i prodotti da esportare', dialogs.list_dialog,
-                             title='Seleziona i prodotti da esportare', items=files, multiple=True)
+                             title=tr('Seleziona i prodotti da esportare'), items=files, multiple=True)
     if not selection:
         raise _IOSCancelled()
     _ios_export([job / name for name in selection])
@@ -14716,7 +16130,7 @@ def _ios_finish_numbers(draft):
     """Accessible numeric path using the same draft and bounds as the sliders."""
     import console
     pages = {'Livelli e contrasto':'levels'}
-    pages.update(('Curva '+name, key) for name,key in zip(draft.titles,draft.channels))
+    pages.update((tr('Curva ')+tr(name), key) for name,key in zip(draft.titles,draft.channels))
     if draft.has_noise:
         pages['Riduzione del rumore'] = 'noise'
     while True:
@@ -14734,7 +16148,7 @@ def _ios_finish_numbers(draft):
         page = pages[choice]
         while True:
             rows = draft.rows(page)
-            labels = [title+'   '+draft.formatted(page,i,val) for i,(title,_,_,val) in enumerate(rows)]
+            labels = [tr(title)+'   '+draft.formatted(page,i,val) for i,(title,_,_,val) in enumerate(rows)]
             try:
                 label = _ios_choice(choice,labels+[_IOS_BACK])
                 if label == _IOS_BACK:
@@ -14750,8 +16164,8 @@ def _ios_finish_numbers(draft):
                 if action in steps:
                     draft.set_value(page,i,steps[action])
                     continue
-                msg = 'Valore da {} a {}'.format(show(lo),show(hi))
-                raw = _ios_present('Valore di rifinitura',console.input_alert,title,msg,show(val),'OK')
+                msg = tr('Valore da {} a {}').format(show(lo),show(hi))
+                raw = _ios_present('Valore di rifinitura',console.input_alert,tr(title),msg,show(val),'OK')
                 if raw is None:
                     continue
                 try:
@@ -14761,8 +16175,8 @@ def _ios_finish_numbers(draft):
                     if not lo<=parsed<=hi or not parsed.is_integer():
                         raise ValueError()
                 except (ValueError,TypeError,OverflowError):
-                    _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                                 msg, 'Correggi', hide_cancel_button=True)
+                    _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                                 msg, tr('Correggi'), hide_cancel_button=True)
                     continue
                 draft.set_value(page,i,parsed)
             except (_IOSCancelled,KeyboardInterrupt):
@@ -14775,14 +16189,14 @@ def _ios_finish_editor(final, previews, options):
         # A non-neutral reopening must never bake the previous adjustment twice.
         if previews is None:
             if options.get('finish'):
-                raise ValueError('Anteprima di partenza non disponibile')
+                raise ValueError(tr('Anteprima di partenza non disponibile'))
             previews = finish_views(final)
         return _ios_present('Rifinitura', _finish_show, previews, draft)
     except (_IOSCancelled,KeyboardInterrupt):
         return None
     except Exception as error:
         _diary('AVVISO', 'rifinitura numerica: {}'.format(error))
-        print('Pannello non disponibile. Uso i controlli numerici.')
+        print(tr('Pannello non disponibile. Uso i controlli numerici.'))
         return _ios_finish_numbers(draft)
 
 
@@ -14796,8 +16210,8 @@ def _ios_stage_sliders(render,options):
         return None
     except Exception as error:
         _diary('AVVISO','cursori di sviluppo: {}'.format(error))
-        _ios_present('Avviso cursori',console.alert,'Pannello non disponibile',
-                     'Usa i gruppi numerici di Regolazioni avanzate.','OK',hide_cancel_button=True)
+        _ios_present('Avviso cursori',console.alert,tr('Pannello non disponibile'),
+                     tr('Usa i gruppi numerici di Regolazioni avanzate.'),'OK',hide_cancel_button=True)
         return None
 
 
@@ -14811,13 +16225,13 @@ def _ios_layers_editor(render,progress,options,tones):
                 return None
             key = 'stars_finish' if choice=='Stelle' else 'diffuse_finish'
             draft = _FinishDraft(dict(denoise_luma=0.,denoise_chroma=0.,finish=options.get(key)))
-            draft.title = 'Toni · '+choice
+            draft.title = tr('Toni · ')+tr(choice)
         else:
             draft = _MixDraft(options,render[0].size,render[3])
         try:
             if progress.layers is None:
                 if progress.tried_layers:
-                    raise ValueError('Anteprima di partenza non disponibile')
+                    raise ValueError(tr('Anteprima di partenza non disponibile'))
                 progress.layers = (finish_views(render[1]),finish_views(render[2]))
             views = progress.layers
             if tones:
@@ -14828,7 +16242,7 @@ def _ios_layers_editor(render,progress,options,tones):
             if isinstance(error,_IOSCancelled):
                 return None
             _diary('AVVISO','editor livelli: {}'.format(error))
-            print('Pannello non disponibile. Uso i controlli numerici.')
+            print(tr('Pannello non disponibile. Uso i controlli numerici.'))
             if not tones:
                 return advanced_menu(options,_ios_choice,_ios_present,_IOSCancelled,mixer=True)
             proposed = _ios_finish_numbers(draft)
@@ -14894,10 +16308,10 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
         _diary('COMPLETATA', '{} s, {} sorgenti'.format(report.get('elapsed_s', '?'), report.get('source_count')))
         for warning in report.get('warnings', []):
             if warning not in info.get('warnings', []):
-                print(warning)
-        print('Deconvoluzione:', report.get('restoration', 'spenta'))
+                print(tr(warning))
+        print(tr('Deconvoluzione:'), tr(report.get('restoration', 'spenta')))
         if report.get('psf_tiles'):
-            print('{} profili stellari · {} zone · FWHM mediana {:.2f} px'.format(
+            print(tr('{} profili stellari · {} zone · FWHM mediana {:.2f} px').format(
                   report['psf_samples'],report['psf_tiles'],report['psf_fwhm_px_p10_med_p90'][1]))
 
         def ensure_comparison():
@@ -14913,8 +16327,8 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                 if compare_path.exists():
                     compare_path.unlink()
                 _diary('AVVISO', 'confronto: {}: {}'.format(type(error).__name__, error))
-                _ios_present('Avviso confronto', console.alert, 'Confronto non disponibile',
-                             '{}: {}'.format(type(error).__name__, error), 'Continua', hide_cancel_button=True)
+                _ios_present('Avviso confronto', console.alert, tr('Confronto non disponibile'),
+                             '{}: {}'.format(type(error).__name__, tr(str(error))), tr('Continua'), hide_cancel_button=True)
                 return False
 
         while True:
@@ -14941,7 +16355,7 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     save_session_image(draw_map(final,plate),preview)
                     _ios_present('Mappa del campo',console.quicklook,str(preview))
                 except Exception as error:
-                    print('Anteprima non disponibile',error)
+                    print(tr('Anteprima non disponibile'),tr(str(error)))
                 finally:
                     if preview.exists():preview.unlink()
                 continue
@@ -14963,7 +16377,7 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     _ios_present(label, console.quicklook, str(preview))
                 except Exception as error:
                     _diary('AVVISO', 'anteprima: {}'.format(error))
-                    print('Anteprima non disponibile:', error)
+                    print(tr('Anteprima non disponibile:'), tr(str(error)))
                 finally:
                     if preview.exists():
                         preview.unlink()
@@ -15009,8 +16423,8 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     try:
                         _ios_present('Confronto', console.quicklook, str(compare_path))
                     except Exception as error:
-                        print('Anteprima non disponibile:', error)
-                        print('Il confronto è in:', compare_path)
+                        print(tr('Anteprima non disponibile:'), tr(str(error)))
+                        print(tr('Il confronto è in:'), compare_path)
                 continue
             changed = _ios_form(options, outputs, linear, module,
                                 products_only=(action == 'Scegli prodotti da salvare'),
@@ -15036,7 +16450,10 @@ def _ios_work():
     while True:
         light = 'Modalità leggera · 1280 px'
         source = _ios_choice('Skycrome · Per i TIFF scegli File',
-                             ['File', 'Foto', 'Riapri un risultato', 'Diagnostica', light])
+                             ['File', 'Foto', 'Riapri un risultato', 'Diagnostica', light, 'Lingua / Language'])
+        if source == 'Lingua / Language':
+            _ios_language()
+            continue
         if source == 'Diagnostica':
             _ios_diagnostics(_JOURNAL[0] or _Journal(root))
             continue
@@ -15086,16 +16503,16 @@ def _ios_source_session(root, source, max_side=2048):
         except _IOSCancelled:
             raise _IOSChangeSource() from None
         except (ValueError, SyntaxError, OSError) as error:
-            _ios_present('Avviso lettura', console.alert, 'Immagine non disponibile',
-                         str(error), 'Cambia file o foto', hide_cancel_button=True)
+            _ios_present('Avviso lettura', console.alert, tr('Immagine non disponibile'),
+                         tr(str(error)), tr('Cambia file o foto'), hide_cancel_button=True)
             raise _IOSChangeSource() from None
         _diary('CARICATA', '{} {} × {}, {}'.format(info.get('format'), rgb.shape[1], rgb.shape[0],
                                                   info.get('input_profile')))
         for warning in info.get('warnings', []):
-            print(warning)
-        print('Dimensioni di lavoro: {} × {} pixel'.format(rgb.shape[1], rgb.shape[0]))
+            print(tr(warning))
+        print(tr('Dimensioni di lavoro: {} × {} pixel').format(rgb.shape[1], rgb.shape[0]))
         if info.get('format') == 'TIFF' and _ios_high_depth(info):
-            print('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.')
+            print(tr('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.'))
         plate = try_solve_field(rgb, _ios_progress)
         info, plate = analyze_frame(rgb, info, _ios_progress, plate=plate)
         print(_ios_type_label(info), '·', _ios_suggested_label(info))
@@ -15121,8 +16538,8 @@ def _ios_source_session(root, source, max_side=2048):
         job, paths, prefix = publish_session(root, draft, stem, profile, mode, module, info,
                                      options, outputs, plate, final, starless, stars, report)
         del starless, stars
-    print('Cartella in Pythonista: ' + root.name + '/' + job.name)
-    print('Per riesportare, avvia lo script e scegli “Riapri un risultato”.')
+    print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
+    print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
     if destination != 'Pythonista':
         destination = _ios_export(paths, destination=destination)
     _ios_finish_map(job, prefix, destination, outputs, plate, final, sources)
@@ -15134,27 +16551,27 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
     if not outputs['solve'] or (plate and plate.get('status')=='solved'):
         return
     if not destination:
-        print('Esportazione non confermata. La mappa è stata saltata.')
+        print(tr('Esportazione non confermata. La mappa è stata saltata.'))
         return
-    choice = _ios_present('Consenso Astrometry.net', console.alert, 'Mappa con Astrometry.net',
-        'Il campo non è stato risolto localmente. Per riprovare verranno inviate a nova.astrometry.net le posizioni '
+    choice = _ios_present('Consenso Astrometry.net', console.alert, tr('Mappa con Astrometry.net'),
+        tr('Il campo non è stato risolto localmente. Per riprovare verranno inviate a nova.astrometry.net le posizioni '
         'in pixel delle sorgenti stellari e le dimensioni dell’immagine. '
-        'La chiave personale serve per accedere al servizio. Procedere?',
-        'Invia le coordinate', 'Termina', hide_cancel_button=True)
+        'La chiave personale serve per accedere al servizio. Procedere?'),
+        tr('Invia le coordinate'), tr('Termina'), hide_cancel_button=True)
     if choice != 1:
         return
     api_key = _ios_present('Chiave Astrometry.net', console.password_alert, 'Astrometry.net',
-        'Chiave API personale da nova.astrometry.net/api_help. Usata solo per questa richiesta.',
-        '', 'Continua')
+        tr('Chiave API personale da nova.astrometry.net/api_help. Usata solo per questa richiesta.'),
+        '', tr('Continua'))
     api_key = (api_key or '').strip()
     if not api_key:
-        print('Mappa saltata. I PNG elaborati sono disponibili.')
+        print(tr('Mappa saltata. I PNG elaborati sono disponibili.'))
         return
     try:
         _diary('FASE', 'Astrometry.net')
         annotated, calibration = annotate_online(final, sources, api_key, progress=_ios_progress)
     except Exception as error:
-        print('Mappa non disponibile:', error)
+        print(tr('Mappa non disponibile:'), tr(str(error)))
         return
     finally:
         del api_key
@@ -15164,7 +16581,7 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
     if destination != 'Pythonista':
         _ios_export([path], destination=destination)
     else:
-        print('Mappa salvata nella stessa cartella in Pythonista.')
+        print(tr('Mappa salvata nella stessa cartella in Pythonista.'))
 
 
 def _ios_diagnostics(journal):
@@ -15174,7 +16591,7 @@ def _ios_diagnostics(journal):
     from pathlib import Path
 
     def notice(title, message):
-        _ios_present('Avviso diagnostica', console.alert, title, message,
+        _ios_present('Avviso diagnostica', console.alert, tr(title), message,
                      'OK', hide_cancel_button=True)
 
     # Freeze before presenting more sheets, so navigation does not pollute exports.
@@ -15190,13 +16607,13 @@ def _ios_diagnostics(journal):
             return
         if section == 'Percorso del registro':
             print(journal.path)
-            notice('Registro di Pythonista', str(journal.path) + '\n' + journal.error)
+            notice('Registro di Pythonista', str(journal.path) + '\n' + tr(journal.error))
             continue
         interrupted = section == 'Ultima interruzione'
         body = last if interrupted else full
         if not body.strip():
-            notice(section, journal.error or ('Nessuna interruzione recuperabile.' if interrupted
-                                            else 'Il registro è vuoto.'))
+            notice(section, tr(journal.error) or (tr('Nessuna interruzione recuperabile.') if interrupted
+                                            else tr('Il registro è vuoto.')))
             continue
         try:
             action = _ios_choice(section, ['Mostra', 'Copia testo', 'Salva in File (.txt)', _IOS_BACK])
@@ -15204,23 +16621,23 @@ def _ios_diagnostics(journal):
                 continue
             if action == 'Mostra':
                 print(body)
-                notice(section, 'Ultima voce\n' + body.rstrip().splitlines()[-1][:270] +
-                       '\n\nIl testo completo è nella console di Pythonista.')
+                notice(section, tr('Ultima voce\n') + body.rstrip().splitlines()[-1][:270] +
+                       tr('\n\nIl testo completo è nella console di Pythonista.'))
             elif action == 'Copia testo':
                 import clipboard
                 clipboard.set(body)
-                notice(section, 'Testo copiato negli appunti.')
+                notice(section, tr('Testo copiato negli appunti.'))
             elif action == 'Salva in File (.txt)':
                 with tempfile.TemporaryDirectory() as temp:
                     path = Path(temp) / ('ultima_interruzione.txt' if interrupted else 'diagnostica.txt')
                     path.write_text(body, encoding='utf-8')
                     count = _ios_present('Esporta diagnostica', _ios_files_picker, [path])
                 if count != 1:
-                    notice(section, 'Salvataggio non confermato. Puoi usare Copia testo.')
+                    notice(section, tr('Salvataggio non confermato. Puoi usare Copia testo.'))
         except (_IOSCancelled, KeyboardInterrupt):
             continue
         except Exception as error:
-            notice('Diagnostica', 'Operazione non riuscita ({}). Puoi scegliere un altro metodo.'
+            notice('Diagnostica', tr('Operazione non riuscita ({}). Puoi scegliere un altro metodo.')
                    .format(type(error).__name__))
 
 
@@ -15230,22 +16647,23 @@ def _ios_check_previous(journal):
     if not last:
         return None
     parts = [part.strip() for part in last.split(' | ')]
-    where = ' '.join(parts[1:3]) if len(parts) >= 3 else last
-    memory = parts[-1] if len(parts) >= 4 else ''
-    message = ('Ultima voce registrata\n{}\n{}\n\nIl picco di memoria è cumulativo. '
-               'Per recuperare il testo scegli Diagnostica e poi Ultima interruzione.'
+    # Translate the summary only. Keep the saved diagnostic record intact.
+    where = ' '.join(tr(p) for p in parts[1:3]) if len(parts) >= 3 else last
+    memory = tr(parts[-1]) if len(parts) >= 4 else ''
+    message = (tr('Ultima voce registrata\n{}\n{}\n\nIl picco di memoria è cumulativo. '
+               'Per recuperare il testo scegli Diagnostica e poi Ultima interruzione.')
                .format(where[:180], memory))
     print(message)
     try:
         import console
-        choice = _ios_present('Avviso sessione precedente', console.alert, 'Chiusura inattesa', message,
-                              'Continua', 'Diagnostica', hide_cancel_button=True)
+        choice = _ios_present('Avviso sessione precedente', console.alert, tr('Chiusura inattesa'), message,
+                              tr('Continua'), tr('Diagnostica'), hide_cancel_button=True)
         if choice == 2:
             _ios_diagnostics(journal)
     except (_IOSCancelled, KeyboardInterrupt):
         pass
     except Exception as error:
-        print('Diagnostica disponibile dal menu iniziale.', type(error).__name__)
+        print(tr('Diagnostica disponibile dal menu iniziale.'), type(error).__name__)
     journal.write('ANNULLATA', 'sessione precedente segnalata')
     return message
 
@@ -15255,7 +16673,7 @@ def run_ios():
     try:
         import dialogs
     except ImportError:
-        print('Skycrome · Apri questo script nell’editor di Pythonista 3 su iOS e premi ▶.')
+        print(tr('Skycrome · Apri questo script nell’editor di Pythonista 3 su iOS e premi ▶.'))
         return
     from pathlib import Path
     import platform
@@ -15268,22 +16686,22 @@ def run_ios():
         VERSION, platform.python_version(), np.__version__, getattr(Image, '__version__', '?'),
         platform.machine()))
     if journal.error:
-        print(journal.error)
+        print(tr(journal.error))
     try:
         _ios_work()
         journal.write('FINE')
     except (_IOSCancelled, KeyboardInterrupt):
         journal.write('ANNULLATA')
-        print('Annullato. Le sessioni già salvate sono disponibili in “Riapri un risultato”.')
+        print(tr('Annullato. Le sessioni già salvate sono disponibili in “Riapri un risultato”.'))
     except Exception as error:
         import traceback
         frames = traceback.extract_tb(error.__traceback__)[-5:]
         where = ' < '.join('{}:{}'.format(f.name, f.lineno) for f in reversed(frames))
         journal.write('ERRORE', '{}: {} | {}'.format(type(error).__name__, error, where))
-        print('Elaborazione interrotta:', error)
+        print(tr('Elaborazione interrotta:'), tr(str(error)))
         try:
             import console
-            _ios_present('Errore', console.alert, 'Elaborazione interrotta', str(error), 'OK',
+            _ios_present('Errore', console.alert, tr('Elaborazione interrotta'), tr(str(error)), 'OK',
                          hide_cancel_button=True)
         except Exception:
             pass

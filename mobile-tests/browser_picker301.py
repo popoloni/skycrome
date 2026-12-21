@@ -249,11 +249,11 @@ if __name__=='__main__':
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     picker = Picker(args.m33.resolve(strict=True))
-    with local_app(picker) as (app, url), sync_playwright() as pw:
+    with patch.dict(os.environ, SKYCROME_LANG='it'), local_app(picker) as (app, url), sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROME'),
                                      args=['--disable-webgl','--disable-gpu'])
         try:
-            page = browser.new_page(viewport=dict(width=834,height=1194), is_mobile=True,has_touch=True)
+            page = browser.new_page(viewport=dict(width=834,height=1194), is_mobile=True,has_touch=True,locale='it-IT')
             result = run(page, url, app, picker)
             result['chromium'] = browser.version
             print('Chiusura X in', result['click_to_hidden_ms'], 'ms')

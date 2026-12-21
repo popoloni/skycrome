@@ -1,6 +1,6 @@
 # Build and verify Skycrome
 
-The [Pythonista ZIP](downloads/Skycrome_3_0_1_iOS.zip) is ready to use. This page is for people working from a checkout. All commands start in the repository root. The mobile UI is version 3.0.1. Its Python engine and the classic interface are version 2.5.0.
+The [Pythonista ZIP](downloads/Skycrome_3_1_0_iOS.zip) is ready to use. This page is for people working from a checkout. All commands start in the repository root. Skycrome 3.1.0 uses processing engine 2.5.0. Both the mobile editor and the classic script share [the same language catalogues](LANGUAGES.md).
 
 ## 1. Run the editor locally
 
@@ -32,13 +32,15 @@ Make engine changes in [cielo](cielo). The generated one-file Pythonista script 
 python tools/build.py
 python tools/build.py --check
 python tools/build_ios.py
-python tools/build_ios.py --check --output build/Skycrome_3_0_1_iOS.zip
+python tools/build_ios.py --check --output build/Skycrome_3_1_0_iOS.zip
 ```
 
-The last two commands create and verify **build/Skycrome_3_0_1_iOS.zip**. Use these commands for the checked-in download or an offline package with the English guide included.
+The last two commands create and verify **build/Skycrome_3_1_0_iOS.zip**. To refresh the download after testing, run the following commands. The optional package uses the current 3.0.1 English guide with Italian screenshots.
 
 ```sh
+python tools/build_ios.py --output downloads/Skycrome_3_1_0_iOS.zip
 python tools/build_ios.py --check
+(cd downloads && sha256sum Skycrome_3_1_0_iOS.zip > SHA256SUMS.txt)
 python tools/build_ios.py --with-manual --output build/Skycrome_with_guide.zip
 python tools/build_ios.py --with-manual --check --output build/Skycrome_with_guide.zip
 ```
@@ -64,6 +66,7 @@ For optional touch-layout tests, install Playwright in the active environment an
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
+python mobile-tests/browser_languages.py
 python mobile-tests/check_controls.py
 python mobile-tests/browser.py --image examples/M42/input.tif
 python mobile-tests/browser_picker301.py --m33 examples/M33/input.jpg

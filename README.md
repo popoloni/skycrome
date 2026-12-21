@@ -1,8 +1,8 @@
-# Skycrome 3.0.1
+# Skycrome 3.1.0
 
 Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome can identify a field from star positions, suggest a starting profile and separate stars from diffuse light. You can then recover faint clouds, control the size of the stars and inspect each layer before saving the result.
 
-[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_0_1_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_0_1.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_0_1.md)
+[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_0_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_0_1.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_0_1.md)
 
 | NGC 2264 · stacked image | Skycrome · Cone Nebula recipe |
 |:---:|:---:|
@@ -12,15 +12,15 @@ Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome c
 
 ## Start on iPhone or iPad
 
-1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_0_1_iOS.zip) and extract **Skycrome_3_0_1** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
-2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. The English manual uses the Italian control names you see in the app.
-3. Try **Luce → Toni → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Sviluppo completato** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
-4. Switch between **Finale**, **Diffuso** and **Stelle**. Tap **Adatta** to inspect the stars at 100%. To make them a little smaller, try **Stelle → Profilo → Diametro** at **95%**.
-5. Choose **Esporta → Salva in archivio** to save. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Apri → File** or **Apri → Foto**.
+1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_0_iOS.zip) and extract **Skycrome_3_1_0** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
+2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. The illustrated manual still shows the Italian controls.
+3. Try **Light → Tones → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Processing complete** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
+4. Switch between **Final**, **Diffuse** and **Stars**. Tap **Fit** to inspect the stars at 100%. To make them a little smaller, try **Stars → Profile → Diameter** at **95%**.
+5. Choose **Export → Save to archive** to save. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
 
-Use **File** for TIFF or FITS so the photo library does not convert your input. The mobile working limit is 2048 pixels on the long side. For lower memory use, choose 1280 before opening the file. The export uses that working resolution. The [format and troubleshooting guide](docs/README.md) covers supported inputs, output files and recovery after a cancelled photo selection.
+Use **Files** for TIFF or FITS so the photo library does not convert your input. The mobile working limit is 2048 pixels on the long side. For lower memory use, choose 1280 before opening the file. The export uses that working resolution. The [format and troubleshooting guide](docs/README.md) covers supported inputs, output files and recovery after a cancelled photo selection.
 
-For the previous Pythonista interface, stop the mobile editor and run [Skycrome_v2_5_0.py](Skycrome_v2_5_0.py). Both use the same 2.5.0 processing engine and can share presets and saved work.
+For the classic Pythonista interface, stop the mobile editor and run [Skycrome_v2_5_0.py](Skycrome_v2_5_0.py). Choose **Language / Lingua** on the first screen. Both use the same 2.5.0 processing engine and can share presets and saved work.
 
 ## Start on a computer
 
@@ -37,7 +37,7 @@ python mobile-app/main.py
 
 If you extracted a ZIP, open a terminal in its root and start with the virtual environment step. On Windows, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell.
 
-Keep the process running while you use the local browser tab. Use `python mobile-app/main.py --no-browser --root ./work` to print the session address and keep exports and logs in an isolated folder. Stop the process with Ctrl+C.
+Use `--lang en` or `--lang it` on either `mobile-app/main.py` or `Sviluppa.py` to select the language for one run. Keep the process running while you use the local browser tab. Use `python mobile-app/main.py --no-browser --root ./work` to print the session address and keep exports and logs in an isolated folder. Stop the process with Ctrl+C.
 
 ## Try a complete edit
 

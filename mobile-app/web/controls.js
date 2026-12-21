@@ -1,6 +1,10 @@
 /* Skycrome · Editor dei parametri del motore. Nessun accesso al ponte iOS. */
 (() => {
   'use strict';
+  // Keep the editor usable on its own in the offline control tests.
+  const t = (message, values) => window.SkyI18n
+    ? window.SkyI18n.t(message, values)
+    : message.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const knots = [32, 64, 128, 192];
   const channels = ['rgb', 'red', 'green', 'blue'];
   const names = ['RGB', 'Rosso', 'Verde', 'Blu'];
@@ -92,7 +96,6 @@
   const get = (o, key) => key.split('.').reduce((value,k) => value == null ? undefined : value[k], o);
   const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
   const round = x => Math.round(1000*x)/1000;
-  const display = x => String(x).replace('.', ',');
   function put(options, key, value) {
     const [section, param, index] = key.split('.');
     if (!param) {
@@ -117,6 +120,13 @@
     }
     show(tab, recipe, fields, defaults, reset = false) {
       if (this.close) this.close();
+      const language = window.SkyI18n?.language || 'it';
+      if (language !== this.language) {
+        this.language = language;
+        // Localise the text only. Sliders and saved recipes always use numbers.
+        this.decimal = new Intl.NumberFormat(language, {numberingSystem:'latn'})
+          .formatToParts(1.5).find(part => part.type === 'decimal').value;
+      }
       if (this.tab) this.memory[this.tab].top = this.root.scrollTop;
       if (reset) this.memory = {};
       this.tab = tab;
@@ -125,7 +135,7 @@
       this.fields = new Map(fields.map(field => [field.key,field]));
       const state = this.memory[tab] || (this.memory[tab] = {top: 0, group: 0, channel: 0});
       const all = groups[tab].map(([name, rows, hint, phase]) => [name,
-        tab === 'curves' ? rows : rows.map(item => this.resolve(item)).filter(Boolean), hint, phase]
+        tab === 'curves' ? rows : rows.map(item => this.resolve(item)).filter(Boolean), hint && t(hint), phase]
       ).filter(([,rows]) => rows.length);
       const render = index => {
         if (this.close) this.close();
@@ -141,7 +151,7 @@
             if (phase) this.updates.push(() => {
               const inactive = this.recipe.options[phase] === false;
               note.classList.toggle('sc-inactive', inactive);
-              note.textContent = inactive ? (phase === 'gradient' ?
+              note.textContent = inactive ? t(phase === 'gradient' ?
                 'Il gradiente è disattivato. Attivalo per applicare le regolazioni.' :
                 'La deconvoluzione è disattivata. Attivala per applicare queste regolazioni.') : hint;
             });
@@ -170,6 +180,9 @@
       const label = labels[item] || field.title.replace(' (%)','');
       if (field.type === 'switch') return {key:item, type:'switch', label, title:field.title, initial:!!field.value};
       return {...percent(item, label, Number(field.value)), title:field.title};
+    }
+    display(value) {
+      return String(value).replace('.', this.decimal);
     }
     refresh() {
       this.updates.forEach(fn => fn());
@@ -200,9 +213,9 @@
     buttons(parent, labels, selected, title, action, cls='groups') {
       const list = element('div', cls);
       list.setAttribute('role','group');
-      aria(list, title);
+      aria(list, t(title));
       labels.forEach((text,i) => {
-        const btn = element('button','choice',text);
+        const btn = element('button','choice',t(text));
         btn.setAttribute('aria-pressed',String(i===selected));
         btn.addEventListener('click', () => {
           Array.from(list.children).forEach(b => b.setAttribute('aria-pressed',String(b===btn)));
@@ -216,9 +229,11 @@
       return list;
     }
     row(parent,item) {
-      const title = item.title || item.label;
+      const caption = t(item.label, item.params);
+      const title = item.title ? t(item.title) : caption;
       const row = element('div','row');
-      const label = element('span','name',item.label);
+      const label = element('span','name',caption);
+      if (item.title) label.title = title;
       const input = element(item.type==='blend' ? 'select' : 'input', item.type || 'slider');
       input.dataset.key = item.key;
       aria(input,title);
@@ -227,8 +242,8 @@
       if (item.type) {
         row.classList.add('sc-wide');
         if (item.type === 'blend') {
-          input.add(new Option('Addizione','add'));
-          input.add(new Option('Scherma','screen'));
+          input.add(new Option(t('Addizione'),'add'));
+          input.add(new Option(t('Scherma'),'screen'));
         } else {
           input.type = 'checkbox';
           input.setAttribute('role','switch');
@@ -256,11 +271,11 @@
         const percent = v => ((v-min)/Math.max(max-min,1.e-6))*100+'%';
         input.style.setProperty('--sc-from',percent(Math.min(anchor,current)));
         input.style.setProperty('--sc-to',percent(Math.max(anchor,current)));
-        const shown = item.key==='advanced.sky_target' && current===0 ? 'Auto' :
-          (item.step===.01 ? current.toFixed(2).replace('.',',') : display(current)) + item.unit;
+        const shown = item.key==='advanced.sky_target' && current===0 ? t('Auto') :
+          this.display(item.step===.01 ? current.toFixed(2) : current) + item.unit;
         value.textContent = shown;
         value.classList.toggle('sc-edited', current!==this.read(item,true));
-        aria(value,'Modifica ' + title + ', ' + shown);
+        aria(value,t('Modifica {title}, {value}', {title, value:shown}));
         input.setAttribute('aria-valuetext',shown);
       });
       const readSlider = () => {
@@ -281,23 +296,23 @@
         readSlider();
         this.callbacks.commit();
       });
-      value.addEventListener('click',() => this.precise(row,item,value));
+      value.addEventListener('click',() => this.precise(row,item,value,caption,title));
     }
-    precise(row,item,button) {
+    precise(row,item,button,caption,title) {
       if (this.close) this.close();
       const box = element('div','exact');
       const [low,high] = this.limits(item);
       const original = this.read(item);
       const neutral = clamp(this.read(item,true),low,high);
-      const title = item.title || item.label;
       const text = element('input','number');
       text.type = 'text';
       text.inputMode = item.step === 1 ? 'numeric' : 'decimal';
       text.enterKeyHint = 'done';
-      text.value = display(original);
+      text.value = this.display(original);
       text.autocomplete = 'off';
       aria(text,title);
-      const info = element('span','interval', item.label + '  ·  ' + display(low)+' … '+display(high)+item.unit);
+      const info = element('span','interval', caption + '  ·  ' + this.display(low)+' … '+this.display(high)+item.unit);
+      info.setAttribute('aria-live','polite');
       box.append(info);
       const controls = element('div','entry');
       box.append(controls);
@@ -321,25 +336,27 @@
         this.callbacks.commit();
       };
       const submit = () => {
-        const raw = text.value.trim().replace(',','.');
+        const raw = text.value.trim().replace(this.decimal,'.').replace(',','.');
         const n = Number(raw);
         if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || n<low || n>high ||
             Math.abs(n/item.step - Math.round(n/item.step)) > 1.e-6) {
           text.setAttribute('aria-invalid','true');
-          info.textContent = 'Da ' + display(low)+' a '+display(high)+' · passo '+display(item.step);
+          info.textContent = t('Da {low} a {high} · passo {step}', {
+            low:this.display(low), high:this.display(high), step:this.display(item.step)
+          });
           text.focus();
           return;
         }
         accept(n);
       };
       controls.append(text);
-      if (low<0) action('±','Inverti segno',() => {
+      if (low<0) action('±',t('Inverti segno'),() => {
         text.value = text.value.startsWith('-') ? text.value.slice(1) : '-'+text.value;
         text.focus();
       });
-      action('↺','Ripristina ' + display(neutral) + item.unit,() => accept(neutral));
-      action('×','Annulla',() => { close(); button.focus({preventScroll:true}); });
-      action('OK','Conferma',submit);
+      action('↺',t('Ripristina {value}', {value:this.display(neutral) + item.unit}),() => accept(neutral));
+      action('×',t('Annulla'),() => { close(); button.focus({preventScroll:true}); });
+      action(t('OK'),t('Conferma'),submit);
       text.addEventListener('keydown', e => {
         if (e.key==='Enter' || e.key==='Escape') {
           e.preventDefault();
@@ -360,10 +377,12 @@
         state.channel = i;
         area.replaceChildren();
         const key = prefix + '.' + channels[i];
-        const rows = knots.map((x,j) => constant(key+'.'+j, 'Ingresso '+x, 1, 254, x, ''));
+        const rows = knots.map((x,j) => ({
+          ...constant(key+'.'+j, 'Ingresso {level}', 1, 254, x, ''), params:{level:x}
+        }));
         this.plot(area, key, rows, colors[i]);
         rows.forEach(item => this.row(area,item));
-        const reset = element('button','reset','Ripristina curva ' + names[i]);
+        const reset = element('button','reset',t('Ripristina curva {channel}', {channel:t(names[i])}));
         reset.addEventListener('click',() => {
           if (this.close) this.close();
           const values = get(this.defaults,key) || knots;
@@ -374,7 +393,7 @@
         });
         area.append(reset);
         if (prefix !== 'finish') {
-          area.append(element('h3','sub','Livelli'));
+          area.append(element('h3','sub',t('Livelli')));
           levels(prefix).forEach(item => this.row(area,item));
         }
         this.refresh();

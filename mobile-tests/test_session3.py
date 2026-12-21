@@ -93,6 +93,32 @@ class SessionTests(unittest.TestCase):
         with Image.open(self.s.media(key)) as im:
             return im.getpixel((0,0))[0]
 
+    def test_change_language_during_a_render_keeps_both_revisions(self):
+        from contextvars import Context
+        self.s.language = 'en'
+        first = self.load()['result']
+        client = Context()
+        with self.pause_render():
+            seq = self.state()['seq']
+            reply = client.run(self.s.call, 'language', {'code': 'it'})
+            self.assertEqual('it', reply['language'])
+            self.assertEqual(self.state()['result'], first)
+            self.assertEqual('it', self.s.display_language('en'))
+        state = self.wait()
+        self.assertEqual(self.calls, [100, 11])
+        self.assertEqual(seq, state['result']['seq'])
+        self.assertEqual(self.red(state['result']['media']['final']), 11)
+        self.assertEqual(self.red(first['media']['final']), 100)
+        self.assertEqual((self.root / 'language.txt').read_text(), 'it\n')
+
+    def test_reject_invalid_preference_without_mutating_the_session(self):
+        self.s.language = 'it'
+        for payload in ({}, {'code': '../en'}, {'code': ['it']}, {'code': 'en', 'extra': 1}):
+            with self.assertRaises(ValueError):
+                self.s.call('language', payload)
+        self.assertEqual(self.s.display_language(), 'it')
+        self.assertFalse((self.root / 'language.txt').exists())
+
     def test_latest_revision_wins_and_old_views_are_bounded(self):
         first = self.load()['result']
         old_key = first['media']['final']

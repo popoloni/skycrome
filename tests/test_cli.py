@@ -1,5 +1,6 @@
 """Confronto fra i due programmi da terminale, compresi codici d'uscita e prodotti."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -49,7 +50,8 @@ class CommandLine(unittest.TestCase):
                 out.mkdir()
                 (out/'esistente').write_bytes(b'abc')
             result=subprocess.run([sys.executable,'-B',str(program),str(source),str(out),*args],
-                                  cwd=self.root, capture_output=True, text=True)
+                                  cwd=self.root, capture_output=True, text=True,
+                                  env={**os.environ, 'HOME': str(self.root), 'SKYCROME_LANG': 'it'})
             self.assertEqual(result.returncode,expected,result.stderr)
             results.append((result.stdout.replace(str(out),'OUT'),result.stderr))
         self.assertEqual(*results)

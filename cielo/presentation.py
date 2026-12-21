@@ -10,6 +10,7 @@ import numpy as np
 from cielo.algorithms.stars import separate_layers
 from cielo.algorithms.tone import _linear_partition, _render_linear_layers
 from cielo.arrays import _LANCZOS, _luma
+from cielo.i18n import tr
 from cielo.algorithms.composition import _layer_edits, _mix_working, layer_settings
 from cielo.algorithms.finish import finish_settings, finish_lut
 
@@ -79,6 +80,7 @@ def _nova_draw_map(image, info):
     elif not info["objects"]:
         lines.append("Campo risolto. Nessun oggetto nominato dal catalogo nel campo.")
     # Il margine supplementare mantiene integro il campo anche su ritagli stretti.
+    lines = [tr(line) for line in lines]
     canvas_width = max(width, max(_nova_label(sample, line, font)[1] + 18 for line in lines))
     canvas = Image.new("RGB", (canvas_width, height + 8 + len(lines) * spacing), "#15212a")
     canvas.paste(image, (0, 0))
@@ -165,10 +167,10 @@ def comparison_image(rgb, info, final, report):
     font = _nova_font(21)
     for i, (frame, label) in enumerate(((original, 'Stretch globale' if report.get('linear_mosaic') else 'Originale'), (final, 'Elaborata'))):
         x = i*(cell+gap)
-        _safe_text(pen, (x+14, 9), label, font, 'white')
+        _safe_text(pen, (x+14, 9), tr(label), font, 'white')
         show = frame.resize(view_size, _LANCZOS) if frame.size != view_size else frame
         canvas.paste(show, (x+(cell-view_size[0])//2, label_h))
-        _safe_text(pen, (x+14, base_y+9), 'Dettaglio centrale 1:1', font, '#bce0de')
+        _safe_text(pen, (x+14, base_y+9), tr('Dettaglio centrale 1:1'), font, '#bce0de')
         stamp = frame.crop((x0, y0, x0+crop_w, y0+crop_h))
         canvas.paste(stamp, (x+(cell-crop_w)//2, base_y+label_h))
     return canvas

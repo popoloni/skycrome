@@ -5,6 +5,8 @@ di attenderli senza chiudere altri pannelli iOS o avviare una seconda scelta.
 """
 
 from contextlib import contextmanager, nullcontext
+from contextvars import copy_context
+from cielo.i18n import tr
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -96,7 +98,7 @@ def _run_picker(ios, source, done, abandoned, reply):
         with _panel(), _pool():
             if source == 'photo':
                 from photos import pick_asset as pick
-                label, options = 'Foto', dict(title='Scegli la foto astronomica')
+                label, options = 'Foto', dict(title=tr('Scegli la foto astronomica'))
             else:
                 from dialogs import pick_document as pick
                 label, options = 'File', dict(types=['public.data'])
@@ -123,8 +125,8 @@ def _pick(ios, source, progress):
     done, abandoned = threading.Event(), threading.Event()
     reply = {}
     checkpoint = getattr(progress, 'checkpoint', None)
-    thread = threading.Thread(target=_run_picker, name='Skycrome · selettore iOS',
-                              args=(ios, source, done, abandoned, reply), daemon=True)
+    thread = threading.Thread(target=copy_context().run, name='Skycrome · selettore iOS',
+                              args=(_run_picker, ios, source, done, abandoned, reply), daemon=True)
     thread.start()
     try:
         while not done.wait(_POLL):

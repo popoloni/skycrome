@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 
 def run(*args):
     print('\n▶', ' '.join(map(str, args)), flush=True)
-    env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', PYTHONUTF8='1')
+    env = dict(os.environ, SKYCROME_LANG='it', OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', PYTHONUTF8='1')
     subprocess.run([sys.executable, '-B', *map(str, args)], cwd=ROOT, env=env, check=True)
 
 

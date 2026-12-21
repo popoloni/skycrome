@@ -11,6 +11,7 @@ from cielo.api import (
     publish_session, render_revision, save_preview, finish_views, layer_preview,
 )
 from cielo.controls import _IOS_MODULES
+from cielo.i18n import tr, get_language, set_language, language_options
 from cielo.ui.finish_panel import _finish_show, _FinishDraft
 from cielo.ui.presets_ui import presets_menu
 from cielo.ui.advanced_panel import _MixDraft, _DevelopDraft, advanced_menu
@@ -78,7 +79,7 @@ def _ios_present(label, function, *args, **kwargs):
 
 
 def _ios_progress(message):
-    print(message)
+    print(tr(message))
     _diary('FASE', message)
 
 
@@ -121,11 +122,41 @@ class _IOSRenderProgress:
 
 
 def _ios_choice(title, items):
+    return _ios_choice_labels(title, items, translate=True)
+
+
+def _ios_choice_labels(title, items, *, translate):
+    """Only translate the labels shown to the user. Callers keep stable identifiers."""
     import dialogs
-    choice = _ios_present(title, dialogs.list_dialog, title=title, items=items)
+    labels = {}
+    for value in items:
+        label = tr(value) if translate else value
+        # A future locale may use one word for two distinct commands.
+        distinct = label
+        index = 1
+        while distinct in labels:
+            index += 1
+            distinct = '{} ({})'.format(label, index)
+        labels[distinct] = value
+    choice = _ios_present(title, dialogs.list_dialog, title=tr(title), items=list(labels))
     if choice is None:
         raise _IOSCancelled()
-    return choice
+    return labels[choice]
+
+
+def _ios_language():
+    current = get_language()
+    choices = {('✓ ' if code == current else '') + name: code
+               for code, name in language_options()}
+    try:
+        selected = _ios_choice_labels('Lingua', list(choices), translate=False)
+        set_language(choices[selected])
+    except (_IOSCancelled, KeyboardInterrupt):
+        return
+    except (ValueError, OSError) as exc:
+        import console
+        _ios_present('Lingua', console.alert, tr('Impossibile salvare la lingua'),
+                     tr(str(exc)), 'OK', hide_cancel_button=True)
 
 
 def _ios_load(source, workdir):
@@ -150,11 +181,11 @@ def _ios_load_sized(source, workdir, max_side):
         return rgb, info, path.stem
 
     import photos
-    asset = _ios_present('Selettore Foto', photos.pick_asset, title='Scegli la foto astronomica')
+    asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
     if asset is None:
         raise _IOSCancelled()
     if asset.media_type != 'image':
-        raise ValueError('Seleziona una fotografia statica.')
+        raise ValueError(tr('Seleziona una fotografia statica.'))
     if max_side == 2048:
         rgb, info = load_photo_asset(asset, workdir, _ios_read_frame)
     else:
@@ -169,7 +200,7 @@ def _ios_high_depth(info):
 def _ios_edit_number(field, value):
     """Una sola percentuale per volta. Annulla qui lascia intatta la bozza."""
     import console
-    title = field['title'].replace(' (%)', '')
+    title = tr(field['title']).replace(' (%)', '')
     try:
         current = float(str(value).replace(',', '.'))
         if not 0 <= current <= 100:
@@ -192,7 +223,7 @@ def _ios_edit_number(field, value):
             return choices[choice]
         while True:
             raw = _ios_present('Valore ' + field['key'], console.input_alert, title,
-                               'Percentuale da 0 a 100', str(value), 'OK')
+                               tr('Percentuale da 0 a 100'), str(value), 'OK')
             if raw is None:
                 return value
             try:
@@ -201,9 +232,9 @@ def _ios_edit_number(field, value):
                     return parsed
             except (ValueError, OverflowError):
                 pass
-            _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                         'Usa una percentuale da 0 a 100, anche con la virgola.',
-                         'Correggi', hide_cancel_button=True)
+            _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                         tr('Usa una percentuale da 0 a 100, anche con la virgola.'),
+                         tr('Correggi'), hide_cancel_button=True)
     except (_IOSCancelled, KeyboardInterrupt):
         return value
 
@@ -223,10 +254,10 @@ def _ios_edit_fields(title, sections):
         for field in sorted(fields, key=lambda f: f['key'] != last):
             value = draft[field['key']]
             if field['type'] == 'switch':
-                label = 'Sì' if value else 'No'
+                label = tr('Sì') if value else tr('No')
             else:
-                label = str(value).replace('.', ',') + '%'
-            rows[label + ' · ' + field['title'].replace(' (%)', '')] = field
+                label = str(value).replace('.', ',' if get_language() == 'it' else '.') + '%'
+            rows[label + ' · ' + tr(field['title']).replace(' (%)', '')] = field
         try:
             choice = _ios_choice(title, ['Applica', 'Annulla'] + list(rows) + ['Guida'])
         except (_IOSCancelled, KeyboardInterrupt):
@@ -239,7 +270,7 @@ def _ios_edit_fields(title, sections):
             return None
         if choice == 'Guida':
             for heading, _, help_text in sections:
-                _ios_present('Guida', console.alert, heading, help_text, 'OK',
+                _ios_present('Guida', console.alert, tr(heading), help_text, 'OK',
                              hide_cancel_button=True)
             continue
         field = rows[choice]
@@ -269,51 +300,51 @@ def _ios_form(options, outputs, linear, module=None, products_only=False, high_d
     extras = [dict(type='switch', key=key, title=title, value=outputs[key]) for key, title in titles]
     sections = []
     if fields:
-        help_text = 'Intensità da 0 a 100. Lo zero disattiva il singolo ritocco.'
+        help_text = tr('Intensità da 0 a 100. Lo zero disattiva il singolo ritocco.')
         if 'noise_amount' in options:
-            help_text += (' Rifinitura applica il {:g}% ai valori base della pulizia.'
+            help_text += (tr(' Rifinitura applica il {:g}% ai valori base della pulizia.')
                           .format(100*options['noise_amount']))
         if linear:
-            help_text += ' Per lo stretch, 0 è lo sviluppo più delicato e 100 il più intenso.'
+            help_text += tr(' Per lo stretch, 0 è lo sviluppo più delicato e 100 il più intenso.')
         if module in (None, 'Deconvoluzione'):
-            help_text += (' Deconvoluzione usa stelle isolate del campo. Diffuso recupera contrasto'
-                          ' nei dettagli, Stelle concentra i profili. Riduci i valori se vedi aloni.')
+            help_text += (tr(' Deconvoluzione usa stelle isolate del campo. Diffuso recupera contrasto'
+                          ' nei dettagli, Stelle concentra i profili. Riduci i valori se vedi aloni.'))
             if not linear:
-                help_text += ' Su foto già sviluppate la stima è approssimata.'
+                help_text += tr(' Su foto già sviluppate la stima è approssimata.')
         if module in (None, 'Fondo mosaico') and options.get('mosaic'):
             if options.get('linear_mosaic'):
-                help_text += (' Il fondo viene stimato prima dello stretch. Parti da 100 per il'
+                help_text += (tr(' Il fondo viene stimato prima dello stretch. Parti da 100 per il'
                               ' gradiente e abbassalo se le nebulosità estese si attenuano troppo.'
-                              ' Transizione cielo regola la sfumatura verso il fondo.')
+                              ' Transizione cielo regola la sfumatura verso il fondo.'))
                 if options.get('field_auto'):
-                    help_text += (' Su M31, M45 e IC 2177, 98 ammorbidisce i margini in base al soggetto.'
-                                  ' A 0 ritrovi la transizione predefinita della 2.1.0.')
+                    help_text += (tr(' Su M31, M45 e IC 2177, 98 ammorbidisce i margini in base al soggetto.'
+                                  ' A 0 ritrovi la transizione predefinita della 2.1.0.'))
             else:
-                help_text += (' Gradiente del mosaico corregge il fondo per zone. Inizia da 90.'
+                help_text += (tr(' Gradiente del mosaico corregge il fondo per zone. Inizia da 90.'
                               ' Per campi pieni di nebulosità diffusa scendi a 60–75.'
-                              ' La neutralizzazione del colore è indipendente.')
+                              ' La neutralizzazione del colore è indipendente.'))
         if module in (None, 'Rumore') and 'sky_cleanup' in options:
-            help_text += (' Pulizia del fondo riduce le chiazze del cielo e modera le ombre'
-                          ' schiarite dal contrasto. A zero ritrovi la resa della 1.7.0.')
+            help_text += (tr(' Pulizia del fondo riduce le chiazze del cielo e modera le ombre'
+                          ' schiarite dal contrasto. A zero ritrovi la resa della 1.7.0.'))
         if module in (None, 'Stelle'):
             if not options.get('linear_mosaic'):
-                help_text += ' L’arrotondamento agisce sulle stelle isolate con profilo allungato.'
-            help_text += (' La riduzione attenua le stelle rilevate. Controlla i due livelli'
-                          ' prima di salvare se il campo è molto affollato.')
+                help_text += tr(' L’arrotondamento agisce sulle stelle isolate con profilo allungato.')
+            help_text += (tr(' La riduzione attenua le stelle rilevate. Controlla i due livelli'
+                          ' prima di salvare se il campo è molto affollato.'))
             if options.get('continuum'):
-                help_text += (' Gli spike disegnano raggi artificiali sulle stelle più luminose.'
-                              ' A zero sono disattivati.')
+                help_text += (tr(' Gli spike disegnano raggi artificiali sulle stelle più luminose.'
+                              ' A zero sono disattivati.'))
         if module in (None, 'Colore'):
-            help_text += ' Rosso Hα porta il rosso-arancio delle nebulose a emissione verso il cremisi.'
+            help_text += tr(' Rosso Hα porta il rosso-arancio delle nebulose a emissione verso il cremisi.')
             if options.get('continuum'):
-                help_text += (' Tinta malva è un effetto estetico. A zero rimangono i colori'
-                              ' della foto con le sole correzioni attive.')
+                help_text += (tr(' Tinta malva è un effetto estetico. A zero rimangono i colori'
+                              ' della foto con le sole correzioni attive.'))
         sections.append((module or 'Regolazioni', fields, help_text))
-    output_help = 'Il PNG finale a 8 bit è sempre incluso.'
+    output_help = tr('Il PNG finale a 8 bit è sempre incluso.')
     if high_depth:
-        output_help += ' Per conservare il PNG a 16 bit scegli Salva in File.'
-    output_help += (' Prima si cerca il campo in locale. Solo in caso di insuccesso'
-                    ' è disponibile Astrometry.net, con conferma e chiave personale.')
+        output_help += tr(' Per conservare il PNG a 16 bit scegli Salva in File.')
+    output_help += (tr(' Prima si cerca il campo in locale. Solo in caso di insuccesso'
+                    ' è disponibile Astrometry.net, con conferma e chiave personale.'))
     sections.append(('Uscite', extras, output_help))
     while True:
         title = 'Prodotti da salvare' if products_only else 'Regolazioni'
@@ -328,9 +359,9 @@ def _ios_form(options, outputs, linear, module=None, products_only=False, high_d
         except (KeyError, TypeError, ValueError):
             for field in fields + extras:
                 field['value'] = result.get(field['key'], field['value'])
-            _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                         'Inserisci un numero fra 0 e 100 per ogni intensità.',
-                         'Correggi', hide_cancel_button=True)
+            _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                         tr('Inserisci un numero fra 0 e 100 per ogni intensità.'),
+                         tr('Correggi'), hide_cancel_button=True)
 
 
 def _ios_step(title, items, guided, back=True):
@@ -349,14 +380,14 @@ def _ios_step(title, items, guided, back=True):
 
 
 def _ios_type_label(info):
-    transfer = 'lineare' if info['linear'] else 'sviluppata'
+    transfer = tr('lineare') if info['linear'] else tr('sviluppata')
     if info['analysis']['linear'] is None and info.get('linear_override') is None:
         transfer += '?'
-    coverage = {True: 'mosaico', False: 'singolo', None: 'mosaico n.d.'}[info['mosaic_estimate']]
+    coverage = {True: tr('mosaico'), False: tr('singolo'), None: tr('mosaico n.d.')}[info['mosaic_estimate']]
     if (info.get('mosaic_override') is None and info['mosaic_estimate'] is not None
             and info.get('mosaic_hint') is None):
         coverage = '≈ ' + coverage
-    return 'Tipo · {} · {}'.format(transfer, coverage)
+    return tr('Tipo · {} · {}').format(transfer, coverage)
 
 
 def _ios_suggested_label(info):
@@ -367,8 +398,9 @@ def _ios_suggested_label(info):
     else:
         label = {'Pleiadi / nebulosa a riflessione':'Riflessione',
                  'Nebulosa estesa / filtro dual-band':'Nebulosa estesa'}.get(name, name.split(' / ')[0])
+    label = tr(label)
     if not target:
-        return '★ ' + label + ' · soggetto incerto'
+        return '★ ' + label + tr(' · soggetto incerto')
     return '★ ' + target + ' · ' + label
 
 
@@ -376,17 +408,17 @@ def _ios_diagnosis(info):
     import console
     scan = info['analysis']
     if scan['status'] == 'solved':
-        field = '{} · {} stelle, {} di controllo'.format(
-            scan.get('target') or 'Campo risolto', scan['matches'], scan['check_count'])
+        field = tr('{} · {} stelle, {} di controllo').format(
+            scan.get('target') or tr('Campo risolto'), scan['matches'], scan['check_count'])
         if scan['rms_px'] is not None:
             field += ' · RMS {:.2f} px'.format(scan['rms_px'])
     else:
-        field = 'Campo non risolto. Nessun soggetto assegnato.'
+        field = tr('Campo non risolto. Nessun soggetto assegnato.')
     tone = scan['linear_reason'] if info.get('linear_override') is None else 'Curva scelta manualmente'
     coverage = scan['mosaic_reason'] if info.get('mosaic_override') is None else 'Copertura scelta manualmente'
     text = '{}\n\n{}\n{}. {}.\n\n{}\n{}'.format(
-        field, _ios_type_label(info), tone, coverage, info['suggested_profile'], info['suggestion_reason'])
-    _ios_present('Analisi locale', console.alert, 'Analisi locale', text, 'OK', hide_cancel_button=True)
+        field, _ios_type_label(info), tr(tone), tr(coverage), tr(info['suggested_profile']), tr(info['suggestion_reason']))
+    _ios_present('Analisi locale', console.alert, tr('Analisi locale'), text, 'OK', hide_cancel_button=True)
 
 
 def _ios_change_type(info):
@@ -441,7 +473,7 @@ def _ios_profile_pick(info, guided, back):
 def _ios_reading(info, guided, is_fits):
     stack = 'Stack lineare, prima dello stretch'
     detected = info['analysis']['default_linear'] if guided else bool(info.get('linear'))
-    auto = 'Auto · ' + ('stack lineare' if detected else 'già sviluppato')
+    auto = 'Auto · ' + (tr('stack lineare') if detected else tr('già sviluppato'))
     if is_fits:
         title = 'Come è stato salvato il FITS?'
         items = ([auto] if guided else []) + [stack, 'Ha già uno stretch']
@@ -520,7 +552,7 @@ def _ios_files_picker(paths):
     from objc_util import ObjCClass, ObjCInstance, create_objc_class, on_main_thread
 
     if ObjCClass('NSThread').isMainThread():
-        raise RuntimeError('Avvia lo script con ▶ nell’editor di Pythonista.')
+        raise RuntimeError(tr('Avvia lo script con ▶ nell’editor di Pythonista.'))
     done = threading.Event()
     state = {'count': 0}
 
@@ -545,7 +577,7 @@ def _ios_files_picker(paths):
                     if window:
                         break
         if not window:
-            raise RuntimeError('Pythonista non ha una finestra attiva.')
+            raise RuntimeError(tr('Pythonista non ha una finestra attiva.'))
         presenter = window.rootViewController()
         while presenter.presentedViewController() and not presenter.presentedViewController().isBeingDismissed():
             presenter = presenter.presentedViewController()
@@ -555,7 +587,7 @@ def _ios_files_picker(paths):
         urls = [ObjCClass('NSURL').fileURLWithPath_(str(path)) for path in paths]
         picker = ObjCClass('UIDocumentPickerViewController').alloc().initForExportingURLs_asCopy_(urls, True)
         if not picker:
-            raise RuntimeError('Il selettore File non è disponibile.')
+            raise RuntimeError(tr('Il selettore File non è disponibile.'))
         delegate = delegate_class.alloc().init()
         state.update(picker=picker, delegate=delegate)
         picker.setDelegate_(delegate)
@@ -618,34 +650,34 @@ def _ios_export(paths, destination=None):
             try:
                 count = _ios_present('Esporta in File', _ios_files_picker, pending)
                 if count == len(pending):
-                    print('Esportazione in File confermata da iOS.')
+                    print(tr('Esportazione in File confermata da iOS.'))
                     return 'Foto' if album_complete else 'File'
-                print('File ha confermato {} di {} prodotti. La sessione completa è '
-                      'nella cartella {} di Pythonista.'.format(count, len(pending), app_folder().name))
+                print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
+                      'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
                 return 'Foto' if album_complete else None
             except Exception as error:
-                print('Esportazione in File non riuscita:', error)
-                _ios_present('Avviso File', console.alert, 'File non disponibile',
-                             'I prodotti restano nella cartella di lavoro. '
-                             'Puoi conservarli in Pythonista o riprovare.', 'OK', hide_cancel_button=True)
+                print(tr('Esportazione in File non riuscita:'), tr(str(error)))
+                _ios_present('Avviso File', console.alert, tr('File non disponibile'),
+                             tr('I prodotti restano nella cartella di lavoro. '
+                             'Puoi conservarli in Pythonista o riprovare.'), 'OK', hide_cancel_button=True)
         elif destination == 'Foto':
             try:
                 for path in pngs:
                     if photos.create_image_asset(str(path)) is None:
-                        raise OSError('Foto non ha confermato il salvataggio.')
-                    print('Aggiunta a Foto:', path.name)
+                        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+                    print(tr('Aggiunta a Foto:'), path.name)
                     pending.remove(path)
                 album_complete = True
                 if not pending:
                     return 'Foto'
-                print('PNG salvati in Foto. Seleziona in File la cartella per il master FITS.')
+                print(tr('PNG salvati in Foto. Seleziona in File la cartella per il master FITS.'))
                 destination = 'File'
                 continue
             except Exception as error:
-                print('Salvataggio in Foto non riuscito:', error)
-                _ios_present('Avviso Foto', console.alert, 'Foto non disponibile',
-                             'Restano {} prodotti da esportare. '
-                             'Verifica i permessi oppure scegli File.'.format(len(pending)),
+                print(tr('Salvataggio in Foto non riuscito:'), tr(str(error)))
+                _ios_present('Avviso Foto', console.alert, tr('Foto non disponibile'),
+                             tr('Restano {} prodotti da esportare. '
+                             'Verifica i permessi oppure scegli File.').format(len(pending)),
                              'OK', hide_cancel_button=True)
         destination = None
     return None
@@ -655,13 +687,13 @@ def _ios_recover(root):
     jobs = sorted((p for p in root.glob('*') if p.is_dir() and list(p.glob('*_finale.png'))),
                   key=lambda p: p.name, reverse=True)
     if not jobs:
-        print('Nessuna elaborazione locale disponibile.')
+        print(tr('Nessuna elaborazione locale disponibile.'))
         raise _IOSCancelled()
-    job = root / _ios_choice('Elaborazioni salvate', [p.name for p in jobs])
+    job = root / _ios_choice_labels('Elaborazioni salvate', [p.name for p in jobs], translate=False)
     import dialogs
     files = sorted(p.name for p in job.iterdir() if p.suffix.lower() in ('.png', '.fits') and not p.name.startswith('.'))
     selection = _ios_present('Seleziona i prodotti da esportare', dialogs.list_dialog,
-                             title='Seleziona i prodotti da esportare', items=files, multiple=True)
+                             title=tr('Seleziona i prodotti da esportare'), items=files, multiple=True)
     if not selection:
         raise _IOSCancelled()
     _ios_export([job / name for name in selection])
@@ -671,7 +703,7 @@ def _ios_finish_numbers(draft):
     """Accessible numeric path using the same draft and bounds as the sliders."""
     import console
     pages = {'Livelli e contrasto':'levels'}
-    pages.update(('Curva '+name, key) for name,key in zip(draft.titles,draft.channels))
+    pages.update((tr('Curva ')+tr(name), key) for name,key in zip(draft.titles,draft.channels))
     if draft.has_noise:
         pages['Riduzione del rumore'] = 'noise'
     while True:
@@ -689,7 +721,7 @@ def _ios_finish_numbers(draft):
         page = pages[choice]
         while True:
             rows = draft.rows(page)
-            labels = [title+'   '+draft.formatted(page,i,val) for i,(title,_,_,val) in enumerate(rows)]
+            labels = [tr(title)+'   '+draft.formatted(page,i,val) for i,(title,_,_,val) in enumerate(rows)]
             try:
                 label = _ios_choice(choice,labels+[_IOS_BACK])
                 if label == _IOS_BACK:
@@ -705,8 +737,8 @@ def _ios_finish_numbers(draft):
                 if action in steps:
                     draft.set_value(page,i,steps[action])
                     continue
-                msg = 'Valore da {} a {}'.format(show(lo),show(hi))
-                raw = _ios_present('Valore di rifinitura',console.input_alert,title,msg,show(val),'OK')
+                msg = tr('Valore da {} a {}').format(show(lo),show(hi))
+                raw = _ios_present('Valore di rifinitura',console.input_alert,tr(title),msg,show(val),'OK')
                 if raw is None:
                     continue
                 try:
@@ -716,8 +748,8 @@ def _ios_finish_numbers(draft):
                     if not lo<=parsed<=hi or not parsed.is_integer():
                         raise ValueError()
                 except (ValueError,TypeError,OverflowError):
-                    _ios_present('Avviso valori', console.alert, 'Valore fuori scala',
-                                 msg, 'Correggi', hide_cancel_button=True)
+                    _ios_present('Avviso valori', console.alert, tr('Valore fuori scala'),
+                                 msg, tr('Correggi'), hide_cancel_button=True)
                     continue
                 draft.set_value(page,i,parsed)
             except (_IOSCancelled,KeyboardInterrupt):
@@ -730,14 +762,14 @@ def _ios_finish_editor(final, previews, options):
         # A non-neutral reopening must never bake the previous adjustment twice.
         if previews is None:
             if options.get('finish'):
-                raise ValueError('Anteprima di partenza non disponibile')
+                raise ValueError(tr('Anteprima di partenza non disponibile'))
             previews = finish_views(final)
         return _ios_present('Rifinitura', _finish_show, previews, draft)
     except (_IOSCancelled,KeyboardInterrupt):
         return None
     except Exception as error:
         _diary('AVVISO', 'rifinitura numerica: {}'.format(error))
-        print('Pannello non disponibile. Uso i controlli numerici.')
+        print(tr('Pannello non disponibile. Uso i controlli numerici.'))
         return _ios_finish_numbers(draft)
 
 
@@ -751,8 +783,8 @@ def _ios_stage_sliders(render,options):
         return None
     except Exception as error:
         _diary('AVVISO','cursori di sviluppo: {}'.format(error))
-        _ios_present('Avviso cursori',console.alert,'Pannello non disponibile',
-                     'Usa i gruppi numerici di Regolazioni avanzate.','OK',hide_cancel_button=True)
+        _ios_present('Avviso cursori',console.alert,tr('Pannello non disponibile'),
+                     tr('Usa i gruppi numerici di Regolazioni avanzate.'),'OK',hide_cancel_button=True)
         return None
 
 
@@ -766,13 +798,13 @@ def _ios_layers_editor(render,progress,options,tones):
                 return None
             key = 'stars_finish' if choice=='Stelle' else 'diffuse_finish'
             draft = _FinishDraft(dict(denoise_luma=0.,denoise_chroma=0.,finish=options.get(key)))
-            draft.title = 'Toni · '+choice
+            draft.title = tr('Toni · ')+tr(choice)
         else:
             draft = _MixDraft(options,render[0].size,render[3])
         try:
             if progress.layers is None:
                 if progress.tried_layers:
-                    raise ValueError('Anteprima di partenza non disponibile')
+                    raise ValueError(tr('Anteprima di partenza non disponibile'))
                 progress.layers = (finish_views(render[1]),finish_views(render[2]))
             views = progress.layers
             if tones:
@@ -783,7 +815,7 @@ def _ios_layers_editor(render,progress,options,tones):
             if isinstance(error,_IOSCancelled):
                 return None
             _diary('AVVISO','editor livelli: {}'.format(error))
-            print('Pannello non disponibile. Uso i controlli numerici.')
+            print(tr('Pannello non disponibile. Uso i controlli numerici.'))
             if not tones:
                 return advanced_menu(options,_ios_choice,_ios_present,_IOSCancelled,mixer=True)
             proposed = _ios_finish_numbers(draft)
@@ -849,10 +881,10 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
         _diary('COMPLETATA', '{} s, {} sorgenti'.format(report.get('elapsed_s', '?'), report.get('source_count')))
         for warning in report.get('warnings', []):
             if warning not in info.get('warnings', []):
-                print(warning)
-        print('Deconvoluzione:', report.get('restoration', 'spenta'))
+                print(tr(warning))
+        print(tr('Deconvoluzione:'), tr(report.get('restoration', 'spenta')))
         if report.get('psf_tiles'):
-            print('{} profili stellari · {} zone · FWHM mediana {:.2f} px'.format(
+            print(tr('{} profili stellari · {} zone · FWHM mediana {:.2f} px').format(
                   report['psf_samples'],report['psf_tiles'],report['psf_fwhm_px_p10_med_p90'][1]))
 
         def ensure_comparison():
@@ -868,8 +900,8 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                 if compare_path.exists():
                     compare_path.unlink()
                 _diary('AVVISO', 'confronto: {}: {}'.format(type(error).__name__, error))
-                _ios_present('Avviso confronto', console.alert, 'Confronto non disponibile',
-                             '{}: {}'.format(type(error).__name__, error), 'Continua', hide_cancel_button=True)
+                _ios_present('Avviso confronto', console.alert, tr('Confronto non disponibile'),
+                             '{}: {}'.format(type(error).__name__, tr(str(error))), tr('Continua'), hide_cancel_button=True)
                 return False
 
         while True:
@@ -896,7 +928,7 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     save_session_image(draw_map(final,plate),preview)
                     _ios_present('Mappa del campo',console.quicklook,str(preview))
                 except Exception as error:
-                    print('Anteprima non disponibile',error)
+                    print(tr('Anteprima non disponibile'),tr(str(error)))
                 finally:
                     if preview.exists():preview.unlink()
                 continue
@@ -918,7 +950,7 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     _ios_present(label, console.quicklook, str(preview))
                 except Exception as error:
                     _diary('AVVISO', 'anteprima: {}'.format(error))
-                    print('Anteprima non disponibile:', error)
+                    print(tr('Anteprima non disponibile:'), tr(str(error)))
                 finally:
                     if preview.exists():
                         preview.unlink()
@@ -964,8 +996,8 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
                     try:
                         _ios_present('Confronto', console.quicklook, str(compare_path))
                     except Exception as error:
-                        print('Anteprima non disponibile:', error)
-                        print('Il confronto è in:', compare_path)
+                        print(tr('Anteprima non disponibile:'), tr(str(error)))
+                        print(tr('Il confronto è in:'), compare_path)
                 continue
             changed = _ios_form(options, outputs, linear, module,
                                 products_only=(action == 'Scegli prodotti da salvare'),
@@ -991,7 +1023,10 @@ def _ios_work():
     while True:
         light = 'Modalità leggera · 1280 px'
         source = _ios_choice('Skycrome · Per i TIFF scegli File',
-                             ['File', 'Foto', 'Riapri un risultato', 'Diagnostica', light])
+                             ['File', 'Foto', 'Riapri un risultato', 'Diagnostica', light, 'Lingua / Language'])
+        if source == 'Lingua / Language':
+            _ios_language()
+            continue
         if source == 'Diagnostica':
             _ios_diagnostics(_JOURNAL[0] or _Journal(root))
             continue
@@ -1041,16 +1076,16 @@ def _ios_source_session(root, source, max_side=2048):
         except _IOSCancelled:
             raise _IOSChangeSource() from None
         except (ValueError, SyntaxError, OSError) as error:
-            _ios_present('Avviso lettura', console.alert, 'Immagine non disponibile',
-                         str(error), 'Cambia file o foto', hide_cancel_button=True)
+            _ios_present('Avviso lettura', console.alert, tr('Immagine non disponibile'),
+                         tr(str(error)), tr('Cambia file o foto'), hide_cancel_button=True)
             raise _IOSChangeSource() from None
         _diary('CARICATA', '{} {} × {}, {}'.format(info.get('format'), rgb.shape[1], rgb.shape[0],
                                                   info.get('input_profile')))
         for warning in info.get('warnings', []):
-            print(warning)
-        print('Dimensioni di lavoro: {} × {} pixel'.format(rgb.shape[1], rgb.shape[0]))
+            print(tr(warning))
+        print(tr('Dimensioni di lavoro: {} × {} pixel').format(rgb.shape[1], rgb.shape[0]))
         if info.get('format') == 'TIFF' and _ios_high_depth(info):
-            print('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.')
+            print(tr('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.'))
         plate = try_solve_field(rgb, _ios_progress)
         info, plate = analyze_frame(rgb, info, _ios_progress, plate=plate)
         print(_ios_type_label(info), '·', _ios_suggested_label(info))
@@ -1076,8 +1111,8 @@ def _ios_source_session(root, source, max_side=2048):
         job, paths, prefix = publish_session(root, draft, stem, profile, mode, module, info,
                                      options, outputs, plate, final, starless, stars, report)
         del starless, stars
-    print('Cartella in Pythonista: ' + root.name + '/' + job.name)
-    print('Per riesportare, avvia lo script e scegli “Riapri un risultato”.')
+    print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
+    print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
     if destination != 'Pythonista':
         destination = _ios_export(paths, destination=destination)
     _ios_finish_map(job, prefix, destination, outputs, plate, final, sources)
@@ -1089,27 +1124,27 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
     if not outputs['solve'] or (plate and plate.get('status')=='solved'):
         return
     if not destination:
-        print('Esportazione non confermata. La mappa è stata saltata.')
+        print(tr('Esportazione non confermata. La mappa è stata saltata.'))
         return
-    choice = _ios_present('Consenso Astrometry.net', console.alert, 'Mappa con Astrometry.net',
-        'Il campo non è stato risolto localmente. Per riprovare verranno inviate a nova.astrometry.net le posizioni '
+    choice = _ios_present('Consenso Astrometry.net', console.alert, tr('Mappa con Astrometry.net'),
+        tr('Il campo non è stato risolto localmente. Per riprovare verranno inviate a nova.astrometry.net le posizioni '
         'in pixel delle sorgenti stellari e le dimensioni dell’immagine. '
-        'La chiave personale serve per accedere al servizio. Procedere?',
-        'Invia le coordinate', 'Termina', hide_cancel_button=True)
+        'La chiave personale serve per accedere al servizio. Procedere?'),
+        tr('Invia le coordinate'), tr('Termina'), hide_cancel_button=True)
     if choice != 1:
         return
     api_key = _ios_present('Chiave Astrometry.net', console.password_alert, 'Astrometry.net',
-        'Chiave API personale da nova.astrometry.net/api_help. Usata solo per questa richiesta.',
-        '', 'Continua')
+        tr('Chiave API personale da nova.astrometry.net/api_help. Usata solo per questa richiesta.'),
+        '', tr('Continua'))
     api_key = (api_key or '').strip()
     if not api_key:
-        print('Mappa saltata. I PNG elaborati sono disponibili.')
+        print(tr('Mappa saltata. I PNG elaborati sono disponibili.'))
         return
     try:
         _diary('FASE', 'Astrometry.net')
         annotated, calibration = annotate_online(final, sources, api_key, progress=_ios_progress)
     except Exception as error:
-        print('Mappa non disponibile:', error)
+        print(tr('Mappa non disponibile:'), tr(str(error)))
         return
     finally:
         del api_key
@@ -1119,7 +1154,7 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
     if destination != 'Pythonista':
         _ios_export([path], destination=destination)
     else:
-        print('Mappa salvata nella stessa cartella in Pythonista.')
+        print(tr('Mappa salvata nella stessa cartella in Pythonista.'))
 
 
 def _ios_diagnostics(journal):
@@ -1129,7 +1164,7 @@ def _ios_diagnostics(journal):
     from pathlib import Path
 
     def notice(title, message):
-        _ios_present('Avviso diagnostica', console.alert, title, message,
+        _ios_present('Avviso diagnostica', console.alert, tr(title), message,
                      'OK', hide_cancel_button=True)
 
     # Freeze before presenting more sheets, so navigation does not pollute exports.
@@ -1145,13 +1180,13 @@ def _ios_diagnostics(journal):
             return
         if section == 'Percorso del registro':
             print(journal.path)
-            notice('Registro di Pythonista', str(journal.path) + '\n' + journal.error)
+            notice('Registro di Pythonista', str(journal.path) + '\n' + tr(journal.error))
             continue
         interrupted = section == 'Ultima interruzione'
         body = last if interrupted else full
         if not body.strip():
-            notice(section, journal.error or ('Nessuna interruzione recuperabile.' if interrupted
-                                            else 'Il registro è vuoto.'))
+            notice(section, tr(journal.error) or (tr('Nessuna interruzione recuperabile.') if interrupted
+                                            else tr('Il registro è vuoto.')))
             continue
         try:
             action = _ios_choice(section, ['Mostra', 'Copia testo', 'Salva in File (.txt)', _IOS_BACK])
@@ -1159,23 +1194,23 @@ def _ios_diagnostics(journal):
                 continue
             if action == 'Mostra':
                 print(body)
-                notice(section, 'Ultima voce\n' + body.rstrip().splitlines()[-1][:270] +
-                       '\n\nIl testo completo è nella console di Pythonista.')
+                notice(section, tr('Ultima voce\n') + body.rstrip().splitlines()[-1][:270] +
+                       tr('\n\nIl testo completo è nella console di Pythonista.'))
             elif action == 'Copia testo':
                 import clipboard
                 clipboard.set(body)
-                notice(section, 'Testo copiato negli appunti.')
+                notice(section, tr('Testo copiato negli appunti.'))
             elif action == 'Salva in File (.txt)':
                 with tempfile.TemporaryDirectory() as temp:
                     path = Path(temp) / ('ultima_interruzione.txt' if interrupted else 'diagnostica.txt')
                     path.write_text(body, encoding='utf-8')
                     count = _ios_present('Esporta diagnostica', _ios_files_picker, [path])
                 if count != 1:
-                    notice(section, 'Salvataggio non confermato. Puoi usare Copia testo.')
+                    notice(section, tr('Salvataggio non confermato. Puoi usare Copia testo.'))
         except (_IOSCancelled, KeyboardInterrupt):
             continue
         except Exception as error:
-            notice('Diagnostica', 'Operazione non riuscita ({}). Puoi scegliere un altro metodo.'
+            notice('Diagnostica', tr('Operazione non riuscita ({}). Puoi scegliere un altro metodo.')
                    .format(type(error).__name__))
 
 
@@ -1185,22 +1220,23 @@ def _ios_check_previous(journal):
     if not last:
         return None
     parts = [part.strip() for part in last.split(' | ')]
-    where = ' '.join(parts[1:3]) if len(parts) >= 3 else last
-    memory = parts[-1] if len(parts) >= 4 else ''
-    message = ('Ultima voce registrata\n{}\n{}\n\nIl picco di memoria è cumulativo. '
-               'Per recuperare il testo scegli Diagnostica e poi Ultima interruzione.'
+    # Translate the summary only. Keep the saved diagnostic record intact.
+    where = ' '.join(tr(p) for p in parts[1:3]) if len(parts) >= 3 else last
+    memory = tr(parts[-1]) if len(parts) >= 4 else ''
+    message = (tr('Ultima voce registrata\n{}\n{}\n\nIl picco di memoria è cumulativo. '
+               'Per recuperare il testo scegli Diagnostica e poi Ultima interruzione.')
                .format(where[:180], memory))
     print(message)
     try:
         import console
-        choice = _ios_present('Avviso sessione precedente', console.alert, 'Chiusura inattesa', message,
-                              'Continua', 'Diagnostica', hide_cancel_button=True)
+        choice = _ios_present('Avviso sessione precedente', console.alert, tr('Chiusura inattesa'), message,
+                              tr('Continua'), tr('Diagnostica'), hide_cancel_button=True)
         if choice == 2:
             _ios_diagnostics(journal)
     except (_IOSCancelled, KeyboardInterrupt):
         pass
     except Exception as error:
-        print('Diagnostica disponibile dal menu iniziale.', type(error).__name__)
+        print(tr('Diagnostica disponibile dal menu iniziale.'), type(error).__name__)
     journal.write('ANNULLATA', 'sessione precedente segnalata')
     return message
 
@@ -1210,7 +1246,7 @@ def run_ios():
     try:
         import dialogs
     except ImportError:
-        print('Skycrome · Apri questo script nell’editor di Pythonista 3 su iOS e premi ▶.')
+        print(tr('Skycrome · Apri questo script nell’editor di Pythonista 3 su iOS e premi ▶.'))
         return
     from pathlib import Path
     import platform
@@ -1223,22 +1259,22 @@ def run_ios():
         VERSION, platform.python_version(), np.__version__, getattr(Image, '__version__', '?'),
         platform.machine()))
     if journal.error:
-        print(journal.error)
+        print(tr(journal.error))
     try:
         _ios_work()
         journal.write('FINE')
     except (_IOSCancelled, KeyboardInterrupt):
         journal.write('ANNULLATA')
-        print('Annullato. Le sessioni già salvate sono disponibili in “Riapri un risultato”.')
+        print(tr('Annullato. Le sessioni già salvate sono disponibili in “Riapri un risultato”.'))
     except Exception as error:
         import traceback
         frames = traceback.extract_tb(error.__traceback__)[-5:]
         where = ' < '.join('{}:{}'.format(f.name, f.lineno) for f in reversed(frames))
         journal.write('ERRORE', '{}: {} | {}'.format(type(error).__name__, error, where))
-        print('Elaborazione interrotta:', error)
+        print(tr('Elaborazione interrotta:'), tr(str(error)))
         try:
             import console
-            _ios_present('Errore', console.alert, 'Elaborazione interrotta', str(error), 'OK',
+            _ios_present('Errore', console.alert, tr('Elaborazione interrotta'), tr(str(error)), 'OK',
                          hide_cancel_button=True)
         except Exception:
             pass

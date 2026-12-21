@@ -36,9 +36,11 @@ TIMEOUT = 120000
 
 
 @contextmanager
-def local_server():
+def local_server(language=None):
     """Una sessione pulita per ogni browser, senza risorse di rete esterne."""
     env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    if language is not None:
+        env['SKYCROME_LANG'] = language
     with tempfile.TemporaryDirectory() as work:
         args = [sys.executable,'-B','mobile-app/main.py','--no-browser','--root',work]
         with subprocess.Popen(args,cwd=ROOT,env=env,stdout=subprocess.PIPE,text=True) as proc:
@@ -211,7 +213,7 @@ def drag(page,selector):
 
 
 def run(browser, url, backend, frames, detail=False):
-    page = browser.new_page(viewport=VIEW,is_mobile=True,has_touch=True,device_scale_factor=1)
+    page = browser.new_page(viewport=VIEW,is_mobile=True,has_touch=True,device_scale_factor=1,locale='it-IT')
     errors = []
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(url)

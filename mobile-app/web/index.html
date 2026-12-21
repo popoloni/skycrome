@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09131f">
-<title>Skycrome · Sviluppo astronomico</title>
+<title data-tr>Skycrome · Sviluppo astronomico</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="controls.css">
+<script defer src="i18n.js"></script>
 <script defer src="preview.js"></script>
 <script defer src="controls.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <header id="bar">
-  <button id="about" class="brand" aria-label="Skycrome, guida e informazioni"><img src="logo.svg" alt="" width="34" height="34"><b>Skycrome</b><span>3.0.1</span></button>
+  <button id="about" class="brand" aria-label="Skycrome, guida e informazioni"><img src="logo.svg" alt="" width="34" height="34"><b>Skycrome</b><span>3.1.0</span></button>
   <div class="grow"></div>
-  <button id="open" class="box" data-i="folder">Apri</button>
-  <button id="save" class="primary" data-i="export" disabled>Esporta</button>
+  <button id="open" class="box" data-i="folder" data-tr>Apri</button>
+  <button id="save" class="primary" data-i="export" disabled data-tr>Esporta</button>
   <button id="more" class="icon" data-i="more" aria-label="Altre opzioni"></button>
 </header>
 <main>
 <section id="viewer" aria-label="Anteprima fotografica">
   <div class="subject">
-    <button id="inspect" aria-label="Informazioni sul campo" disabled><strong id="object">NGC 2174</strong><span id="objectName">Testa di Scimmia</span><i data-i="info"></i></button>
-    <span id="demo">Esempio</span>
+    <button id="inspect" aria-label="Informazioni sul campo" disabled><strong id="object">NGC 2174</strong><span id="objectName" data-tr>Testa di Scimmia</span><i data-i="info"></i></button>
+    <span id="demo" data-tr>Esempio</span>
     <div class="grow"></div>
     <button id="split" class="icon" data-i="split" aria-pressed="false" aria-label="Confronta prima e dopo"></button>
     <button id="expand" class="icon" data-i="expand" aria-label="Schermo intero" aria-pressed="false"></button>
@@ -37,31 +38,31 @@
       <img id="before" alt="Originale" hidden>
       <div id="divider" hidden><span data-i="arrows"></span></div>
     </div>
-    <span class="comparetag" id="leftTag" hidden>Originale</span>
-    <span class="comparetag" id="rightTag" hidden>Elaborata</span>
+    <span class="comparetag" id="leftTag" hidden data-tr>Originale</span>
+    <span class="comparetag" id="rightTag" hidden data-tr>Elaborata</span>
     <div id="loading" hidden>
       <span class="spin"></span>
-      <div><span id="loadText">Apertura…</span><small id="pickerHint" hidden>Se il selettore si è chiuso, tocca Annulla.</small></div>
-      <button id="cancel" type="button" data-i="x" aria-label="Annulla apertura">Annulla</button>
+      <div><span id="loadText" data-tr>Apertura…</span><small id="pickerHint" hidden data-tr>Se il selettore si è chiuso, tocca Annulla.</small></div>
+      <button id="cancel" type="button" data-i="x" aria-label="Annulla apertura" data-tr>Annulla</button>
     </div>
   </div>
   <div id="viewtools">
-    <div id="layers" role="group" aria-label="Livelli">
-      <button data-layer="final" aria-pressed="true">Finale</button>
-      <button data-layer="diffuse" aria-pressed="false">Diffuso</button>
-      <button data-layer="stars" aria-pressed="false">Stelle</button>
-      <button data-layer="map" aria-pressed="false" id="map" disabled>Mappa</button>
+    <div id="layers" role="group" aria-label="Livelli foto">
+      <button data-layer="final" aria-pressed="true" data-tr>Finale</button>
+      <button data-layer="diffuse" aria-pressed="false" data-tr>Diffuso</button>
+      <button data-layer="stars" aria-pressed="false" data-tr>Stelle</button>
+      <button data-layer="map" aria-pressed="false" id="map" disabled data-tr>Mappa</button>
     </div>
     <div class="grow"></div>
     <button class="icon zoomCtl" id="minus" data-i="minus" aria-label="Riduci"></button>
-    <button id="zoom" aria-label="Alterna adattamento e scala 1 a 1">Adatta</button>
+    <button id="zoom" aria-label="Alterna adattamento e scala 1 a 1" data-tr>Adatta</button>
     <button class="icon zoomCtl" id="plus" data-i="plus" aria-label="Ingrandisci"></button>
   </div>
   <div id="viewerInfo"><span id="mediaInfo"></span><span id="dimensions"></span></div>
 </section>
 <aside aria-label="Regolazioni">
   <div id="edithead">
-    <button id="profile" class="box" disabled><i data-i="magic"></i><span id="profName">Nebulosa intensa</span><i data-i="down"></i></button>
+    <button id="profile" class="box" disabled><i data-i="magic"></i><span id="profName" data-tr>Nebulosa intensa</span><i data-i="down"></i></button>
     <button id="presets" class="icon" data-i="bookmark" aria-label="Preset personali"></button>
     <div class="grow"></div>
     <button class="icon" id="undo" data-i="undo" disabled aria-label="Annulla modifica"></button>
@@ -69,18 +70,18 @@
     <button class="icon" id="reset" data-i="reset" aria-label="Ripristina profilo"></button>
   </div>
   <nav id="tabs" aria-label="Strumenti">
-    <button data-tab="light" data-i="sun" aria-pressed="true">Luce</button>
-    <button data-tab="color" data-i="color" aria-pressed="false">Colore</button>
-    <button data-tab="stars" data-i="star" aria-pressed="false">Stelle</button>
-    <button data-tab="detail" data-i="detail" aria-pressed="false">Dettagli</button>
-    <button data-tab="curves" data-i="curve" aria-pressed="false">Curve</button>
+    <button data-tab="light" data-i="sun" aria-pressed="true" data-tr>Luce</button>
+    <button data-tab="color" data-i="color" aria-pressed="false" data-tr>Colore</button>
+    <button data-tab="stars" data-i="star" aria-pressed="false" data-tr>Stelle</button>
+    <button data-tab="detail" data-i="detail" aria-pressed="false" data-tr>Dettagli</button>
+    <button data-tab="curves" data-i="curve" aria-pressed="false" data-tr>Curve</button>
   </nav>
-  <div id="controlPane"><div class="waiting">Preparazione dei controlli…</div></div>
-  <section id="histogram"><div><b>Istogramma</b><small>RGB</small></div><canvas id="hist" width="640" height="116"></canvas></section>
-  <button id="status" aria-label="Stato e diagnostica"><span id="dot"></span><span id="message" aria-live="polite">Avvio motore locale</span><span id="stamp"></span></button>
+  <div id="controlPane"><div class="waiting" data-tr>Preparazione dei controlli…</div></div>
+  <section id="histogram"><div><b data-tr>Istogramma</b><small>RGB</small></div><canvas id="hist" width="640" height="116"></canvas></section>
+  <button id="status" aria-label="Stato e diagnostica"><span id="dot"></span><span id="message" aria-live="polite" data-tr>Avvio motore locale</span><span id="stamp"></span></button>
 </aside>
 </main>
-<dialog id="sheet"><div class="sheethead"><h2 id="sheetTitle"></h2><button class="icon" id="close" data-i="x" aria-label="Chiudi"></button></div><section id="content"></section>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheethead"><h2 id="sheetTitle"></h2><button class="icon" id="close" data-i="x" aria-label="Chiudi"></button></div><section id="content"></section>
 <input type="file" id="files" accept=".jpg,.jpeg,.png,.tif,.tiff,.fit,.fits,.fts,.webp,.heic,.heif" hidden>
 <input type="file" id="photos" accept="image/*" hidden>
 </dialog>

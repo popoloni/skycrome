@@ -166,6 +166,19 @@ class TestHTTP(unittest.TestCase):
 
 
 class TestLauncher(unittest.TestCase):
+    def test_language_is_applied_before_help_and_is_temporary(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from cielo.i18n import get_language
+        previous = get_language()
+        for code, text in [('en', 'Show this help and exit'), ('it', 'Mostra la guida ed esci')]:
+            output = StringIO()
+            with redirect_stdout(output), self.assertRaises(SystemExit) as result:
+                host.run(['--help', '--lang', code])
+            self.assertEqual(result.exception.code, 0)
+            self.assertIn(text, output.getvalue())
+            self.assertEqual(previous, get_language())
+
     def test_headless_url_and_shutdown(self):
         sessions = []
         class Capture(_Session):

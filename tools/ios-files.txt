@@ -1,8 +1,8 @@
 Avvia.py
 Guida_Skycrome_2_5_0.md
 Guida_Skycrome_3_0_1.md
+LANGUAGES.md
 REGOLAZIONI.md
-Skycrome_3_0_1_Verifica.md
 Skycrome_v2_5_0.py
 Sviluppa.py
 cataloghi/AT-HYG_ACKNOWLEDGMENTS.md
@@ -54,7 +54,15 @@ cielo/formats/png.py
 cielo/formats/products.py
 cielo/formats/reader.py
 cielo/formats/tiff.py
+cielo/i18n.py
 cielo/journal.py
+cielo/locales/__init__.py
+cielo/locales/classic.py
+cielo/locales/cli.py
+cielo/locales/controls.py
+cielo/locales/engine.py
+cielo/locales/mobile.py
+cielo/locales/web.py
 cielo/online.py
 cielo/pipeline.py
 cielo/presentation.py
@@ -84,6 +92,7 @@ mobile-app/web/app.js
 mobile-app/web/controls.css
 mobile-app/web/controls.js
 mobile-app/web/demo.jpg
+mobile-app/web/i18n.js
 mobile-app/web/index.html
 mobile-app/web/logo.svg
 mobile-app/web/preview.js

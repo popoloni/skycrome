@@ -6,10 +6,18 @@ from PIL import Image
 
 from cielo.formats.fits import write_linear_fits
 from cielo.formats.png import save_png16
-from cielo.formats.products import save_report, save_session_image
+from cielo.formats.products import write_report, save_session_image
+from cielo.i18n import tr
 from cielo.formats.tiff import NativeTiffError, load_native_tiff
 from cielo.pipeline import _render_standard, _render_stack, render_arrays
 from cielo.presentation import _nova_draw_map
+
+
+def save_report(path, report):
+    try:
+        write_report(path, report)
+    except (TypeError, OSError, ValueError) as error:
+        print(tr('Rapporto locale non disponibile: {error}').format(error=error))
 
 
 def develop_tiff_native(path, display_sink=None, progress=print, options=None):

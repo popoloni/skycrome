@@ -1,5 +1,6 @@
 """Rifinitura facoltativa dopo lo sviluppo. Nessun import di iOS all'avvio."""
 
+from cielo.i18n import tr, get_language
 from cielo.api import finish_settings, finish_thumbnail, finish_plot, preview_bytes, noise_options
 
 
@@ -31,7 +32,7 @@ class _FinishDraft:
                     ('Punto di bianco', t['black']+1, 255, t['white']),
                     ('Contrasto globale', -100, 100, t['contrast'])]
         values = [0] + t[page] + [255]
-        return [('Ingresso {}   →'.format(x), values[i]+1, values[i+2]-1, values[i+1])
+        return [(tr('Ingresso {}   →').format(x), values[i]+1, values[i+2]-1, values[i+1])
                 for i,x in enumerate(finish_settings()['rgb'])]
 
     def set_value(self, page, index, value):
@@ -62,13 +63,13 @@ class _FinishDraft:
         values = [(label, opts[k]) for k,label in (
             ('denoise_luma','Luminanza'), ('denoise_chroma','Colore'),
             ('sky_cleanup','Fondo')) if k in opts]
-        return '   ·   '.join('{} {:.1f}%'.format(label,100*v).replace('.',',')
+        return '   ·   '.join('{} {:.1f}%'.format(tr(label),100*v).replace('.', ',' if get_language() == 'it' else '.')
                             for label,v in values)
 
     @staticmethod
     def formatted(page, i, value):
         if page == 'levels' and i == 1:
-            return '{:.2f}'.format(value/100.).replace('.',',')
+            return '{:.2f}'.format(value/100.).replace('.', ',' if get_language() == 'it' else '.')
         if page == 'levels' and i == 3:
             return '{:+d}'.format(value)
         return str(value) + ('%' if page == 'noise' else '')
@@ -88,7 +89,7 @@ def _finish_show(views, draft):
         def __init__(self):
             self.ready = False
             self.frame = (0,0,390,780)
-            self.name = getattr(draft,'title','Rifinitura')
+            self.name = tr(getattr(draft,'title','Rifinitura'))
             self.background_color = '#0c111a'
             self.accepted = False
             self.error = None
@@ -109,7 +110,7 @@ def _finish_show(views, draft):
 
             def button(text, fn, parent):
                 item = ui.Button()
-                item.title = text
+                item.title = tr(text)
                 item.tint_color = '#91e6dc'
                 item.font = ('<system-bold>',14)
                 item.action = fn
@@ -118,7 +119,7 @@ def _finish_show(views, draft):
 
             def tabs(titles):
                 item = ui.SegmentedControl()
-                item.segments = titles
+                item.segments = [tr(label) for label in titles]
                 item.selected_index = 0
                 item.action = self.changed
                 item.background_color = '#a6bacc'
@@ -229,29 +230,29 @@ def _finish_show(views, draft):
                 if i >= len(rows):
                     continue
                 text,lo,hi,val = rows[i]
-                title.text = '{}   {}'.format(text,draft.formatted(page,i,val))
+                title.text = '{}   {}'.format(tr(text),draft.formatted(page,i,val))
                 minus.enabled, plus.enabled, bar.touch_enabled = val>lo, val<hi, hi>lo
                 bar.value = (val-lo)/max(1,hi-lo)
             if mix:
-                self.toggle.title = 'Dopo' if self.before else 'Prima'
-                self.zoom.title = 'Campo intero' if self.centre else 'Dettaglio'
-                self.message.text = ('Anteprima indicativa. Controlla il risultato a piena scala dopo Applica.'
-                    if page!=(2,2) else 'Spike artificiali sulle stelle più luminose. Anteprima indicativa.')
+                self.toggle.title = tr('Dopo') if self.before else tr('Prima')
+                self.zoom.title = tr('Campo intero') if self.centre else tr('Dettaglio')
+                self.message.text = (tr('Anteprima indicativa. Controlla il risultato a piena scala dopo Applica.')
+                    if page!=(2,2) else tr('Spike artificiali sulle stelle più luminose. Anteprima indicativa.'))
                 if develop:
-                    self.toggle.title = 'Finale' if self.before else 'Diffuso'
-                    self.message.text = 'Vista attuale. Ricalcolo con Applica. '+draft.hints[page[0]]
+                    self.toggle.title = tr('Finale') if self.before else tr('Diffuso')
+                    self.message.text = tr('Vista attuale. Ricalcolo con Applica. ')+tr(draft.hints[page[0]])
                 self.photo.image = native(draft.preview(views,int(self.centre),self.before))
                 self.layout()
                 return
             pending = draft.start_amount != draft.amount
-            note = 'Rumore in attesa di Applica.' if pending else ''
+            note = tr('Rumore in attesa di Applica.') if pending else ''
             if page == 'noise':
-                self.message.text = (draft.noise_text()+'\n\n100% mantiene i valori scelti. '
+                self.message.text = (draft.noise_text()+tr('\n\n100% mantiene i valori scelti. '
                     'Prova 90% per i veli deboli. A 0% spegni la riduzione dedicata.\n\n'
-                    'Il rumore si aggiorna con Applica. Verifica poi in Anteprima finale.')
+                    'Il rumore si aggiorna con Applica. Verifica poi in Anteprima finale.'))
             else:
-                hint = ('I quattro cursori cambiano l’uscita della curva.' if curve else
-                        'Gamma sopra 1 schiarisce i mezzitoni.')
+                hint = (tr('I quattro cursori cambiano l’uscita della curva.') if curve else
+                        tr('Gamma sopra 1 schiarisce i mezzitoni.'))
                 if not curve and not pending:
                     # Use input samples for clipping warnings. The boundaries
                     # are shared by all three channels.
@@ -260,11 +261,11 @@ def _finish_show(views, draft):
                     dark = sum(sum(hist[k:k+low+1]) for k in (0,256,512))
                     light = sum(sum(hist[k+high:k+256]) for k in (0,256,512))
                     unit = 100./sum(hist)
-                    note = 'RGB a nero {:.2f}%  ·  a bianco {:.2f}%'.format(
-                        dark*unit,light*unit).replace('.',',')
+                    note = tr('RGB a nero {:.2f}%  ·  a bianco {:.2f}%').format(
+                        dark*unit,light*unit).replace('.', ',' if get_language() == 'it' else '.')
                 self.message.text = hint+'\n'+note
-            self.toggle.title = 'Dopo i toni' if self.before else 'Prima dei toni'
-            self.zoom.title = 'Campo intero' if self.centre else 'Dettaglio'
+            self.toggle.title = tr('Dopo i toni') if self.before else tr('Prima dei toni')
+            self.zoom.title = tr('Campo intero') if self.centre else tr('Dettaglio')
             sample = views[int(self.centre)]
             current = sample if self.before else finish_thumbnail(sample,draft.tone)
             self.photo.image = native(current)
@@ -278,7 +279,7 @@ def _finish_show(views, draft):
                     self.canvas.content_offset = (0,0)
                     if mix:
                         titles,index = draft.subtabs(self.page()[0])
-                        self.channel.segments = titles
+                        self.channel.segments = [tr(label) for label in titles]
                         self.channel.selected_index = index
                 elif mix and getattr(sender,'name','') == 'finish_channel':
                     if not develop and self.page()[0]==0:

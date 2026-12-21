@@ -16,11 +16,12 @@ import time
 
 from PIL import Image
 from cielo import api
+from cielo.i18n import get_language, preferred_language, set_language, use_language
 from .diagnostics import _Journal, _journal_memory, complete_log
 from .model import Frame
 from . import native
 
-VERSION = '3.0.1'
+VERSION = '3.1.0'
 DEMO = Path(__file__).resolve().parents[1] / 'demo'
 LAYERS = ('final', 'diffuse', 'stars')
 NO_PRODUCTS = dict(compare=False, layers=False, png16=False, master=False, solve=False)
@@ -53,6 +54,7 @@ class Session:
         self.scratch = tempfile.TemporaryDirectory(prefix='skycrome-live-')
         self.work = Path(self.scratch.name)
         self.cv = threading.Condition()
+        self.language = None
         self.frame, self.frame_id, self.result = None, None, None
         self.queue = self.running = None
         self.closed = False
@@ -82,8 +84,25 @@ class Session:
         if threading.current_thread() is not self.thread:
             self.thread.join()
 
+    def display_language(self, hint=None):
+        with self.cv:
+            if self.language is None:
+                self.language = preferred_language(self.root, hint)
+            return self.language
+
     def media(self, key):
         with self.cv:
+            # Only the annotation changes. Keep the confirmed image, recipe,
+            # preview history and outstanding render queue entirely intact.
+            if (self.result and key == self.result[0]['media'].get('map')
+                    and self.language != self.map_language):
+                use_language(self.language)
+                final = self.files[self.result[0]['media']['final']]
+                path = self.files[key].parent / ('map-' + self.language + '.png')
+                if not path.exists():
+                    with Image.open(final) as image:
+                        self.frame.map([image]).save(path, format='PNG', compress_level=1)
+                return path
             return self.files.get(key) or self.saved.get(key)
 
     def _submit(self, kind, payload):
@@ -133,6 +152,7 @@ class Session:
                     self.queue = None
                     self.running = seq
                 try:
+                    use_language(self.display_language())
                     self._perform(seq, kind, data)
                 except (Superseded, native.Cancelled) as exc:
                     if isinstance(exc, native.Cancelled):
@@ -261,6 +281,7 @@ class Session:
                 self.frame, self.frame_id = frame, frame_id
                 self.files.update(paths)
                 self.result = (result, render[3], render[4])
+                self.map_language = get_language()
                 self.status.update(busy=False,frame=frame_id,result=result,demo=demo,
                                    message='Sviluppo completato')
                 self.entries.append((stage,paths))
@@ -362,6 +383,15 @@ class Session:
                 raise RuntimeError('Sessione terminata.')
             if action=='state':
                 return dict(self.status,completed=self.completed,discarded=self.discarded)
+            if action=='language':
+                if set(payload) != {'code'}:
+                    raise ValueError('Richiesta non valida.')
+                try:
+                    set_language(payload['code'], self.root)
+                except OSError as error:
+                    raise RuntimeError('Impossibile salvare la lingua') from error
+                self.language = payload['code']
+                return dict(language=self.language)
             if action=='diagnostics':
                 last = self.log.last_interruption()
                 text = complete_log(self.log.read_text(),last)

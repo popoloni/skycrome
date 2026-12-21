@@ -52,6 +52,7 @@ class Boundaries(unittest.TestCase):
                             allowed.update('cielo.ui.' + name for name in panels)
                         if file.stem in panels:
                             allowed = {'cielo.api'}
+                        allowed.add('cielo.i18n')
                         self.assertIn(dep, allowed)
                 if part in low | {'algorithms','pipeline','advice','ui'}:
                     for call in ast.walk(ast.parse(file.read_text(encoding='utf-8'))):

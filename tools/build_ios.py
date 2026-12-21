@@ -13,7 +13,8 @@ VERSION = next(ast.literal_eval(n.value) for n in ast.parse(SESSION.read_bytes()
                if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'VERSION')
 PREFIX = 'Skycrome_' + VERSION.replace('.', '_')
 DOWNLOAD = ROOT / 'downloads' / (PREFIX + '_iOS.zip')
-GUIDE = 'docs/Skycrome_Guide_' + VERSION.replace('.', '_') + '.pdf'
+# The illustrated guide has its own release cycle.
+GUIDE = 'docs/Skycrome_Guide_3_0_1.pdf'
 FILES = ROOT / 'tools' / 'ios-files.txt'
 
 

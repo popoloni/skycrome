@@ -16,6 +16,9 @@ import threading
 import traceback
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from cielo.i18n import (NESTED_UI_FIELDS, browser_language, language_options,
+                        message_patterns, translations, tr, use_language)
+
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
 STATIC = frozenset(('index.html', 'style.css', 'controls.css', 'app.js', 'preview.js',
@@ -28,6 +31,18 @@ CHUNK = 128 * 1024
 MIME = {'.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
         '.svg': 'image/svg+xml', '.webp': 'image/webp',
         '.fit': 'application/fits', '.fits': 'application/fits', '.fts': 'application/fits'}
+
+
+def locale_script(language):
+    """Supply the same validated language list and offline text to every client."""
+    languages = language_options()
+    payload = dict(language=language, languages=languages, nested=NESTED_UI_FIELDS,
+                   messages={code: translations(code) for code, _ in languages},
+                   templates={code: [(rx.pattern, keys, target)
+                                     for _, rx, keys, target in message_patterns(code)]
+                              for code, _ in languages})
+    script = (WEB / 'i18n.js').read_bytes().rstrip()
+    return script + b'(' + json.dumps(payload, separators=(',', ':')).encode() + b');\n'
 
 
 class _HTTPProblem(Exception):
@@ -168,6 +183,14 @@ class _Handler(BaseHTTPRequestHandler):
         parts = urlsplit(self.path)
         route = parts.path[len(self.server.base):]
         if self.command in ('GET','HEAD'):
+            if route == 'i18n.js':
+                hint = browser_language(self.headers.get('Accept-Language', ''))
+                code = self.server.session.display_language(hint)
+                script = locale_script(code)
+                self._headers(200, len(script), 'text/javascript; charset=utf-8')
+                if self.command != 'HEAD':
+                    self.wfile.write(script)
+                return
             if not route or route in STATIC:
                 return self._file(WEB / (route or 'index.html'))
             if route == 'api/state':
@@ -270,7 +293,7 @@ def _show(server):
         ui = None
     if hasattr(ui, 'WebView'):
         view = ui.WebView()
-        view.name = 'Skycrome 3.0.1'
+        view.name = 'Skycrome 3.1.0'
         view.background_color = '#090d14'
         view.load_url(server.url)
         try:
@@ -288,15 +311,32 @@ def _show(server):
 
 
 def run(argv=None):
-    parser = argparse.ArgumentParser(description='Skycrome 3.0.1')
-    parser.add_argument('--no-browser', action='store_true', help='Stampa l’indirizzo senza aprire la pagina')
-    parser.add_argument('--port', type=int, default=0, help='Porta locale, 0 per scelta automatica')
-    parser.add_argument('--root', type=Path, help='Cartella dell’archivio')
+    from contextvars import copy_context
+    return copy_context().run(_run, argv)
+
+
+def _run(argv):
+    # Parse the language before argparse handles --help, in either order.
+    early = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    codes = [code for code, _ in language_options()]
+    early.add_argument('--lang', choices=codes)
+    options, _ = early.parse_known_args(argv)
+    if options.lang:
+        use_language(options.lang)
+    parser = argparse.ArgumentParser(description='Skycrome 3.1.0', add_help=False)
+    flags = parser.add_argument_group(tr('Opzioni'))
+    flags.add_argument('-h', '--help', action='help', help=tr('Mostra la guida ed esci'))
+    flags.add_argument('--no-browser', action='store_true', help=tr('Stampa l’indirizzo senza aprire la pagina'))
+    flags.add_argument('--port', type=int, default=0, help=tr('Porta locale, 0 per scelta automatica'))
+    flags.add_argument('--root', type=Path, help=tr('Cartella dell’archivio'))
+    flags.add_argument('--lang', choices=codes, help=tr('Lingua per questa sessione'))
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535:
-        parser.error('Porta fuori intervallo.')
+        parser.error(tr('Porta fuori intervallo.'))
     from skymobile.session import Session
     session = Session(root=args.root.expanduser().resolve() if args.root else None)
+    if args.lang:
+        session.language = args.lang
     try:
         with make_server(session, args.port) as server:
             worker = threading.Thread(target=server.serve_forever, args=(.12,), daemon=True)

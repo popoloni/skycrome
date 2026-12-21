@@ -220,10 +220,10 @@ def main():
     parser.add_argument('--image',type=Path,default=Path(__file__).resolve().parents[1]/'mobile-app/demo/NGC2174.png')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
-    with local_server() as url, sync_playwright() as pw:
+    with local_server(language='it') as url, sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--disable-webgl','--disable-gpu'])
         try:
-            page=browser.new_page(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True)
+            page=browser.new_page(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,locale='it-IT')
             page.on('pageerror',lambda e: print('Errore nella pagina',e,flush=True))
             try:
                 result=run(page,url,args.image.resolve())
