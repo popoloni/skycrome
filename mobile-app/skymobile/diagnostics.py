@@ -145,7 +145,8 @@ class _Journal(ClassicJournal):
         last = None
         for index in range(len(rows) - 1, -1, -1):
             event = self._event(rows[index])
-            if not event:
+            # A late WebView notification must not change the worker's last state.
+            if not event or event == 'UI':
                 continue
             if last is None:
                 last = index

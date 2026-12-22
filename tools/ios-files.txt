@@ -27,6 +27,7 @@ cielo/algorithms/kind.py
 cielo/algorithms/linear.py
 cielo/algorithms/linear_stars.py
 cielo/algorithms/mixed.py
+cielo/algorithms/native_detail.py
 cielo/algorithms/nebulae.py
 cielo/algorithms/noise_control.py
 cielo/algorithms/noise_structure.py
@@ -51,6 +52,7 @@ cielo/formats/common.py
 cielo/formats/fits.py
 cielo/formats/hints.py
 cielo/formats/mobile.py
+cielo/formats/native_rows.py
 cielo/formats/png.py
 cielo/formats/products.py
 cielo/formats/reader.py
@@ -75,6 +77,7 @@ cielo/pipeline.py
 cielo/presentation.py
 cielo/presets.py
 cielo/profiles.py
+cielo/resolution.py
 cielo/storage.py
 cielo/ui/__init__.py
 cielo/ui/advanced_panel.py

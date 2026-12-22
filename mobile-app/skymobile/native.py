@@ -7,8 +7,10 @@ di attenderli senza chiudere altri pannelli iOS o avviare una seconda scelta.
 from contextlib import contextmanager, nullcontext
 from contextvars import copy_context
 from cielo.i18n import tr
+from cielo.api import native_tiff_size, retain_tiff
 import os
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import threading
 import time
@@ -17,6 +19,7 @@ from zipfile import ZipFile
 
 _PANEL = threading.Lock()
 _POLL = .30
+_PHOTO_TIMEOUT = 90.
 _BUSY = ('Un pannello iOS è ancora aperto. Chiudilo prima di riprovare '
          'oppure importa dalla libreria di sistema.')
 
@@ -31,12 +34,12 @@ def available() -> bool:
         from console import open_in
         from dialogs import pick_document
         from objc_util import ObjCClass, on_main_thread
-        from photos import create_image_asset, pick_asset
+        from photos import pick_asset
         from ui import Image
     except (ImportError, OSError, AttributeError, RuntimeError):
         return False
     return all(callable(func) for func in (open_in, pick_document, ObjCClass,
-               on_main_thread, create_image_asset, pick_asset, getattr(Image, 'from_data', None)))
+               on_main_thread, pick_asset, getattr(Image, 'from_data', None)))
 
 
 def _pool():
@@ -156,6 +159,8 @@ def _read_selection(ios, source, staging, side, progress):
         progress('Selettore File chiuso · decodifica del file…')
         path = Path(os.fsdecode(selected))
         rgb, info = ios._ios_read_sized(path, staging, side)
+        if native_tiff_size(info):
+            retain_tiff(path, staging.parent, info)
         from . import preferences
         personal = preferences.match(path, info)
         if personal:
@@ -165,13 +170,20 @@ def _read_selection(ios, source, staging, side, progress):
     if selected.media_type != 'image':
         raise ValueError('Seleziona una fotografia statica.')
 
+    selected_path = None
+
     def decode(path, directory, max_side=side):
+        nonlocal selected_path
         # load_photo_asset arriva qui solo a stream chiuso, con la versione
         # modificata della foto. Conserva il fallback e i codec della classica.
         progress('Trasferimento da Foto completato · decodifica dell’immagine…')
+        selected_path = path
         return ios._ios_read_sized(path, directory, max_side)
 
     rgb, info = ios.load_photo_asset(selected, staging, decode, max_side=side)
+    if native_tiff_size(info):
+        # A failed copy must never activate the decoder's 8-bit iOS fallback.
+        retain_tiff(selected_path, staging.parent, info)
     return rgb, info, 'Foto'
 
 
@@ -187,24 +199,59 @@ def load(source: str, staging: Path, side: int, progress) -> tuple:
         with TemporaryDirectory(dir=str(staging), prefix='ingresso-') as folder:
             rgb, info, stem = _read_selection(ios, source, Path(folder), side, progress)
             progress('Decodifica completata · rilascio delle risorse di importazione…')
-    if side == 1280:
+    if side == 1280 and not native_tiff_size(info):
         info.setdefault('warnings', []).append(
             'Modalità leggera. Anche il risultato ha il lato lungo limitato a 1280 px.')
     progress('Immagine caricata · {} × {} px'.format(rgb.shape[1], rgb.shape[0]))
     return rgb, info, stem
 
 
-def _save_photos(paths):
-    from photos import create_image_asset
+def _write_photos(ios, paths, abandoned, reply):
+    """Keep the native lock and PNGs until PhotoKit releases the transaction."""
+    try:
+        with _panel(), _pool(), TemporaryDirectory(prefix='skycrome-photo-') as work:
+            batch = []
+            for path in paths:
+                if abandoned.is_set():
+                    return
+                # The export session may end or time out during an iOS prompt.
+                # A private link keeps the PNG alive without decoding/re-encoding.
+                staged = Path(work) / path.name
+                try:
+                    os.link(path, staged)
+                except (AttributeError, NotImplementedError, OSError):
+                    shutil.copyfile(path, staged)
+                batch.append(staged)
+            if abandoned.is_set():
+                return
+            count = 0
+            try:
+                count = ios._ios_save_pngs(batch)
+                if count != len(batch):
+                    raise OSError('Salvataggio non confermato.')
+            except Exception as error:
+                raise OSError('Foto ha confermato {} di {} immagini. Verifica i permessi '
+                              'prima di riprovare.'.format(count, len(paths))) from error
+    except (Exception, KeyboardInterrupt) as error:
+        reply['error'] = error.with_traceback(None)
+
+
+def _save_photos(ios, paths):
     if any(p.suffix.lower() != '.png' for p in paths):
         raise ValueError('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.')
-    for count, path in enumerate(paths):
-        try:
-            if create_image_asset(str(path)) is None:
-                raise OSError('Salvataggio non confermato.')
-        except Exception as error:
-            raise OSError('Foto ha confermato {} di {} immagini. Verifica i permessi '
-                          'prima di riprovare.'.format(count, len(paths))) from error
+    abandoned, reply = threading.Event(), {}
+    thread = threading.Thread(target=copy_context().run, name='Skycrome · Foto',
+                              args=(_write_photos, ios, paths, abandoned, reply), daemon=True)
+    thread.start()
+    try:
+        thread.join(_PHOTO_TIMEOUT)
+        if thread.is_alive():
+            raise TimeoutError('Foto non ha ancora confermato il salvataggio. '
+                               'Controlla la galleria prima di riprovare.')
+        if 'error' in reply:
+            raise reply.pop('error')
+    finally:
+        abandoned.set()
 
 
 def _open_in(ios, paths):
@@ -239,12 +286,12 @@ def share(paths: list[Path], destination: str) -> None:
     if (len({p.name.casefold() for p in selected}) != len(selected)
             or any('\\' in p.name for p in selected)):
         raise ValueError('Controlla i nomi dei file selezionati.')
-    with _worker() as ios, _panel():
+    with _worker() as ios:
         if destination == 'photo':
-            _save_photos(selected)
-        elif destination == 'share':
-            _open_in(ios, selected)
-        else:
+            return _save_photos(ios, selected)
+        with _panel():
+            if destination == 'share':
+                return _open_in(ios, selected)
             count = ios._ios_present('Esporta in File', ios._ios_files_picker, selected)
             if not count:
                 raise Cancelled('Esportazione annullata.')

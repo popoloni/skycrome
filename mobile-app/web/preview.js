@@ -126,6 +126,9 @@
     for (const [k,i] of [['color',0],['star',0],['size',1]]) {
       if(base[k][i]>0) diff[k][i]=current[k][i]/base[k][i]-1;
     }
+    // Apply the change to the remaining excess. A fully suppressed image
+    // contains no such signal: keep the earlier reference when available.
+    if(base.bias[0]<1) diff.bias[0]=Math.max(-4,diff.bias[0]/(1-base.bias[0]));
     return diff;
   }
 
@@ -269,7 +272,8 @@
       }
       float high=max(b.r,max(b.g,b.b)),low=min(b.r,min(b.g,b.b));
       d=adjust(d,color.x+color.y*low/max(.001,high)*smoothstep(0.,.09,y),color.z+.35*field.w,color.w);
-      d.g-=bias.x*max(0.,d.g-max(d.r,d.b));
+      float excess=bias.x*max(0.,d.g-max(d.r,d.b));
+      d+=excess*vec3(.715,-.285,.715);
       d+=bias.y*max(0.,b.r-b.g)*vec3(.53,-.16,.05);
       d+=bias.z*signal*vec3(.11,-.065,.16)+bias.w*quiet*vec3(.045,.004,-.018);
       d=transfer(clamp(selective(d),0.,1.),1)*newMix.x/max(.03,oldMix.x);
@@ -488,7 +492,8 @@
         }
         const high=Math.max(1,d[i],d[i+1],d[i+2]),low=Math.min(d[i],d[i+1],d[i+2]);
         tint(c,color[0]+color[1]*low/high*smooth(y/.09),color[2]+.35*field[3],color[3]);
-        c[1]-=bias[0]*Math.max(0,c[1]-Math.max(c[0],c[2]));
+        const excess=bias[0]*Math.max(0,c[1]-Math.max(c[0],c[2]));
+        c[0]+=.715*excess; c[1]-=.285*excess; c[2]+=.715*excess;
         const red=bias[1]*Math.max(0,d[i]-d[i+1])/255;
         c[0]+=.53*red+.11*bias[2]*signal+.045*bias[3]*quiet;
         c[1]+=-.16*red-.065*bias[2]*signal+.004*bias[3]*quiet;
@@ -517,9 +522,16 @@
       this.small.putImageData(this.out,0,0);
       return this.small.canvas;
     }
-    draw(state,j,split) {
+    draw(state,j,split,held=false) {
       const {width:w,height:h}=this.ctx.canvas;
-      const image=state?this.preview(state,j):this.images[layers[j]];
+      let image=state?this.preview(state,j):this.images[layers[j]];
+      if(held&&!state&&j!==3) {
+        // The previous DOM images have been released. The small CPU cache
+        // still holds the unsuppressed pixels for a drag back to zero.
+        this.out.data.set([this.source.f,this.source.d,this.source.s][j]);
+        this.small.putImageData(this.out,0,0);
+        image=this.small.canvas;
+      }
       this.ctx.drawImage(image,0,0,w,h);
       if(split>0 && j!==3) {
         this.ctx.save(); this.ctx.beginPath();
@@ -542,20 +554,32 @@
       this.backend=gl?new Gpu(gl):new Cpu(canvasDOM.getContext('2d'));
       this.lost=e=>{ e.preventDefault(); this.suspended=true; };
       this.restored=()=>{
-        this.suspended=false;
-        this.backend=new Gpu(gl);
-        if(this.images) {
-          this.backend.set(this.images,this.canvas.width,this.canvas.height);
-          this.draw(...this.last);
-        }
+        try {
+          const last=this.last;
+          this.backend=new Gpu(gl);
+          this.suspended=false;
+          if(this.images) this.setImages(this.images,this.latest);
+          if(last) this.draw(...last);
+        } catch(error) { this.suspended=true; console.warn(error); }
       };
       if(gl) {
         canvasDOM.addEventListener('webglcontextlost',this.lost);
         canvasDOM.addEventListener('webglcontextrestored',this.restored);
       }
     }
-    setImages(images,baseOptions={}) {
+    setImages(images,baseOptions={},greenOnly=false) {
       if(!this.canvas) return;
+      this.latest=baseOptions;
+      // Reuse only the already uploaded textures or the small software
+      // cache. Keep no extra ImageBitmap, TIFF or full-size image alive.
+      this.held=greenOnly&&!this.suspended&&this.images&&
+        (baseOptions.advanced?.suppress_green||0)>(this.base.advanced?.suppress_green||0);
+      if(this.held) {
+        this.images=images;
+        if(this.backend instanceof Cpu)this.backend.images=images;
+        this.last=[baseOptions];
+        return;
+      }
       const img=images.final;
       // Full-size comparison and final display use the original PNG elements.
       // Keep mobile drags small enough even for the software renderer.
@@ -597,7 +621,7 @@
           state={diff,old,now,lut,ray,recover,sky:measured.sky};
         }
       }
-      this.backend.draw(state,j,position);
+      this.backend.draw(state,j,position,this.held);
     }
     destroy() {
       if(!this.canvas) return;

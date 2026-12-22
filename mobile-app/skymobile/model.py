@@ -29,7 +29,7 @@ def read_mobile(path, staging, max_side=2048):
     staging.mkdir(parents=True, exist_ok=True)
     pixels, info = api.load_mobile_frame(path, staging, decode, max_side=max_side)
     info.update(api.read_hints(path))
-    if max_side == 1280:
+    if max_side == 1280 and not api.native_tiff_size(info):
         info.setdefault('warnings', []).append(
             'Modalità leggera. Anche il risultato ha il lato lungo limitato a 1280 px.')
     return pixels, info
@@ -114,6 +114,7 @@ class Frame:
         self._recovered = None
         self.stem = Path(str(stem).replace('\\', '/')).name or 'Foto'
         self._parked = False
+        self.native_path = None
 
     def park(self, work):
         """Lascia recuperabile la sorgente senza tenerla tutta in RAM in fase di scelta."""
@@ -210,6 +211,7 @@ class Frame:
                     for msg in info.get('warnings', ())]
         return dict(
             name=self.stem, width=self.rgb.shape[1], height=self.rgb.shape[0],
+            nativeSize=api.native_tiff_size(info) if self.native_path is not None else None,
             linear=bool(linear), mosaic=bool(info['mosaic_estimate']),
             linear_estimate=scan['linear'], mosaic_estimate=scan['mosaic'],
             linear_override=info['linear_override'], mosaic_override=info['mosaic_override'],
@@ -290,7 +292,7 @@ class Frame:
         plate = dict(self.plate)
         if 'astrometry' in report:
             report['astrometry'] = plate
-        return api.publish_session(Path(root), Path(staging), self.stem, profile, mode, module,
+        return api.publish_session(Path(root) if root is not None else None, Path(staging), self.stem, profile, mode, module,
                                    info, opts, outputs, plate, final, diffuse, stars, report)
 
     def original(self, linear=None):

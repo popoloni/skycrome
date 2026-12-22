@@ -264,9 +264,10 @@
       this.updates.push(() => {
         const current = this.read(item);
         const [min,max] = this.limits(item);
-        input.min = String(min);
-        input.max = String(max);
-        input.value = String(current);
+        // Avoid resetting the native range while WebKit is tracking a touch.
+        if (input.min !== String(min)) input.min = String(min);
+        if (input.max !== String(max)) input.max = String(max);
+        if (input.value !== String(current)) input.value = String(current);
         const anchor = min < 0 && max > 0 ? 0 : min;
         const percent = v => ((v-min)/Math.max(max-min,1.e-6))*100+'%';
         input.style.setProperty('--sc-from',percent(Math.min(anchor,current)));
@@ -278,11 +279,23 @@
         aria(value,t('Modifica {title}, {value}', {title, value:shown}));
         input.setAttribute('aria-valuetext',shown);
       });
+      let moved = false;
       const readSlider = () => {
+        if (!input.isConnected) return;
+        const before = this.read(item);
         const n = Number(input.value);
         this.change(item,item.factor === 100 ? Math.round(n*10)/10 : n);
+        if (before !== this.read(item)) moved = true;
+      };
+      const finish = () => {
+        if (!moved) return;
+        moved = false;
+        if (input.isConnected) this.callbacks.commit();
       };
       input.addEventListener('input', readSlider);
+      // Returning to the starting value or scrolling may omit 'change'.
+      for (const event of ['pointerup','pointercancel','lostpointercapture','touchend','touchcancel','blur'])
+        input.addEventListener(event, finish, {passive:true});
       // Percentage values can start at fractional profile settings. Keep
       // those exact, while allowing useful steps on a hardware keyboard.
       if (item.factor === 100) input.addEventListener('keydown', e => {
@@ -294,7 +307,7 @@
       });
       input.addEventListener('change', () => {
         readSlider();
-        this.callbacks.commit();
+        finish();
       });
       value.addEventListener('click',() => this.precise(row,item,value,caption,title));
     }

@@ -93,6 +93,36 @@ class SessionTests(unittest.TestCase):
         with Image.open(self.s.media(key)) as im:
             return im.getpixel((0,0))[0]
 
+    def test_ui_events_are_bounded_and_do_not_change_worker_state(self):
+        state = self.load()
+        for event in ('ready','idle-commit','unchanged','timeout','preview-off','error'):
+            self.assertEqual(self.s.call('ui', dict(seq=1, event=event)), {'ok': True})
+            self.assertIn(f' | UI | Revisione 1 · {event} | ', self.s.log.read_text())
+        self.assertEqual(self.state(), state)
+        self.assertIsNone(self.s.log.interrupted())
+        before = self.s.log.read_text()
+        for invalid in ({}, {'event':'ready'}, {'seq':1}, dict(event=[],seq=1),
+                        dict(event='private',seq=1), dict(event='ready',seq=1,url='private'),
+                        *(dict(event='ready',seq=n) for n in (False, 1.0, -1, 2**31, 'private'))):
+            with self.assertRaises(ValueError):
+                self.s.call('ui', invalid)
+        self.assertEqual(self.s.log.read_text(), before)
+        self.s.log.write('FASE', 'Worker')
+        self.s.call('ui', dict(seq=0, event='timeout'))
+        self.assertIn(' | FASE | Worker | ', self.s.log.interrupted())
+
+    def test_render_logs_green_reduction_and_reset(self):
+        self.load()
+        for value in (100, 0, None):
+            payload = self.request()
+            if value is not None:
+                payload['recipe']['options']['advanced'] = {'suppress_green': value}
+            seq = self.s.call('render', payload)['seq']
+            self.wait()
+            log = self.s.log.read_text()
+            received = f' | RENDER | Revisione {seq} · Riduci verde {value or 0}% | '
+            self.assertLess(log.index(received), log.index(f' | VISTA | Revisione {seq} · '))
+
     def test_change_language_during_a_render_keeps_both_revisions(self):
         from contextvars import Context
         self.s.language = 'en'

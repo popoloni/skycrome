@@ -52,7 +52,7 @@ function harness(choice = 'B', linear = true, language = 'it') {
     recipe, desc, clone, i18n: locale, tr: locale.t, elements, tab:'light',
     controls:{show(){}}, $:id=>elements[id], on:(id,fn)=>{elements[id]=fn},
     base: clone(recipe), frame: 'current', locked: false, modal: {open: true},
-    back: [], forward: [], renders: 0, calls: [],
+    back: [], forward: [], renders: 0, calls: [], pendingCommit: false,
     eq: (a, b) => JSON.stringify(a) === JSON.stringify(b),
     row(glyph, title, hint, click) {
       return {title, hint, click, isConnected: true, setAttribute(k,v) {this[k]=v},lastElementChild:{replaceWith(){}}};
@@ -62,8 +62,9 @@ function harness(choice = 'B', linear = true, language = 'it') {
       return {...desc, linear: args.linear};
     },
     close() {ctx.modal.open = false},
-    queueRender() {ctx.renders++},
-    historyButtons() {}, input() {}, updateLabels() {}, notify(message) {ctx.notification=message}, icon() {}
+    input() {ctx.pendingCommit=true},
+    queueRender() {ctx.pendingCommit=false;ctx.renders++},
+    historyButtons() {}, updateLabels() {}, notify(message) {ctx.notification=message}, icon() {}
   };
   vm.runInNewContext(code, ctx);
   return ctx;

@@ -1,8 +1,10 @@
 """Lettura reale delle immagini con selettori Pythonista simulati."""
 from io import BytesIO
+from ctypes import c_void_p
 from pathlib import Path
 import sys
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -149,16 +151,131 @@ class NativeBridge(unittest.TestCase):
     def test_photos_partial_save_and_preflight(self):
         master = self.root / 'master.fits'
         master.write_bytes(b'dati')
-        with self.assertRaises(ValueError):
-            native.share([self.first, master], 'photo')
+        with patch.object(pythonista, '_ios_save_pngs') as commit:
+            with self.assertRaises(ValueError):
+                native.share([self.first, master], 'photo')
+            commit.assert_not_called()
+            commit.return_value = 1
+            with self.assertRaisesRegex(OSError, '1 di 2'):
+                native.share([self.first,self.second], 'photo')
+            self.assertEqual(commit.call_count, 1)
+            commit.side_effect = KeyboardInterrupt
+            with self.assertRaises(native.Cancelled):
+                native.share([self.first], 'photo')
         self.create.assert_not_called()
-        self.create.side_effect = [object(), None]
-        with self.assertRaisesRegex(OSError, '1 di 2'):
+
+    def _photokit(self, permission=3):
+        bridge = sys.modules['objc_util']
+        bridge.ObjCBlock = Mock(side_effect=lambda callback, **kw:callback)
+        library, request, bundle = Mock(), Mock(), Mock()
+        library.authorizationStatusForAccessLevel_.return_value = permission
+        commit = library.sharedPhotoLibrary.return_value.performChangesAndWait_error_
+        def transact(callback, error):
+            callback(None)
+            return True
+        commit.side_effect = transact
+        bridge.ObjCClass.side_effect = {
+            'NSThread':self.thread, 'PHPhotoLibrary':library, 'PHAssetChangeRequest':request,
+            'NSURL':SimpleNamespace(fileURLWithPath_=Path),
+            'NSBundle':SimpleNamespace(mainBundle=lambda:bundle),
+        }.__getitem__
+        return (library, commit, request.creationRequestForAssetFromImageAtFileURL_, bundle)
+
+    def test_photokit_saves_original_bytes_once_and_cleans_up(self):
+        library, commit, request, _ = self._photokit()
+        files = []
+        def read(path):
+            files.append((path, path.read_bytes(), threading.current_thread()))
+            return object()
+        request.side_effect = read
+        # iOS may forbid hard links between the sandbox folders.
+        with patch.object(native.os, 'link', side_effect=OSError, create=True):
             native.share([self.first,self.second], 'photo')
-        self.assertEqual(self.create.call_count, 2)
-        self.create.side_effect = KeyboardInterrupt
-        with self.assertRaises(native.Cancelled):
-            native.share([self.first], 'photo')
+        self.assertEqual(commit.call_count, 1)
+        self.assertEqual(len(files), 2)
+        self.assertEqual([data for _, data, _ in files], [b'primo', b'secondo'])
+        self.assertEqual([path.name for path, _, _ in files], [self.first.name, self.second.name])
+        for path, _, thread in files:
+            self.assertNotEqual(thread, threading.current_thread())
+            self.assertFalse(path.exists())
+        self.assertTrue(self.first.exists() and self.second.exists())
+        library.authorizationStatusForAccessLevel_.assert_called_with(1)
+        sys.modules['objc_util'].ObjCBlock.assert_called_with(
+            unittest.mock.ANY, restype=None, argtypes=[c_void_p])
+        self.create.assert_not_called()
+
+    def test_photokit_denied_restricted_and_missing_privacy_key(self):
+        for status in (1, 2, 0):
+            with self.subTest(status=status):
+                _, commit, request, bundle = self._photokit(status)
+                bundle.objectForInfoDictionaryKey_.return_value = None
+                with self.assertRaisesRegex(OSError, '0 di 1'):
+                    native.share([self.first], 'photo')
+                commit.assert_not_called()
+                request.assert_not_called()
+                self.create.assert_not_called()
+
+    def test_partial_batch_never_replays_committed_images(self):
+        _, commit, request, _ = self._photokit()
+        request.side_effect = [object(), None]
+        with self.assertRaisesRegex(OSError, '1 di 2'):
+            native.share([self.first, self.second], 'photo')
+        commit.assert_called_once()
+        self.assertEqual(request.call_count, 2)
+        self.create.assert_not_called()
+
+    def test_photokit_never_retries_unconfirmed_transactions(self):
+        for failure in ('nil', 'request-error', 'failed', 'no-block'):
+            with self.subTest(failure=failure):
+                _, commit, request, _ = self._photokit()
+                if failure == 'nil':
+                    request.return_value = None
+                if failure == 'request-error':
+                    request.side_effect = RuntimeError()
+                if failure == 'failed':
+                    commit.side_effect = lambda callback, error: bool(callback(None))
+                if failure == 'no-block':
+                    commit.side_effect = lambda callback, error: True
+                with self.assertRaisesRegex(OSError, '0 di 1'):
+                    native.share([self.first], 'photo')
+                commit.assert_called_once()
+                self.create.assert_not_called()
+
+    def test_photokit_timeout_holds_lock_and_private_png_until_done(self):
+        _, commit, request, _ = self._photokit()
+        entered, release = threading.Event(), threading.Event()
+        writer = []
+        def wait(callback, error):
+            writer.append(threading.current_thread())
+            callback(None)
+            entered.set()
+            return release.wait(5)
+        commit.side_effect = wait
+        try:
+            with patch.object(native, '_PHOTO_TIMEOUT', .25):
+                with self.assertRaisesRegex(TimeoutError, 'galleria'):
+                    native.share([self.first,self.second], 'photo')
+            self.assertTrue(entered.is_set())
+            self.first.unlink()
+            staged = request.call_args_list[0].args[0]
+            self.assertEqual(staged.read_bytes(), b'primo')
+            self.assertEqual(request.call_args_list[1].args[0].read_bytes(), b'secondo')
+            with self.assertRaisesRegex(RuntimeError, 'pannello iOS'):
+                native.share([self.second], 'photo')
+        finally:
+            release.set()
+            for thread in writer:
+                thread.join(2)
+        self.assertFalse(staged.exists())
+        self.assertFalse(native._PANEL.locked())
+        commit.assert_called_once()
+
+    def test_classic_photos_export_uses_same_bridge(self):
+        _, commit, request, _ = self._photokit(0)
+        self.assertEqual(pythonista._ios_export([self.first], 'Foto'), 'Foto')
+        commit.assert_called_once()
+        request.assert_called_once_with(self.first)
+        self.create.assert_not_called()
 
     def test_open_in_direct_and_temporary_zip(self):
         self.send.return_value = 'app.id'

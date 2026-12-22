@@ -9,6 +9,7 @@ from cielo.api import (
     apply_controls, control_fields, single_module_options,
     annotate_online, comparison_image, load_mobile_frame, load_photo_asset, process_frame,
     publish_session, render_revision, save_preview, finish_views, layer_preview,
+    native_tiff_size, retain_tiff, prepare_native_export,
 )
 from cielo.controls import _IOS_MODULES
 from cielo.i18n import tr, get_language, set_language, language_options
@@ -168,29 +169,39 @@ def _ios_load_sized(source, workdir, max_side):
     import os
     from pathlib import Path
 
+    # Keep the actual decoded path, including .img for a Photos asset with an
+    # unknown UTI. Do not fetch a different, unedited version from Photos.
+    selected = None
+
+    def read(path, directory, side=2048):
+        nonlocal selected
+        selected = path
+        if side == 2048:
+            return _ios_read_frame(path, directory)
+        return _ios_read_sized(path, directory, side)
+
     if source == 'File':
         import dialogs
         path = _ios_present('Selettore File', dialogs.pick_document, types=['public.data'])
         if not path:
             raise _IOSCancelled()
         path = Path(os.fsdecode(path))
-        if max_side == 2048:
-            rgb, info = _ios_read_frame(path, workdir)
-        else:
-            rgb, info = _ios_read_sized(path, workdir, max_side)
-        return rgb, info, path.stem
-
-    import photos
-    asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
-    if asset is None:
-        raise _IOSCancelled()
-    if asset.media_type != 'image':
-        raise ValueError(tr('Seleziona una fotografia statica.'))
-    if max_side == 2048:
-        rgb, info = load_photo_asset(asset, workdir, _ios_read_frame)
+        rgb, info = read(path, workdir, max_side)
+        stem = path.stem
     else:
-        rgb, info = load_photo_asset(asset, workdir, _ios_read_sized, max_side=max_side)
-    return rgb, info, 'Foto'
+        import photos
+        asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
+        if asset is None:
+            raise _IOSCancelled()
+        if asset.media_type != 'image':
+            raise ValueError(tr('Seleziona una fotografia statica.'))
+        rgb, info = load_photo_asset(asset, workdir, read, max_side=max_side)
+        stem = 'Foto'
+    if native_tiff_size(info):
+        # Retain before any further panels. A copy failure is an input error,
+        # never a reason to retry the Photos decoder at lower precision.
+        retain_tiff(selected, workdir, info)
+    return rgb, info, stem
 
 
 def _ios_high_depth(info):
@@ -624,10 +635,58 @@ def _ios_files_picker(paths):
         release()
 
 
+def _ios_save_pngs(paths):
+    """Submit one PhotoKit transaction and return the confirmed prefix length."""
+    import photos  # Load the Photos framework in Pythonista's classic launcher.
+    from ctypes import c_void_p
+    from objc_util import ObjCBlock, ObjCClass
+
+    if ObjCClass('NSThread').isMainThread():
+        raise RuntimeError(tr('Avvia lo script con ▶ nell’editor di Pythonista.'))
+    library = ObjCClass('PHPhotoLibrary')
+    # PHAccessLevelAddOnly = 1. Never ask for read access to verify a write.
+    status = library.authorizationStatusForAccessLevel_(1)
+    if status in (1, 2):  # restricted, denied
+        raise PermissionError(tr('Foto non ha confermato il salvataggio.'))
+    if status == 0:
+        # iOS may prompt during the transaction. An app lacking the privacy
+        # usage string can be terminated by iOS instead of returning an error.
+        bundle = ObjCClass('NSBundle').mainBundle()
+        if not bundle.objectForInfoDictionaryKey_('NSPhotoLibraryAddUsageDescription'):
+            raise PermissionError(tr('Foto non ha confermato il salvataggio.'))
+    nsurl = ObjCClass('NSURL')
+    urls = [nsurl.fileURLWithPath_(str(path.absolute())) for path in paths]
+    request = ObjCClass('PHAssetChangeRequest')
+    submitted = 0
+
+    def changes(_block):
+        nonlocal submitted
+        try:
+            for url in urls:
+                if request.creationRequestForAssetFromImageAtFileURL_(url) is None:
+                    break
+                submitted += 1
+        except BaseException:
+            # Never unwind a Python exception through an Objective-C callback.
+            return
+
+    # Keep the URLs and block alive until PhotoKit is finished. No
+    # asynchronous completion calls back into a released Pythonista session.
+    block = ObjCBlock(changes, restype=None, argtypes=[c_void_p])
+    committed = library.sharedPhotoLibrary().performChangesAndWait_error_(block, None)
+    if not committed or not submitted:
+        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+    return submitted
+
+
 def _ios_export(paths, destination=None):
+    """Compatibility entry point for transfers from an existing archive."""
+    return _ios_transfer(paths, destination, archived=True)
+
+
+def _ios_transfer(paths, destination, *, archived):
     """Esporta i PNG in Foto o File e instrada i master FITS al selettore File."""
     import console
-    import photos
 
     pending = list(paths)
     album_complete = False
@@ -639,7 +698,9 @@ def _ios_export(paths, destination=None):
             choices = ['File']
             if pngs:
                 choices += ['Foto', 'Anteprima']
-            destination = _ios_choice('Dove salvo i prodotti?', choices + ['Conserva solo in Pythonista'])
+            if archived:
+                choices.append('Conserva solo in Pythonista')
+            destination = _ios_choice('Dove salvo i prodotti?', choices)
         if destination == 'Anteprima':
             # console.quicklook() with a LIST of paths makes Pythonista quit:
             # preview the final image only, as a single path.
@@ -652,21 +713,24 @@ def _ios_export(paths, destination=None):
                 if count == len(pending):
                     print(tr('Esportazione in File confermata da iOS.'))
                     return 'Foto' if album_complete else 'File'
-                print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
-                      'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
+                if archived:
+                    print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
+                          'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
+                else:
+                    print(tr('File ha confermato {} di {} prodotti.').format(count, len(pending)))
                 return 'Foto' if album_complete else None
             except Exception as error:
                 print(tr('Esportazione in File non riuscita:'), tr(str(error)))
                 _ios_present('Avviso File', console.alert, tr('File non disponibile'),
-                             tr('I prodotti restano nella cartella di lavoro. '
-                             'Puoi conservarli in Pythonista o riprovare.'), 'OK', hide_cancel_button=True)
+                             tr('Riprova o scegli un’altra destinazione.'), 'OK', hide_cancel_button=True)
         elif destination == 'Foto':
             try:
-                for path in pngs:
-                    if photos.create_image_asset(str(path)) is None:
-                        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+                count = _ios_save_pngs(pngs)
+                for path in pngs[:count]:
                     print(tr('Aggiunta a Foto:'), path.name)
                     pending.remove(path)
+                if count != len(pngs):
+                    raise OSError(tr('Foto non ha confermato il salvataggio.'))
                 album_complete = True
                 if not pending:
                     return 'Foto'
@@ -843,14 +907,15 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
     png16_path = staging / 'sviluppo_16bit.png'
     saved_comparison = staging / 'confronto.png'
     destinations = {'Salva in Foto': 'Foto', 'Salva in File': 'File',
+                    'Salva in Foto e in archivio': 'Foto e archivio',
+                    'Salva in File e in archivio': 'File e archivio',
                     'Conserva solo in Pythonista': 'Pythonista'}
     actions = ['Anteprima finale', _IOS_FINISH, _IOS_MIX, _IOS_TONES, _IOS_ADVANCED,
                _IOS_PRESETS, 'Confronta prima e dopo', 'Esamina i livelli',
                'Regola e riprova']
     if module is None:
         actions.append('Cambia profilo')
-    actions += ['Scegli prodotti da salvare', 'Salva in Foto', 'Salva in File',
-                'Conserva solo in Pythonista']
+    actions += ['Scegli prodotti da salvare', *destinations]
     if plate and plate.get('status')=='solved':
         actions.insert(1,'Esamina la mappa locale')
     guided = 'analysis' in info
@@ -873,7 +938,10 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
         _diary('ELABORAZIONE', json.dumps(options, sort_keys=True))
         progress = _IOSRenderProgress()
         progress.capture_raw = bool(options.get("finish"))
-        render = render_revision(rgb, info, options, outputs, staging, progress,
+        # A native TIFF export always uses the same high-precision tone guide,
+        # whether or not the user also wants a 16-bit copy in the output.
+        products = dict(outputs, png16=True) if native_tiff_size(info) else outputs
+        render = render_revision(rgb, info, options, products, staging, progress,
                                  plate=plate, processor=process_frame)
         final, report = render[0], render[-1]
         if selected_profile is not None:
@@ -1071,6 +1139,8 @@ def _ios_source_session(root, source, max_side=2048):
                 rgb, info, stem = _ios_load(source, staging)
             else:
                 rgb, info, stem = _ios_load_sized(source, staging, max_side)
+            original = native_tiff_size(info)
+            if max_side == 1280 and not original:
                 info.setdefault('warnings', []).append(
                     'Modalità leggera. Anche il risultato ha il lato lungo limitato a 1280 px.')
         except _IOSCancelled:
@@ -1084,6 +1154,8 @@ def _ios_source_session(root, source, max_side=2048):
         for warning in info.get('warnings', []):
             print(tr(warning))
         print(tr('Dimensioni di lavoro: {} × {} pixel').format(rgb.shape[1], rgb.shape[0]))
+        if original:
+            print(tr('PNG finale'), '·', '{} × {} px'.format(*original))
         if info.get('format') == 'TIFF' and _ios_high_depth(info):
             print(tr('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.'))
         plate = try_solve_field(rgb, _ios_progress)
@@ -1107,19 +1179,25 @@ def _ios_source_session(root, source, max_side=2048):
         final, starless, stars, sources, report = render
         report['png16_requested'] = bool(outputs.get('png16'))
         profile = report.get('selected_profile', profile)
+        if original:
+            prepare_native_export(staging / 'original.tif', rgb, info, options,
+                                  outputs, draft, render, _ios_progress)
         del rgb, render
-        job, paths, prefix = publish_session(root, draft, stem, profile, mode, module, info,
+        archived = destination not in ('File', 'Foto')
+        destination = destination.removesuffix(' e archivio')
+        job, paths, prefix = publish_session(root if archived else None, draft, stem, profile, mode, module, info,
                                      options, outputs, plate, final, starless, stars, report)
         del starless, stars
-    print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
-    print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
-    if destination != 'Pythonista':
-        destination = _ios_export(paths, destination=destination)
-    _ios_finish_map(job, prefix, destination, outputs, plate, final, sources)
+        if archived:
+            print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
+            print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
+        if destination != 'Pythonista':
+            destination = _ios_transfer(paths, destination, archived=archived)
+        _ios_finish_map(job, prefix, destination, outputs, plate, final, sources, archived=archived)
     return again
 
 
-def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
+def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources, *, archived=True):
     import console
     if not outputs['solve'] or (plate and plate.get('status')=='solved'):
         return
@@ -1150,9 +1228,10 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
         del api_key
     path = job / (prefix + '_mappa.png')
     save_session_image(annotated, path)
-    save_report(job / 'astrometria.json', calibration)
+    if archived:
+        save_report(job / 'astrometria.json', calibration)
     if destination != 'Pythonista':
-        _ios_export([path], destination=destination)
+        _ios_transfer([path], destination, archived=archived)
     else:
         print(tr('Mappa salvata nella stessa cartella in Pythonista.'))
 

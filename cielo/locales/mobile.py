@@ -61,6 +61,11 @@ MOBILE_EN = {
         'Astrometry.net did not return a map. Check your API key and connection.',
     'Risorse temporanee rilasciate': 'Temporary resources released',
     'Apertura della destinazione…': 'Opening destination…',
+    'Preparazione dei file…': 'Preparing files…',
+    'File pronti': 'Files ready',
+    'Foto · invio dei PNG…': 'Saving PNGs to Photos…',
+    'Foto non ha ancora confermato il salvataggio. Controlla la galleria prima di riprovare.':
+        'Photos has not yet confirmed the save. Check your library before trying again.',
     'Operazione completata': 'Operation complete',
     'File ricevuto dalla pagina · decodifica…': 'File received · decoding…',
     'Sviluppo automatico…': 'Applying automatic adjustments…',

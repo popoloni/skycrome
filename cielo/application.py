@@ -63,7 +63,8 @@ def _process_tiff_mosaic(rgb, info, opts, progress, display_sink=None, plate=Non
 
 def publish_session(root, staging, stem, profile, mode, module, info, options,
                     outputs, plate, final, starless, stars, report):
-    """Commit a complete local session after review, without opening any UI."""
+    """Publish an archive, or just prepare files in disposable staging if root is None."""
+    from contextlib import nullcontext
     from datetime import datetime
     from pathlib import Path
     import re
@@ -72,22 +73,37 @@ def publish_session(root, staging, stem, profile, mode, module, info, options,
     stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     stem = re.sub(r'[^\w-]+', '_', stem)[:45].strip('_') or 'Foto'
     prefix = stem + '_' + stamp
-    job = root / (stamp + '_' + stem)
-    root.mkdir(parents=True, exist_ok=True)
-    # Publish all requested files as one session after the review has been accepted.
-    with tempfile.TemporaryDirectory(dir=str(root), prefix='.in_scrittura_') as scratch_job:
-        ready = Path(scratch_job) / 'sessione'
-        ready.mkdir()
+    direct = root is None
+    if direct:
+        job = Path(staging)
+        work = nullcontext()
+    else:
+        job = root / (stamp + '_' + stem)
+        root.mkdir(parents=True, exist_ok=True)
+        work = tempfile.TemporaryDirectory(dir=str(root), prefix='.in_scrittura_')
+    with work as scratch_job:
+        ready = job if direct else Path(scratch_job) / 'sessione'
+        ready.mkdir(exist_ok=direct)
         paths = []
 
         def add_png(suffix, image):
             name = prefix + suffix + '.png'
-            save_session_image(image, ready / name)
+            # The native renderer has already encoded the large products in
+            # strips. Keep the astrometry map on the grid used by the solver.
+            if report.get('native_export') and suffix in ('_finale','_senza_stelle','_stelle_ridotte'):
+                src = staging / ('native' + suffix + '.png')
+                if direct:
+                    src.replace(ready / name)
+                else:
+                    shutil.copyfile(src, ready / name)
+            else:
+                save_session_image(image, ready / name)
             paths.append(job / name)
 
         add_png('_finale', final)
         if plate is not None:
-            save_report(ready / 'astrometria_locale.json',plate)
+            if not direct:
+                save_report(ready / 'astrometria_locale.json',plate)
             if outputs['solve'] and plate.get('status')=='solved':
                 add_png('_mappa',_nova_draw_map(final,plate))
         if outputs['layers']:
@@ -100,12 +116,18 @@ def publish_session(root, staging, stem, profile, mode, module, info, options,
         for key, temporary_name, suffix in extras:
             if outputs[key]:
                 name = prefix + suffix
-                shutil.copyfile(str(staging / temporary_name), str(ready / name))
+                if direct:
+                    # The caller owns a private disposable draft. No second
+                    # on-disk copy of a FITS master or 16-bit PNG is needed.
+                    (staging / temporary_name).rename(ready / name)
+                else:
+                    shutil.copyfile(str(staging / temporary_name), str(ready / name))
                 paths.append(job / name)
-        save_report(ready / 'elaborazione.json',
-                    {'profilo': profile, 'modalita_iniziale': mode, 'modulo': module,
-                     'input': info, 'opzioni': options, 'uscite': outputs, 'risultati': report})
-        ready.rename(job)
+        if not direct:
+            save_report(ready / 'elaborazione.json',
+                        {'profilo': profile, 'modalita_iniziale': mode, 'modulo': module,
+                         'input': info, 'opzioni': options, 'uscite': outputs, 'risultati': report})
+            ready.rename(job)
     return job, paths, prefix
 
 

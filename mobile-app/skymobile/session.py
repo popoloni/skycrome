@@ -21,10 +21,11 @@ from .diagnostics import _Journal, _journal_memory, complete_log
 from .model import Frame
 from . import native
 
-VERSION = '3.2.0-beta2'
+VERSION = '3.2.0-beta6'
 DEMO = Path(__file__).resolve().parents[1] / 'demo'
 LAYERS = ('final', 'diffuse', 'stars')
 NO_PRODUCTS = dict(compare=False, layers=False, png16=False, master=False, solve=False)
+UI_EVENTS = ('ready', 'idle-commit', 'unchanged', 'timeout', 'preview-off', 'error')
 
 
 class Superseded(Exception):
@@ -62,6 +63,7 @@ class Session:
         # A browser can cancel before an upload has reached the Python queue.
         self.withdrawn = deque(maxlen=64)
         self.entries, self.files, self.saved = deque(), {}, {}
+        self.downloads = None
         self.log = _Journal(self.root)
         notice = self.log.interrupted()
         if notice:
@@ -69,7 +71,7 @@ class Session:
         self.log.trim()
         self.log.write('INIZIO', 'Skycrome ' + VERSION + ' · motore ' + api.VERSION)
         self.status = dict(version=VERSION, engine=api.VERSION, native=native.available(),
-                           frame=None, seq=0, kind='', busy=False, message='',
+                           frame=None, seq=0, kind='', busy=False, cancellable=False, message='',
                            error='', result=None, notice=notice, saved=None, ticket=None)
         self.thread = threading.Thread(target=self._worker, name='Skycrome', daemon=True)
         self.thread.start()
@@ -121,7 +123,12 @@ class Session:
                 self.discarded += 1
             self.queue = (self.seq, kind, payload)
             self.status.update(seq=self.seq, busy=True, kind=kind, error='', ticket=ticket,
+                               cancellable=bool(payload.get('native')),
                                message='Preparazione…', saved=None)
+            if kind == 'render':
+                # Use only the validated percentage, including a reset to neutral.
+                green = payload['recipe']['options'].get('advanced', {}).get('suppress_green', 0)
+                self.log.write('RENDER', f'Revisione {self.seq} · Riduci verde {green}%')
             self.cv.notify()
             return dict(seq=self.seq)
 
@@ -160,21 +167,26 @@ class Session:
                     with self.cv:
                         self.discarded += 1
                         if seq == self.seq:
-                            self.status.update(busy=False, message='Annullato', kind='cancel')
+                            self.status.update(busy=False, cancellable=False, message='Annullato', kind='cancel')
                 except Exception as exc:
                     message = ('Memoria insufficiente. Riprova a 1280 px.' if isinstance(exc,MemoryError)
                                else str(exc)[:320] or 'Operazione non riuscita.')
-                    if kind=='online':
+                    if kind=='online' and not data.get('annotated'):
                         message = 'Astrometry.net non ha restituito una mappa. Controlla chiave e connessione.'
                     self.log.write('AVVISO', kind + ' · ' + type(exc).__name__ + ' · ' + message)
                     with self.cv:
                         if seq == self.seq:
-                            self.status.update(busy=False,error=message,message='')
+                            self.status.update(busy=False,cancellable=False,error=message,message='')
                 finally:
                     if kind=='load' and 'path' in data:
                         shutil.rmtree(data['path'].parent, ignore_errors=True)
+                    # Foto already consumed the files and drained its own
+                    # autorelease pool. Never run global Python finalizers on
+                    # this background thread immediately after that handoff.
+                    photo = data.get('destination') == 'photo'
                     data.clear()
-                    gc.collect()
+                    if not photo:
+                        gc.collect()
                     if kind in ('load', 'export', 'share', 'online'):
                         self.log.write('RIPOSO', 'Risorse temporanee rilasciate')
                     self.running = None
@@ -182,6 +194,11 @@ class Session:
             self.frame = self.result = None
             self.log.write('FINE','Skycrome ' + VERSION)
             self.scratch.cleanup()
+
+    def _deliver(self, paths, destination, progress):
+        progress('Foto · invio dei PNG…' if destination=='photo' else 'Apertura della destinazione…')
+        native.share(paths, destination)
+        self.log.write('CONDIVISA', destination)
 
     def _perform(self, seq, kind, data):
         started = time.monotonic()
@@ -203,9 +220,7 @@ class Session:
         progress.selected = selected
 
         if kind == 'share':
-            progress('Apertura della destinazione…')
-            native.share(data['paths'],data['destination'])
-            self.log.write('CONDIVISA', data['destination'])
+            self._deliver(data['paths'], data['destination'], progress)
             with self.cv:
                 self._check(seq)
                 self.status.update(message='Operazione completata',busy=False)
@@ -229,6 +244,17 @@ class Session:
                 else:
                     path = DEMO / 'NGC2174.png' if demo else data['path']
                     frame = Frame.load(path,stage,side,progress)
+                    # Uploaded files are already private. Take ownership before
+                    # the HTTP upload directory is destroyed.
+                    if api.native_tiff_size(frame.info):
+                        path.replace(stage / 'original.tif')
+                original = api.native_tiff_size(frame.info)
+                if original:
+                    frame.native_path = stage / 'original.tif'
+                    if not frame.native_path.is_file():
+                        raise ValueError('TIFF originale non disponibile. Riapri il file.')
+                    self.log.write('TIFF', '{} × {} px · anteprima {} × {} px'.format(
+                        *original, *frame.info['working_size']))
                 meta = frame.describe()
                 profile = meta['suggested']
                 recipe = dict(profile=profile, linear=None, mosaic=None, module=None,
@@ -278,6 +304,18 @@ class Session:
                                 warnings=render[-1].get('warnings',[]),cached=cache))
             with self.cv:
                 self._check(seq)
+                if kind == 'load':
+                    # Preview history rotates on every edit. Only swap the
+                    # retained TIFF after the new load and render both succeed.
+                    if frame.native_path is not None:
+                        frame.native_path = frame.native_path.replace(self.work / (frame_id + '.tif'))
+                    previous = getattr(self.frame, 'native_path', None)
+                    if previous is not None:
+                        try:
+                            previous.unlink(missing_ok=True)
+                        except OSError:
+                            pass  # The session scratch directory owns it until close.
+                    self._expire_downloads()
                 self.frame, self.frame_id = frame, frame_id
                 self.files.update(paths)
                 self.result = (result, render[3], render[4])
@@ -305,7 +343,18 @@ class Session:
         outputs = data['outputs']
         result, sources, report = self.result
         progress('Preparazione del salvataggio…')
-        if (result['recipe'] != recipe or result['cached'] or outputs['png16'] or
+        full = data['native']
+        if full:
+            # Always use the current recipe's high-precision tone reference,
+            # even if the user requests only the final 8-bit PNG.
+            render = frame.render(recipe,dict(outputs, png16=True),stage,progress)
+            info, options = frame.resolve(recipe)
+            api.prepare_native_export(frame.native_path, frame.rgb, info, options,
+                                      outputs, stage, render, progress)
+            with self.cv:
+                self._check(seq)
+                self.status.update(cancellable=False)
+        elif (result['recipe'] != recipe or result['cached'] or outputs['png16'] or
                 outputs['master'] or outputs['compare'] or kind=='online'):
             render = frame.render(recipe,outputs,stage,progress)
         else:
@@ -316,15 +365,56 @@ class Session:
                 render = tuple(im.convert('RGB') for im in images) + (sources, report)
         if kind=='online':
             annotated, calibration = api.annotate_online(render[0],render[3],data.pop('key'),progress)
-        progress('Scrittura dell’archivio…')
-        job, paths, prefix = frame.publish(recipe,outputs,stage,render,self.root)
-        if kind=='online':
-            api.save_session_image(annotated,job/(prefix+'_mappa_online.png'))
-            api.save_report(job/'astrometria.json',calibration)
-        with self.cv:
-            self._check(seq)
-            self.status.update(busy=False,saved=self._products(job),message='Salvato in '+self.root.name)
-        self.log.write('SALVATA',job.name)
+            data['annotated'] = True
+        archive, destination = data['archive'], data.get('destination')
+        progress('Scrittura dell’archivio…' if archive else 'Preparazione dei file…')
+        # A direct export lives only for the duration of this operation. The
+        # browser and individual-file picker need one longer-lived set of URLs.
+        root = self.root if archive else (None if destination else self.work)
+        job, paths, prefix = frame.publish(recipe,outputs,stage,render,root)
+        del render  # release full-size layers before presenting a native panel
+        try:
+            if kind=='online':
+                path = job/(prefix+'_mappa_online.png')
+                api.save_session_image(annotated,path)
+                del annotated
+                if archive or not destination:
+                    api.save_report(job/'astrometria.json',calibration)
+                paths.append(path)
+            if archive:
+                self.log.write('SALVATA',job.name)
+            if destination:
+                # The publisher returns the final PNG and only the requested
+                # images/master. JSON reports stay out of direct transfers.
+                self._deliver(paths,destination,progress)
+            with self.cv:
+                self._check(seq)
+                self._expire_downloads()
+                saved = None
+                if destination:
+                    message = ('Esportazione completata e salvata in archivio' if archive
+                               else 'Esportazione completata')
+                else:
+                    saved = self._products(job)
+                    if archive:
+                        message = 'Salvato in '+self.root.name
+                    else:
+                        self.downloads = job
+                        saved.update(temporary=True,folder='')
+                        message = 'File pronti'
+                self.status.update(busy=False,saved=saved,message=message)
+        finally:
+            if not archive and not destination and job != self.downloads:
+                shutil.rmtree(job, ignore_errors=True)
+
+    def _expire_downloads(self):
+        """Invalidate only temporary product links, never previews or archives."""
+        if self.downloads is not None:
+            for key, path in list(self.saved.items()):
+                if path.parent == self.downloads:
+                    del self.saved[key]
+            shutil.rmtree(self.downloads, ignore_errors=True)
+            self.downloads = None
 
     def _products(self, job):
         links = []
@@ -383,6 +473,15 @@ class Session:
                 raise RuntimeError('Sessione terminata.')
             if action=='state':
                 return dict(self.status,completed=self.completed,discarded=self.discarded)
+            if action=='ui':
+                # Late WebView events are diagnostic only. Never accept arbitrary
+                # text, URLs, filenames or error objects from the browser here.
+                event, seq = payload.get('event'), payload.get('seq')
+                if (set(payload) != {'event','seq'} or event not in UI_EVENTS
+                        or type(seq) is not int or not 0 <= seq <= 2147483647):
+                    raise ValueError('Richiesta non valida.')
+                self.log.write('UI', f'Revisione {seq} · {event}')
+                return dict(ok=True)
             if action=='language':
                 if set(payload) != {'code'}:
                     raise ValueError('Richiesta non valida.')
@@ -414,8 +513,7 @@ class Session:
                 destination=payload.get('destination')
                 if not native.available() or destination not in ('file','share','photo'):
                     raise ValueError('Destinazione non disponibile.')
-                # The diary is the only temporary file eligible for native
-                # export. Never include it with a photo or an archive bundle.
+                # The diary has its own ID. Never include it with other files.
                 if ids==['diagnostica.txt'] and destination=='file' and 'diagnostica.txt' in self.files:
                     return self._submit('share',dict(paths=[self.files['diagnostica.txt']],destination='file'))
                 if not isinstance(ids,list) or not ids or not all(isinstance(k,str) and k in self.saved for k in ids):
@@ -435,6 +533,17 @@ class Session:
                     raise ValueError('Usa il selettore del browser.')
                 return self._submit('load',dict(source=source,side=side,ticket=payload.get('ticket')))
             if action=='cancel':
+                if 'seq' in payload:
+                    # Reject delayed taps once publishing or native handoff has begun.
+                    if (type(payload['seq']) is int and self.seq == payload['seq']
+                            and self.status['busy'] and self.status['cancellable']
+                            and self.status['kind'] in ('export','online')):
+                        self.log.write('ANNULLATA', 'Esportazione TIFF')
+                        self.seq += 1
+                        self.queue = None
+                        self.status.update(seq=self.seq, busy=False, cancellable=False,
+                                           kind='cancel', message='Annullato', error='')
+                    return dict(seq=self.seq)
                 ticket = _ticket(payload.get('ticket'))
                 if ticket is not None:
                     if ticket not in self.withdrawn:
@@ -467,6 +576,23 @@ class Session:
                 data=dict(recipe=recipe)
                 if action!='render':
                     data['outputs']=frame._outputs(info,payload.get('outputs',{}))
+                    # Preserve archive-only calls from the previous web client.
+                    archive = payload.get('archive', 'destination' not in payload)
+                    if type(archive) is not bool:
+                        raise ValueError('Richiesta non valida.')
+                    data['archive'] = archive
+                    can_native = getattr(frame, 'native_path', None) is not None
+                    full = payload.get('native', can_native)
+                    if type(full) is not bool or (full and not can_native):
+                        raise ValueError('Risoluzione originale non disponibile per questa immagine.')
+                    data['native'] = full
+                    if 'destination' in payload:
+                        dest = payload['destination']
+                        if dest not in ('file','photo','share') or not native.available():
+                            raise ValueError('Destinazione non disponibile.')
+                        if dest == 'photo' and data['outputs']['master']:
+                            raise ValueError('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.')
+                        data['destination'] = dest
                 if action=='online':
                     if (payload.get('confirm') is not True or not isinstance(payload.get('key'),str)
                             or not payload['key'].strip()):

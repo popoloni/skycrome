@@ -70,34 +70,59 @@ function notify(s){
  msgTimer=setTimeout(()=>{t.hidden=true;document.body.append(t)},4600);
 }
 function failure(err){console.warn(err);notify(err.message||String(err))}
+// Bound a single loopback exchange, including the response body. The engine
+// runs asynchronously. A picker, a large upload and an export have no job timer.
+async function bounded(work,ms,controller=new AbortController()){
+ let timer;
+ const deadline=new Promise((_,reject)=>{
+  timer=setTimeout(()=>{
+   const error=Error('Il motore non risponde.');
+   error.name='TimeoutError';reject(error);controller.abort();
+  },ms);
+ });
+ try{return await Promise.race([work(controller.signal),deadline])}
+ catch(error){controller.abort();throw error}
+ finally{clearTimeout(timer)}
+}
 async function api(action,data={},binary=null,signal=undefined){
+ if(!signal&&!binary){
+  return bounded(s=>api(action,data,null,s),action==='ui'?3000:10000);
+ }
  const reply=await fetch('api/'+action,{method:'POST',headers:{'Content-Type':binary?'application/octet-stream':'application/json'},body:binary||JSON.stringify(data),cache:'no-store',signal});
  const out=await reply.json();
  if(!reply.ok)throw Error(out.error||'Il motore non risponde.');
  return out;
 }
+function uiEvent(event,seq=accepted?.seq||0){
+ // Diagnostic messages never go through the edit queue or block drawing.
+ api('ui',{event,seq}).catch(()=>{});
+}
 const imgURL=key=>'media/'+encodeURIComponent(key);
 const layerURL=(media,name)=>imgURL(media[name])+
  (name==='map'&&i18n.language!=='it'?'?lang='+encodeURIComponent(i18n.language):'');
-const getImage=src=>new Promise((resolve,reject)=>{
+const getImage=(src,signal)=>new Promise((resolve,reject)=>{
  const im=new Image();
- im.onload=()=>{im.onload=im.onerror=null;resolve(im)};
- im.onerror=()=>{im.onload=im.onerror=null;reject(Error('Livello non disponibile. Riprova.'))};
+ const clear=()=>{im.onload=im.onerror=null;signal.removeEventListener('abort',cancel)};
+ const cancel=()=>{clear();im.removeAttribute('src');reject(Error('Livello non disponibile. Riprova.'))};
+ im.onload=()=>{clear();resolve(im)};
+ im.onerror=cancel;
+ if(signal.aborted)return cancel();
+ signal.addEventListener('abort',cancel,{once:true});
  im.src=src;
 });
 // Keep only reduced copies of the levels in the graphics pipeline.
 // They remain available at full size for inspection and export.
-async function level(key,desc){
+async function level(key,desc,signal){
  const url=imgURL(key);
- if(!window.createImageBitmap)return getImage(url);
- const response=await fetch(url,{cache:'no-store'});
+ if(!window.createImageBitmap)return getImage(url,signal);
+ const response=await fetch(url,{cache:'no-store',signal});
  if(!response.ok)throw Error('Livello non disponibile.');
  const blob=await response.blob();
  const scale=Math.min(1,Math.min(1024,Math.max(512,Math.round(innerWidth*1.35)))/Math.max(desc.width,desc.height));
  try{
   return await createImageBitmap(blob,{resizeWidth:Math.round(desc.width*scale),
      resizeHeight:Math.round(desc.height*scale),resizeQuality:'medium'});
- }catch(e){return getImage(url)}
+ }catch(e){return getImage(url,signal)}
 }
 const displayNames={NGC2174:'Testa di Scimmia',NGC2264:'Nebulosa Cono',IC443:'Nebulosa Medusa',
  M16:'Aquila',M33:'Triangolo',M31:'Andromeda',M45:'Pleiadi',M42:'Orione',IC2177:'Gabbiano'};
@@ -106,10 +131,12 @@ const nameOf=s=>labelKey(s)+(displayNames[s]?' · '+tr(displayNames[s]):'');
 const decimal=(n,digits)=>Number(n).toLocaleString(i18n.language,
  {minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false});
 const sec=n=>decimal(n,1)+' s';
+let abortDecode=null;
 const body=document.body;
 let frame=null,desc=null,recipe=null,accepted=null,images=null,tab='light',layer='final',demo=false;
 let engine=null,split=null,zoom=1,pan={x:0,y:0},fitW=1,fitH=1,hasNative=false,raf=0;
 let epoch=0,timer=0,dirty=false,base=null,back=[],forward=[],locked=false;
+let pendingCommit=false,needsSync=false;
 let side=2048, chosenOutputs={};
 try{side=localStorage.getItem('side')==='1280'?1280:2048}catch(_){}
 function keyFor(){return {frame,recipe:clone(recipe)}}
@@ -152,7 +179,7 @@ function updateLabels(){
  $('objectName').hidden=!displayNames[desc.target];$('demo').hidden=!demo;
  const format=tr('{format} {bits} bit',{format:desc.format,bits:desc.bits});
  $('mediaInfo').textContent=[desc.name,format,desc.linear?tr('Lineare'):tr('Sviluppata'),desc.mosaic?tr('Mosaico'):''].filter(Boolean).join('   ·   ');
- $('dimensions').textContent=[desc.width+' × '+desc.height+' px',scaleLabel()].filter(Boolean).join('   ·   ');
+ $('dimensions').textContent=[originalSize()&&tr('Anteprima'),pixels(desc.width,desc.height),scaleLabel()].filter(Boolean).join('   ·   ');
 }
 function buildPreview(){
  try{return new SkyPreview($('photo'))}
@@ -162,6 +189,15 @@ function buildPreview(){
   c.getContext('2d');return new SkyPreview(c);
  }
 }
+function previewFailed(error){
+ console.warn(error);uiEvent('preview-off');
+ try{engine?.destroy()}catch(_){}
+ engine=null;
+}
+$('photo').addEventListener('webglcontextlost',()=>{
+ uiEvent('preview-off');redraw();
+});
+$('photo').addEventListener('webglcontextrestored',()=>redraw());
 // Reuse the decoded PNG nodes. Loopback deliberately sends no-store headers.
 // One full-size image is decoded on demand for each layer that is inspected.
 function mount(id,node){
@@ -191,10 +227,12 @@ function full(name){
 }
 function draw(){
  if(!images)return;
- const live=dirty&&layer!=='map';
+ let live=dirty&&layer!=='map'&&!!engine&&!engine.suspended;
  if(live){
-  engine.draw(recipe.options,layer,null);
- }else{
+  try{engine.draw(recipe.options,layer,null)}
+  catch(error){live=false;previewFailed(error)}
+ }
+ if(!live){
   mount('exact',full(layer));
  }
  $('photo').hidden=!live;$('exact').hidden=live;$('cover').hidden=true;
@@ -305,14 +343,50 @@ all('[data-tab]').forEach(x=>bind(x,()=>{
  tab=x.dataset.tab;all('[data-tab]').forEach(y=>pressed(y,y===x));showEditor();
 }));
 function setEditorState(fresh){
- dirty=false;endOpening();
+ dirty=false;pendingCommit=false;needsSync=false;endOpening();
  if(fresh){
   back=[];forward=[];zoom=1;pan={x:0,y:0};split=null;layer='final';
-  pressed($('split'),false);chosenOutputs={...desc.outputs};
+  pressed($('split'),false);chosenOutputs=hasNative ? {} : {...desc.outputs};
   updateLabels();showEditor(true);resize();
  }
  base=clone(recipe);lock(false);displayLayer(layer);readyStatus();
  body.dataset.revision=accepted.seq;body.dataset.ready='true';
+ uiEvent('ready');
+}
+// Decode into a separate pool. If a gesture supersedes this revision, close
+// even those ImageBitmaps whose native decode completes after cancellation.
+async function decodeLayers(r,d,reuse,fresh,token){
+ abortDecode?.abort();
+ const controller=abortDecode=new AbortController();
+ const pool={};
+ try{
+  await bounded(async signal=>{
+   const current=fresh || (layer==='map'&&!r.media.map)?'final':layer;
+   await Promise.all(['final','diffuse','stars','original'].map(async name=>{
+    if(name==='original'&&reuse){pool.original=reuse;return}
+    const im=await level(r.media[name],d,signal);
+    if(signal.aborted||token!==epoch){release({im});return}
+    pool[name]=im;
+   }));
+   if(!signal.aborted&&token===epoch&&!(pool.final instanceof HTMLImageElement)){
+    pool[current+'Node']=await getImage(layerURL(r.media,current),signal);
+   }
+  },15000,controller);
+  return pool;
+ }catch(error){release(pool,reuse);throw error}
+ finally{if(controller===abortDecode)abortDecode=null}
+}
+function onlyGreenChanged(a,b){
+ const normalize=r=>{
+  const c=clone(r),o=c.options;
+  if(o.advanced){
+   delete o.advanced.suppress_green;
+   if(!Object.keys(o.advanced).length)delete o.advanced;
+  }
+  return c;
+ };
+ return (a.options.advanced?.suppress_green||0)!==(b.options.advanced?.suppress_green||0)
+    && eq(normalize(a),normalize(b));
 }
 async function install(r,token,fresh,isDemo){
  fresh=fresh||r.frame!==frame;
@@ -320,18 +394,13 @@ async function install(r,token,fresh,isDemo){
  const d=fresh?await api('describe',{frame:r.frame,linear:rec.linear,mosaic:rec.mosaic}):desc;
  if(token!==epoch)return;
  const reuse=(!fresh && rec.linear===accepted.recipe.linear)?images.original:null;
- const entries=await Promise.all(['final','diffuse','stars','original'].map(async name=>[
-  name,name==='original'&&reuse?reuse:await level(r.media[name],d)]));
- const nextImages=Object.fromEntries(entries);
+ const nextImages=await decodeLayers(r,d,reuse,fresh,token);
  if(token!==epoch){release(nextImages,reuse);return}
  const previous=images;
- if(!(nextImages.final instanceof HTMLImageElement)){
-  const current=fresh || (layer==='map'&&!r.media.map)?'final':layer;
-  nextImages[current+'Node']=await getImage(layerURL(r.media,current));
-  if(token!==epoch){release(nextImages,reuse);return}
- }
- if(!engine)engine=buildPreview();
- engine.setImages(nextImages,rec.options);
+ try{
+  if(!engine)engine=buildPreview();
+  engine.setImages(nextImages,rec.options,!fresh&&onlyGreenChanged(accepted.recipe,rec));
+ }catch(error){previewFailed(error)}
  images=nextImages;accepted=r;frame=r.frame;desc=d;demo=isDemo;
  // Keep the same object bound to the controls after a completed edit.
  if(fresh)recipe=clone(rec);
@@ -350,13 +419,23 @@ async function watch(seq,token,fresh=false){
   if(token!==epoch)return;
   if(s.seq>seq){
    // A previous view may have been restored after an external cancellation.
-   if(!fresh)return;
+   if(!fresh&&!(exportSeq===seq&&s.kind==='cancel'))return;
    seq=s.seq;
   }
   if(s.seq<seq){await sleep(80);continue}
   if(s.error)throw Error(s.error);
   if(s.busy){
-   status(s.message,'work',fresh?'':'Anteprima');
+   status(s.message,'work',s.kind==='render'?'Anteprima':'');
+   if(s.cancellable&&(s.kind==='export'||s.kind==='online')){
+    if(exportSeq!==seq){
+     exportSeq=seq;
+     $('cancel').disabled=false;
+     $('cancel').title=tr('Annulla esportazione');
+     $('cancel').setAttribute('aria-label',$('cancel').title);
+     $('pickerHint').hidden=true;$('loading').hidden=false;
+    }
+    $('loadText').textContent=tr(s.message);
+   }else endExport();
    if(fresh){
     $('loadText').textContent=tr(s.message);
     const choosing=s.message.startsWith('Scegli l’immagine in ');
@@ -364,13 +443,14 @@ async function watch(seq,token,fresh=false){
    }
    await sleep(175);continue;
   }
+  endExport();
   if(s.kind==='cancel'){
    endOpening();lock(false);
    if(s.result&&s.frame!==frame)await install(s.result,token,true,s.demo);
    else if(dirty)queueRender();else readyStatus();
    return;
   }
-  if(s.saved||s.kind==='share'){
+  if(s.saved||s.kind==='share'||s.kind==='export'||s.kind==='online'){
    lock(false);status(s.message,'ready');
    if(s.saved)products(s.saved,true);else notify(s.message);
    if(dirty)queueRender();return;
@@ -378,6 +458,22 @@ async function watch(seq,token,fresh=false){
   if(s.result?.seq===seq)await install(s.result,token,fresh,s.demo);
   return;
  }
+}
+// Export cancellation is scoped to the current job. Keep watching until the
+// server acknowledges cancellation or completes an already committed save.
+let exportSeq=null;
+function endExport(){
+ if(exportSeq===null)return;
+ exportSeq=null;$('loading').hidden=true;$('cancel').disabled=false;
+ $('cancel').title=tr('Annulla apertura');
+ $('cancel').setAttribute('aria-label',$('cancel').title);
+}
+async function cancelExport(){
+ const seq=exportSeq;
+ if(seq===null||$('cancel').disabled)return;
+ $('cancel').disabled=true;
+ try{await api('cancel',{seq})}
+ finally{if(seq===exportSeq)$('cancel').disabled=false}
 }
 let serial=Promise.resolve(),opening=null;
 function newOpening(ticket){
@@ -416,9 +512,10 @@ function cancelOpening(){
  }).finally(()=>clearTimeout(limit));
 }
 function launch(action,payload={},binary=null,fresh=false){
- clearTimeout(timer);
+ clearTimeout(timer);pendingCommit=false;abortDecode?.abort();
  const token=++epoch;
- if(action!=='render'){lock(true)}
+ if(action==='render')needsSync=true;
+ else lock(true);
  const loadRequest=fresh?newOpening():null;
  if(fresh){
   if(binary)action+='&ticket='+loadRequest.ticket;
@@ -437,6 +534,8 @@ function launch(action,payload={},binary=null,fresh=false){
  }).catch(err=>{if(token===epoch)handleError(err,fresh)});
 }
 function handleError(err,fresh){
+ uiEvent(err.name==='TimeoutError'?'timeout':'error');
+ endExport();
  if(opening)cancelOpening();
  lock(false);status(err.message,'error','Riprova');failure(err);
  // A tap on an editing control may have overtaken the last acknowledgement.
@@ -445,17 +544,29 @@ function handleError(err,fresh){
  if(!accepted&&fresh)body.dataset.ready='error';
 }
 function queueRender(){
- clearTimeout(timer);const token=++epoch;
+ clearTimeout(timer);pendingCommit=false;
+ const token=++epoch;
+ // If another recipe was actually submitted, re-pin the displayed revision
+ // on the server even when the user's last gesture returned to its value.
+ if(!needsSync&&accepted?.frame===frame&&eq(accepted.recipe,recipe)){
+  dirty=false;readyStatus();redraw();uiEvent('unchanged');return;
+ }
  timer=setTimeout(()=>{if(token===epoch&&recipe)launch('render',keyFor())},220);
 }
 function input(){
  if(locked||!recipe)return;
- ++epoch;clearTimeout(timer);
+ const token=++epoch;clearTimeout(timer);abortDecode?.abort();
+ pendingCommit=true;
+ // Even if iOS interrupts the gesture without any terminal DOM event,
+ // keep the last valid value. A normal release replaces this timer.
+ timer=setTimeout(()=>{
+  if(token===epoch&&pendingCommit&&!locked){uiEvent('idle-commit');commit()}
+ },520);
  dirty=true;if(layer==='map')displayLayer('final');
  status('Anteprima rapida','preview','In modifica');redraw();
 }
 function commit(){
- if(locked||!recipe)return;
+ if(locked||!recipe||!pendingCommit)return;
  if(!eq(base,recipe)){
   back.push(base);if(back.length>45)back.shift();
   forward=[];base=clone(recipe);
@@ -483,7 +594,9 @@ function revise(next,description=desc){
  recipe=next;desc=description;updateLabels();showEditor();input();commit();close();
 }
 on('reset',()=>{if(recipe)revise(unrefined({...recipe,options:clone(currentDefaults())}))});
-$('cancel').addEventListener('click',cancelOpening);
+$('cancel').addEventListener('click',()=>{
+ if(exportSeq===null)cancelOpening();else guard(cancelExport);
+});
 function load(source,file=null){
  close();
  if(file){
@@ -541,7 +654,7 @@ function help(){
  p(tr('Tocca il profilo per cambiarlo o per usare un solo modulo. Trascina un cursore per una simulazione immediata e tocca il numero per inserire un valore preciso.')),
  p(tr('Quando rilasci il cursore, il motore ricalcola la foto in background. Puoi continuare a modificare. Il punto verde indica il risultato definitivo. L’esportazione usa sempre il motore completo.')),
  head(tr('Esame della foto')),p(tr('Pizzica o tocca due volte per ingrandire. Usa il confronto e trascina il divisore. Tocca il livello desiderato per isolare stelle e nebulosità. La mappa è disponibile se il campo è risolto.')),
- head(tr('Archivio locale')),p(tr('Esporta prima di cambiare immagine per conservare le modifiche. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.')),
+ head(tr('Archivio locale')),p(tr('Esporta prima di cambiare immagine. Attiva «Conserva una copia in archivio» per ritrovare i file e il rapporto in Skycrome. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.')),
  button(tr('Torna alla foto'),close));
 }
 on('about',help);
@@ -562,10 +675,10 @@ on('open',()=>{
   hasNative?row('folder',tr('File'),tr('TIFF, FITS e originali ad alta precisione'),()=>load('file')):
             fileRow('folder',tr('File'),tr('TIFF, FITS, PNG, JPEG, WebP e formati supportati'),'files'),
   fileRow('image',tr('Foto'),tr('Scegli dalla libreria fotografica'),'photos'),
-  field(tr('Lato massimo della prossima foto'),size),
+  field(tr('Lato massimo dell’anteprima di lavoro'),size),
   p(tr('Per i TIFF e i FITS usa File. Cambiando foto perderai le regolazioni non esportate.')),
   row('star',tr('Esempio incluso'),tr('NGC 2174 · Testa di Scimmia'),()=>load('demo')),
-  row('history',tr('Archivio'),tr('Risultati già esportati'),archive),
+  row('history',tr('Archivio'),tr('Risultati salvati in Skycrome'),archive),
   hasNative&&head(tr('Altri metodi di apertura')),
   hasNative&&row('image',tr('Foto con Pythonista'),tr('Usa se la libreria di sistema non risponde'),()=>load('photo')),
   hasNative&&fileRow('file',tr('File dalla pagina'),tr('Selettore alternativo per file fino a 300 MiB'),'files'));
@@ -686,12 +799,14 @@ on('inspect',()=>{
  }
  const lin=auto('linear',tr('Lineare'),tr('Già sviluppata')),mos=auto('mosaic',tr('Mosaico'),tr('Singolo campo'));
  const solver=desc.solved?[tr('{count} stelle',{count:desc.matches}),scaleLabel(),desc.rms_px==null?'':'RMS '+decimal(desc.rms_px,2)+' px'].filter(Boolean).join(' · '):tr('Campo non risolto nel catalogo locale');
- sheet(tr('Informazioni sul campo'),head(nameOf(desc.target)||desc.name),p(solver),p($('mediaInfo').textContent+' · '+desc.width+' × '+desc.height+' px'),
+ sheet(tr('Informazioni sul campo'),head(nameOf(desc.target)||desc.name),p(solver),p($('mediaInfo').textContent),
+  originalSize()&&p(tr('TIFF originale')+' · '+pixels(...originalSize())),
+  p(tr('Anteprima')+' · '+pixels(desc.width,desc.height)),
   suggestion(),field(tr('Tipo di dati'),lin),p(tr(desc.linear_reason)),field(tr('Composizione'),mos),p(tr(desc.mosaic_reason)),
   ...[...new Set([...(desc.warnings||[]),...(accepted.warnings||[])])].map(msg=>p(tr(msg))),
   button(tr('Ricalcola in automatico'),async()=>{
    const linear=tri(lin.value),mosaic=tri(mos.value),d=await api('describe',{frame,linear,mosaic});
-   chosenOutputs={...d.outputs};
+   chosenOutputs=hasNative ? {} : {...d.outputs};
    revise({profile:d.suggested,module:null,linear,mosaic,options:clone(d.profiles[d.suggested])},d);
   }));
 });
@@ -733,15 +848,38 @@ async function presets(){
 }
 on('presets',presets);
 const outLabels={layers:'Diffuso e solo stelle',compare:'Confronto con l’originale',solve:'Mappa stellare locale',master:'Master FITS',png16:'PNG a 16 bit'};
-function exportSheet(){
+function pixels(w,h){return w+' × '+h+' px'}
+function originalSize(){
+ const s=desc.nativeSize;
+ return Array.isArray(s)&&s.length===2&&s.every(n=>Number.isSafeInteger(n)&&n>0)&&
+  (s[0]>desc.width||s[1]>desc.height)?s:null;
+}
+function exportSheet(keep=false,fullSize=true){
  const outputs={},checks=[];
+ const original=originalSize(),preview=pixels(desc.width,desc.height);
+ const resolution=original&&checkbox(tr('Risoluzione del TIFF originale')+' · '+pixels(...original),fullSize);
+ const heading=head(tr('PNG finale')+' · '+preview);
+ if(resolution){
+  resolution.box.name='native';
+  resolution.box.onchange=()=>{
+   heading.textContent=tr('PNG finale')+' · '+(resolution.box.checked?pixels(...original):preview);
+  };
+  resolution.box.onchange();
+ }
+ const copy=checkbox(tr('Conserva una copia in archivio'),keep);copy.box.name='archive';
  for(const [k,v] of Object.entries(outLabels)){
-  const c=checkbox(tr(v),desc.available[k]&&chosenOutputs[k]);c.box.name=k;c.box.disabled=!desc.available[k];
+  if(!desc.available[k])continue;
+  const c=checkbox(tr(v),chosenOutputs[k]);c.box.name=k;
   c.box.onchange=()=>{chosenOutputs[k]=c.box.checked};outputs[k]=c.box;checks.push(c.node);
  }
- const get=()=>Object.fromEntries(Object.entries(outputs).map(([k,b])=>[k,b.checked]));
+ const get=()=>Object.fromEntries(Object.keys(outLabels).map(k=>[k,!!outputs[k]?.checked]));
  function save(action,more={}){
-  const payload={...keyFor(),outputs:get(),...more};close();return launch(action,payload);
+  if(locked)throw Error('Attendi il completamento.');
+  const payload={...keyFor(),outputs:get(),archive:copy.box.checked,...more};
+  if(resolution)payload.native=resolution.box.checked;
+  if(payload.destination==='photo'&&payload.outputs.master)
+   throw Error('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.');
+  close();return launch(action,payload);
  }
  function online(){
   const key=entry('','password'),c=checkbox(tr('Autorizzo l’invio ad Astrometry.net per questa esportazione'));
@@ -749,10 +887,18 @@ function exportSheet(){
    field(tr('Chiave API'),key),c.node,button(tr('Invia coordinate ed esporta'),()=>{
     if(!c.box.checked||!key.value.trim())throw Error('Servono la chiave e il consenso.');
     return save('online',{key:key.value.trim(),confirm:true});
-   }),button(tr('Indietro'),exportSheet,'box'));
+   }),button(tr('Indietro'),()=>exportSheet(copy.box.checked,resolution?.box.checked),'box'));
  }
- sheet(tr('Esporta'),head(tr('PNG finale e rapporto')),p(desc.width+' × '+desc.height+' px · '+tr(dirty?'Lo sviluppo verrà completato prima del salvataggio.':'Il risultato verrà conservato nell’archivio locale.')),
-  ...checks,button(tr('Salva in archivio'),()=>save('export')),
+ sheet(tr('Esporta'),heading,resolution?.node,
+  original&&p(tr('Anteprima')+' · '+preview+'. '+tr('La scelta vale per i PNG finali e i livelli. Mappe e confronto usano l’anteprima.')),
+  dirty&&p(tr('Lo sviluppo verrà completato prima del salvataggio.')),
+  p(tr('File aggiuntivi')), ...checks,copy.node,
+  hasNative?button(tr('Salva in File'),()=>save('export',{destination:'file'})):
+            button(tr('Prepara download'),()=>save('export')),
+  hasNative&&button(tr('Salva PNG in Foto'),()=>save('export',{destination:'photo'}),'box'),
+  hasNative&&button(tr('Condividi'),()=>save('export',{destination:'share'}),'box'),
+  hasNative&&row('file',tr('Scegli singoli file'),tr('Include il rapporto JSON'),()=>save('export')),
+  button(tr('Salva in archivio'),()=>save('export',{archive:true}),'box'),
   row('star',tr('Mappa online facoltativa'),tr('Richiede una chiave Astrometry.net'),online));
 }
 on('save',exportSheet);
@@ -761,22 +907,26 @@ function products(saved,done=false){
  for(const f of saved.files){
   const text=f.name+' · '+Math.max(1,Math.round(f.size/1024))+' kB';
   if(hasNative){
-   const c=checkbox(text,f.name.endsWith('_finale.png'));items.push(c.node);checks.push([c.box,f.id]);
+   const c=checkbox(text,f.name.endsWith('_finale.png'));items.push(c.node);checks.push([c.box,f]);
   }else items.push(link(f.id,f.name,text));
  }
  function send(destination){
-  const ids=checks.filter(([b])=>b.checked).map(([,id])=>id);
-  if(!ids.length)throw Error('Seleziona almeno un file.');
+  const files=checks.filter(([b])=>b.checked).map(([,f])=>f);
+  if(!files.length)throw Error('Seleziona almeno un file.');
+  if(destination==='photo'&&files.some(f=>!f.name.toLowerCase().endsWith('.png')))
+   throw Error('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.');
   if(locked)throw Error('Attendi il completamento.');
-  close();return launch('share',{ids,destination});
+  close();return launch('share',{ids:files.map(f=>f.id),destination});
  }
- sheet(done?tr('Esportazione completata'):tr('File esportati'),p(saved.folder),...items,
+ sheet(saved.temporary?tr('File pronti'):done?tr('Esportazione completata'):tr('File esportati'),
+  p(saved.temporary?tr('File temporanei. Salva quelli che vuoi conservare prima di chiudere.'):saved.folder),...items,
   hasNative&&button(tr('Salva in File'),()=>send('file')),hasNative&&button(tr('Salva PNG in Foto'),()=>send('photo'),'box'),
-  hasNative&&button(tr('Condividi'),()=>send('share'),'box'),button(tr('Torna all’archivio'),archive,'box'));
+  hasNative&&button(tr('Condividi'),()=>send('share'),'box'),
+  saved.temporary?button(tr('Torna alla foto'),close,'box'):button(tr('Torna all’archivio'),archive,'box'));
 }
 async function archive(){
  const {jobs}=await api('archive');
- sheet(tr('Archivio'),!jobs.length&&p(tr('Qui troverai le tue esportazioni.')),
+ sheet(tr('Archivio'),!jobs.length&&p(tr('Qui troverai le copie salvate in archivio.')),
   ...jobs.map(folder=>row('folder',folder,'',async()=>products(await api('products',{folder})))));
 }
 // Translate the displayed journal only. Preserve the original for support and copies.
@@ -834,7 +984,7 @@ function more(){
   }finally{language.value=i18n.language;language.disabled=false}
  });
  sheet('Skycrome',field(tr('Lingua'),language),
- row('history',tr('Archivio'),tr('Riapri i file esportati'),archive),
+ row('history',tr('Archivio'),tr('Risultati salvati in Skycrome'),archive),
  row('moon',document.documentElement.classList.contains('night')?tr('Disattiva modalità notte'):tr('Modalità notte'),tr('Filtro rosso solo sullo schermo'),()=>{document.documentElement.classList.toggle('night');close()}),
  row('book',tr('Diagnostica'),tr('Stato del motore e diario'),diagnostics),row('info',tr('Guida rapida'),'Skycrome '+$('about').querySelector('span').textContent+(engineVersion?' · '+tr('Motore')+' '+engineVersion:''),help));
 }
