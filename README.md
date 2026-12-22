@@ -4,7 +4,7 @@ Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome c
 
 **[English manual · 74 pages](docs/Skycrome_Guide_3_2_0_beta6.pdf)** · **[Manuale italiano · 74 pagine](docs/Skycrome_Manuale_3_2_0_beta6.pdf)** · [Find a lesson](docs/README.md)
 
-[**Stable website**](https://popoloni.github.io/skycrome/) · **[Download the Pythonista beta](https://raw.githubusercontent.com/popoloni/skycrome/feature/adaptive-learning/experimental/Skycrome_3_2_0-beta6_iOS.zip)** · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md)
+[**Install Skycrome Beta with Shortcuts**](https://www.icloud.com/shortcuts/96b318ddc29446e5944e69b36e3077ca) · [**Stable website**](https://popoloni.github.io/skycrome/) · **[Download the Pythonista beta](https://raw.githubusercontent.com/popoloni/skycrome/feature/adaptive-learning/experimental/Skycrome_3_2_0-beta6_iOS.zip)** · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md)
 
 Keep this beta in a separate folder. Open the demo and use the wand to compare **Auto Classic** with **Auto Adaptive**. Pages 68–73 explain when suggestions are available. The private Vespera index described on pages 71–72 is absent from the public beta.
 
@@ -16,11 +16,24 @@ Keep this beta in a separate folder. Open the demo and use the wand to compare *
 
 ## Start on iPhone or iPad
 
+### Install with Shortcuts
+
+1. Install [Pythonista 3](https://apps.apple.com/app/pythonista-3/id1085978097) and open the [Skycrome Beta shortcut](https://www.icloud.com/shortcuts/96b318ddc29446e5944e69b36e3077ca). Tap **Get Shortcut** and confirm **Add Shortcut**.
+2. Close the stable editor. Run **Skycrome BETA** once while online to install beta 6. You can then launch it offline.
+3. For a separate Home Screen icon, tap **…** on the shortcut, open **Details**, choose **Add to Home Screen** and tap **Add**.
+
+The shortcut keeps the beta archive, presets, language and logs in `SkycromeBeta` inside Pythonista’s local documents. Existing stable data stays in place. Opening `mobile-app/main.py` directly uses the default shared archive instead.
+
+### Manual installation
+
 1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/feature/adaptive-learning/experimental/Skycrome_3_2_0-beta6_iOS.zip) and extract **Skycrome_3_2_0-beta6** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
 2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. Each PDF shows the controls in its own language.
-3. Try **Light → Tones → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Processing complete** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
-4. Switch between **Final**, **Diffuse** and **Stars**. Tap **Fit** to inspect the stars at 100%. To make them a little smaller, try **Stars → Profile → Diameter** at **95%**.
-5. Tap **Export** and choose **Save to Files**, **Save PNG to Photos** or **Share**. Enable **Keep a copy in the archive** if you also want a local copy. Use **Choose individual files** for a single layer or the report. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
+
+### First edit
+
+1. Try **Light → Tones → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Processing complete** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
+2. Switch between **Final**, **Diffuse** and **Stars**. Tap **Fit** to inspect the stars at 100%. To make them a little smaller, try **Stars → Profile → Diameter** at **95%**.
+3. Tap **Export** and choose **Save to Files**, **Save PNG to Photos** or **Share**. Enable **Keep a copy in the archive** if you also want a local copy. Use **Choose individual files** for a single layer or the report. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
 
 Use **Files** for TIFF or FITS so the photo library does not convert your input. The preview uses up to 2048 pixels on the long side. For lower memory use, choose 1280 before opening the file.
 
