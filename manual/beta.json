@@ -1,0 +1,258 @@
+{
+  "en": [
+    [
+      "Start in Auto Classic",
+      "b_help",
+      "Tap the Skycrome logo to check the beta version. Tap Back to photo. Open the Monkey Head demo, which starts in Auto Classic like every new image.",
+      [
+        [
+          "Find the two choices",
+          "Tap the wand beside Vivid nebula. In Profile and mode, the tick beside Auto Classic shows that the recommended settings are active."
+        ],
+        [
+          "Check the target",
+          "Read the line under Auto Adaptive · beta. “Same target” means the app found a compatible example of this object. The included demo scores 100% because the model knows it."
+        ],
+        [
+          "Read the percentage",
+          "Similarity measures how closely image characteristics match the example. Even at 100%, inspect the stars and the sky before accepting the result."
+        ]
+      ],
+      "The field catalogue identifies the sky. A separate local model suggests edits from 28 examples of 25 objects. Opening pictures, moving sliders and exporting leave the model unchanged.",
+      "How the model works"
+    ],
+    [
+      "Try the suggested settings",
+      "b_suggestion",
+      "Tap Auto Adaptive · beta once. It replaces the current settings immediately. The tick moves when you reopen the panel.",
+      [
+        [
+          "Check the active choice",
+          "The profile can still say Vivid nebula. The tick shows which settings are loaded. Apply profile would restore the defaults for the selected profile and mode."
+        ],
+        [
+          "Compare at 100%",
+          "Close the panel. Tap Fit. Look at a small star close to a cloudy edge. Tap Undo to see Classic, wait for the calculation and tap Redo to see Adaptive. Keep the same zoom."
+        ],
+        [
+          "Apply a preset",
+          "You can edit Adaptive settings. A preset replaces compatible values. Select “Apply additional adjustments only” to keep the main controls. All extras, including curves, are replaced or reset."
+        ]
+      ],
+      "Split view compares the original with the current result. Undo holds up to 45 edits for the open photo. It recalculates the image. Export a copy before opening another file.",
+      "What history keeps"
+    ],
+    [
+      "When Adaptive is unavailable",
+      "b_unmatched",
+      "A field can have a name and a valid star map while the Auto Adaptive row is dimmed. Read the message below that row.",
+      [
+        [
+          "Check the input",
+          "Tap the field name. Check Data type and Composition against the way you captured the image. Correct them only if needed. Reprocess automatically resets the current adjustments."
+        ],
+        [
+          "Check the match",
+          "Beta 6 requires the same target, compatible data and a similar image. It cannot borrow settings from another cluster or nebula. A different crop can change the match."
+        ],
+        [
+          "Continue in Classic",
+          "M3 shows “No compatible examples”. Start with the recommended Gentle profile. Check the stars in the bright core. If faint companions fade, increase Stars → Profile → Faint stars."
+        ]
+      ],
+      "“Suggestion awaiting validation” means the model has no approved transfer for this case. Waiting or connecting to the internet will not unlock it.",
+      "No extra download"
+    ],
+    [
+      "Replay a Vespera choice",
+      "b_replay",
+      "The optional private Vespera edition can recall a previous choice for a particular TIFF. The public beta does not include that personal index.",
+      [
+        [
+          "Open the reviewed file",
+          "In Open, choose a 2048 px preview. Use Files to load the original 16-bit TIFF. Leave Data type and Composition on Auto. Tap the wand."
+        ],
+        [
+          "Read the saved choice",
+          "Vespera · 01 + 02 shows the approved starting point. Here it is B · Balanced. Tap the row to apply it. A rejected image has no approved choice to apply."
+        ],
+        [
+          "Try a refinement",
+          "If shown, tap Vespera · 02C or 02D. Each selection replaces the previous one. Undo returns to it. On this Eagle Nebula stack, compare the outer edges of the cloud."
+        ]
+      ],
+      "The file contents and processing engine must match the review. A renamed copy can work. A converted or resaved version may lose the match, even if the image looks identical.",
+      "Why a row is missing"
+    ],
+    [
+      "Keep a two-pass result",
+      "b_two",
+      "On selected Vespera TIFFs, Skycrome can combine a development of the subject with a second treatment of the sky.",
+      [
+        [
+          "Check what is applied",
+          "Some 02C choices save only settings. Others use two passes. The 02D choice shown here softens the transition near the edges of M16."
+        ],
+        [
+          "Inspect the boundary",
+          "Wait for Processing complete. Compare the diffuse layer at 100% near a faint outer filament. Look for an abrupt edge or a discoloured border. Undo the change if the filament disappears."
+        ],
+        [
+          "Save the actual image",
+          "Tap the bookmark. “Settings only, without sky blending” describes what the preset saves. Applying a preset or example removes the blend. Export the PNG first."
+        ]
+      ],
+      "To repeat the blend, keep the original TIFF and the matching private index. Open the same source at the reviewed size and select the Vespera row again.",
+      "A preset has limits"
+    ],
+    [
+      "Reduce a green cast gently",
+      "b_green",
+      "The beta improves the preview when you move Reduce green repeatedly. Try this control on diffuse light before adjusting stellar colours.",
+      [
+        [
+          "Check the background",
+          "Select Diffuse under the picture. Compare two patches of empty sky. If only a bright cloud is green, avoid correcting the whole field on that evidence alone."
+        ],
+        [
+          "Start with a small change",
+          "In Colour → Diffuse, try Reduce green at 10%, then 25%. This lowers green where it exceeds both red and blue. It preserves the separate star layer."
+        ],
+        [
+          "Judge the final view",
+          "Release the slider. Wait for Processing complete and check Final at 100%. Tap Undo to compare. Reduce the amount if delicate green or cyan structure loses its colour."
+        ]
+      ],
+      "At 100% the control removes all excess above the stronger of red and blue. It still leaves green in the image. Repeating the same setting does not stack the effect.",
+      "What 100% means"
+    ]
+  ],
+  "it": [
+    [
+      "Parti da Auto Classic",
+      "b_help",
+      "Tocca il logo Skycrome per controllare la versione beta. Tocca Torna alla foto. Anche l’esempio della Testa di Scimmia si apre in Auto Classic.",
+      [
+        [
+          "Trova le due opzioni",
+          "Tocca la bacchetta accanto a Nebulosa intensa. In Profilo e modalità, il segno di spunta accanto ad Auto Classic indica che sono attive le regolazioni consigliate."
+        ],
+        [
+          "Verifica il soggetto",
+          "Leggi la riga sotto Auto Adaptive · beta. “Stesso soggetto” indica che esiste un esempio compatibile di questo oggetto. La foto inclusa raggiunge il 100% perché il modello la conosce."
+        ],
+        [
+          "Interpreta la percentuale",
+          "La somiglianza indica quanto le caratteristiche della foto si avvicinano a quelle dell’esempio. Anche al 100%, controlla le stelle e il cielo prima di accettare il risultato."
+        ]
+      ],
+      "Il catalogo stellare identifica il campo. Un modello locale separato suggerisce le regolazioni da 28 esempi di 25 oggetti. Aprire, modificare ed esportare foto lascia invariato il modello.",
+      "Come funziona il modello"
+    ],
+    [
+      "Prova le regolazioni suggerite",
+      "b_suggestion",
+      "Tocca Auto Adaptive · beta una volta. Sostituisce subito le regolazioni correnti. Riapri il pannello per vedere la nuova spunta.",
+      [
+        [
+          "Verifica la scelta",
+          "Il profilo può ancora chiamarsi Nebulosa intensa. La spunta indica quali regolazioni sono attive. Applica profilo ripristinerebbe i valori iniziali del profilo e della modalità scelti."
+        ],
+        [
+          "Confronta al 100%",
+          "Chiudi il pannello. Tocca Adatta. Scegli una stellina sul bordo della nebulosa. Tocca Annulla modifica per vedere Classic, attendi il calcolo e poi Ripeti modifica per Adaptive. Mantieni lo stesso zoom."
+        ],
+        [
+          "Applica un preset",
+          "Puoi modificare i valori di Adaptive. Un preset sostituisce quelli compatibili. “Applica solo le regolazioni extra” mantiene i comandi principali, ma sostituisce o azzera tutti gli extra, curve incluse."
+        ]
+      ],
+      "La vista divisa confronta originale e risultato. Puoi annullare fino a 45 modifiche della foto aperta. Ogni volta il motore la ricalcola. Esporta una copia prima di aprire un altro file.",
+      "Cosa conserva la cronologia"
+    ],
+    [
+      "Quando Adaptive non è disponibile",
+      "b_unmatched",
+      "Anche un campo riconosciuto con una mappa valida può mostrare Auto Adaptive in grigio. Leggi il messaggio sotto la voce.",
+      [
+        [
+          "Controlla i dati",
+          "Tocca il nome del campo. Verifica Tipo di dati e Composizione in base alla ripresa. Correggili solo se necessario. Ricalcola in automatico azzera le regolazioni correnti."
+        ],
+        [
+          "Controlla la corrispondenza",
+          "La beta 6 richiede lo stesso soggetto, dati compatibili e un’immagine simile. Non applica le regolazioni di altri ammassi o nebulose. Anche un ritaglio può cambiare la somiglianza."
+        ],
+        [
+          "Continua con Classic",
+          "Per M3 leggi “Nessun esempio compatibile”. Parti dal profilo consigliato Delicato. Controlla le stelle nel nucleo luminoso. Se le compagne si attenuano, aumenta Stelle → Profilo → Stelle deboli."
+        ]
+      ],
+      "“Suggerimento non ancora convalidato” indica che il modello non può trasferire le regolazioni a questa foto. Attendere o collegarsi a Internet non abilita la voce.",
+      "Nessun download necessario"
+    ],
+    [
+      "Richiama una scelta Vespera",
+      "b_replay",
+      "L’edizione privata Vespera può richiamare una scelta fatta su un TIFF specifico. L’indice personale è assente nella beta pubblica.",
+      [
+        [
+          "Apri il file già valutato",
+          "In Apri scegli l’anteprima a 2048 px. Usa File per caricare il TIFF originale a 16 bit. Lascia Tipo di dati e Composizione su Auto. Tocca la bacchetta."
+        ],
+        [
+          "Leggi la scelta salvata",
+          "Vespera · 01 + 02 indica la variante approvata. Qui è B · Equilibrata. Tocca la riga per applicarla. Per una ripresa scartata manca una scelta da applicare."
+        ],
+        [
+          "Prova una rifinitura",
+          "Se compaiono, tocca Vespera · 02C o 02D. Ogni scelta sostituisce la precedente. Annulla modifica la ripristina. Su questa ripresa della Nebulosa Aquila confronta i bordi esterni."
+        ]
+      ],
+      "Il contenuto del file e il motore devono coincidere con quelli della prova. Puoi rinominare il file. Se lo converti o lo salvi di nuovo, potresti perdere la corrispondenza anche se la foto sembra identica.",
+      "Perché può mancare una voce"
+    ],
+    [
+      "Conserva i due sviluppi combinati",
+      "b_two",
+      "Su alcuni TIFF Vespera, Skycrome può combinare uno sviluppo del soggetto con un secondo trattamento del cielo.",
+      [
+        [
+          "Controlla la variante",
+          "Alcune scelte 02C contengono solo regolazioni. Altre usano due sviluppi. La scelta 02D mostrata qui attenua la transizione in prossimità dei bordi di M16."
+        ],
+        [
+          "Esamina il bordo",
+          "Attendi Sviluppo completato. Sul livello Diffuso al 100%, confronta un filamento esterno con il cielo. Cerca tagli netti e bordi di colore anomalo. Annulla la modifica se il filamento scompare."
+        ],
+        [
+          "Salva la foto risultante",
+          "Tocca il segnalibro. “Solo regolazioni, senza fusione del cielo” indica cosa salva il preset. Applicare un preset o un esempio rimuove la fusione. Esporta prima il PNG."
+        ]
+      ],
+      "Per ripetere la fusione, conserva il TIFF originale e il relativo indice privato. Riapri la stessa ripresa alla dimensione di lavoro della prova e seleziona di nuovo la voce Vespera.",
+      "Limiti del preset"
+    ],
+    [
+      "Attenua una dominante verde",
+      "b_green",
+      "La beta migliora l’anteprima quando muovi più volte Riduci verde. Prova il comando sul diffuso prima di regolare i colori stellari.",
+      [
+        [
+          "Esamina il fondo",
+          "Scegli Diffuso sotto la foto. Confronta due zone di cielo vuoto. Se il verde compare soltanto in una nube luminosa, evita di correggere tutto il campo su questa sola indicazione."
+        ],
+        [
+          "Parti da valori bassi",
+          "In Colore → Diffuso, prova Riduci verde al 10%, poi al 25%. Il comando abbassa il verde dove supera sia il rosso sia il blu. Il livello separato delle stelle resta intatto."
+        ],
+        [
+          "Valuta il risultato",
+          "Rilascia il cursore. Attendi Sviluppo completato e controlla Finale al 100%. Tocca Annulla modifica per confrontare. Riduci il valore se le strutture verdi o ciano più tenui perdono colore."
+        ]
+      ],
+      "Al 100% elimini l’eccesso di verde rispetto al maggiore fra rosso e blu. Il verde resta presente nell’immagine. Impostare due volte lo stesso valore non somma l’effetto.",
+      "Cosa significa 100%"
+    ]
+  ]
+}

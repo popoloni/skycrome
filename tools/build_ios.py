@@ -15,7 +15,7 @@ PREFIX = 'Skycrome_' + VERSION.replace('.', '_')
 BETA = '-beta' in VERSION
 DOWNLOAD = ROOT / ('experimental' if BETA else 'downloads') / (PREFIX + '_iOS.zip')
 # The illustrated guide has its own release cycle.
-GUIDE = 'docs/Skycrome_Guide_3_0_1.pdf'
+GUIDE = 'docs/Skycrome_Guide_3_2_0_beta6.pdf'
 FILES = ROOT / 'tools' / 'ios-files.txt'
 
 

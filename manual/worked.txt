@@ -1,0 +1,215 @@
+38 recover
+Monkey Head • retain faint gas|Testa di Scimmia • salvare i veli deboli
+The bundled NGC 2174 image is enough for this exercise. Find the faint upper edge and the notch on the right before you change anything.|Per questa prova basta l’immagine di NGC 2174 inclusa. Prima di iniziare individua il bordo superiore più tenue e la rientranza a destra.
+Start from the demo|Riparti dall’esempio
+Choose Open → Included demo. Check the Vivid nebula profile. Double tap the nebula to enlarge it. Find a small patch of empty sky nearby for comparison.|Scegli Apri → Esempio incluso. Verifica il profilo Nebulosa intensa. Tocca due volte la nebulosa per ingrandirla e cerca una zona di cielo vuoto vicina per il confronto.
+Ease the smoothing|Riduci il filtraggio
+In Details → Noise lower Amount from 100% to 90%. Keep Luminance at 76% and Chrominance at 96%. Wait for Processing complete. Inspect the same edge in Diffuse.|In Dettagli → Rumore abbassa Dosaggio dal 100% al 90%. Lascia Luminanza al 76% e Crominanza al 96%. Attendi Sviluppo completato. Osserva lo stesso bordo in Diffuso.
+Protect the cloud|Proteggi la nube
+Scroll down. Raise Faint nebulosity to 30% and Sky only to 25%. Check the edge at 100%. The cloud should show texture while the neighbouring sky stays smooth.|Scorri verso il basso. Porta Veli deboli al 30% e Solo cielo al 25%. Controlla il bordo al 100%. La nube dovrebbe conservare la trama e il cielo vicino restare uniforme.
+NGC 2174  /  PNG  /  1536 × 864|NGC 2174  /  PNG  /  1536 × 864
+If the empty patch looks as textured as the cloud, bring Amount back towards 100%. If the edge disappears first, try keeping Amount at 90% and raising Sky only by five points.|Se il cielo vuoto ha la stessa trama della nube, riporta Dosaggio verso il 100%. Se il bordo scompare per primo, prova a lasciare Dosaggio al 90% e ad aumentare Solo cielo di cinque punti.
+
+39 pair_NGC2174
+Monkey Head • soften the boundary|Testa di Scimmia • sfumare il bordo
+Continue from page 38. The upper crop is the input. The lower crop shows the same area after all six changes.|Prosegui dalla pagina 38. In alto vedi un ritaglio dell’originale. In basso ritrovi la stessa zona dopo tutte e sei le modifiche.
+Shape the transition|Sfuma il passaggio
+In Light → Sky set Softness to 25% and Faint nebulosity to 15%. Leave Sky background on Auto. Follow the upper cloud edge out into the surrounding sky.|In Luce → Cielo imposta Morbidezza al 25% e Veli deboli al 15%. Lascia Fondo cielo su Auto. Segui il margine superiore della nube fino al cielo circostante.
+Keep the faint stars|Conserva le stelle deboli
+Choose Stars → Profile. Set Faint stars to 35%. Keep Diameter, Brightness and Opacity at 100%. Look for the small stars inside the red cloud.|Scegli Stelle → Profilo. Porta Stelle deboli al 35%. Mantieni Diametro, Luminosità e Opacità al 100%. Cerca le piccole stelle immerse nella nube rossa.
+Test the dark notch|Controlla la rientranza
+Switch between Final and Diffuse. If the dark notch fills with red, lower Faint nebulosity in Light → Sky to 10% and compare again.|Alterna Finale e Diffuso. Se la rientranza scura si riempie di rosso, abbassa Veli deboli in Luce → Cielo al 10% e confronta di nuovo.
+Two controls with the same name|Due comandi con lo stesso nome
+Faint nebulosity in Noise protects delicate structure during smoothing. In Sky it brightens weak emission. Use the bookmark to save your trial before opening the next file.|Veli deboli in Rumore protegge le strutture tenui durante la riduzione del rumore. In Cielo ne alza la luminosità. Salva la prova con il segnalibro prima di aprire un altro file.
+
+40 m33zoom
+M33 • reveal the spiral arms|M33 • far emergere i bracci a spirale
+Use the square JPEG of the Triangulum Galaxy. Find the pale nucleus and one faint arm that you can follow towards the edge of the disc.|Apri il JPEG quadrato della galassia del Triangolo. Individua il nucleo chiaro e un braccio tenue da seguire verso il bordo del disco.
+Check the starting point|Verifica il punto di partenza
+Open the image at the 2048 px limit. Tap M33 and check Already processed. Choose Galaxy / balanced and Full processing. Leave Balance colours using stars on.|Apri la foto con il limite di 2048 px. Tocca M33 e verifica Già sviluppata. Scegli Galassia / equilibrato e Sviluppo completo. Lascia attivo Bilancia sulle stelle.
+Apply the example|Applica l’esempio
+Tap the bookmark next to the wand. Under Example adjustments choose M33 · Triangulum. The extra settings change immediately. Wait for the finished render.|Tocca il segnalibro accanto alla bacchetta. In Esempi di regolazione scegli M33 · Triangolo. Le regolazioni extra cambiano subito. Attendi la fine dello sviluppo.
+Follow the colour|Segui il colore
+In Colour → Diffuse check Vibrance +38%, Temperature −22% and Tint +8%. In Cool check Blue +16%. Double tap to enlarge the arms and inspect the centre.|In Colore → Diffuso verifica Vividezza +38%, Temperatura −22% e Tinta +8%. In Freddi controlla Blu +16%. Tocca due volte per ingrandire i bracci e osserva il centro.
+M33  /  JPEG  /  1290 × 1290|M33  /  JPEG  /  1290 × 1290
+Use the original example JPEG. Skycrome converts its Display P3 colours to sRGB. Saving a new JPEG in another editor can change both the colours and the texture you see.|Usa il JPEG originale dell’esempio. Skycrome ne converte i colori da Display P3 a sRGB. Salvare un altro JPEG con un editor diverso può alterare sia i colori sia la trama.
+
+41 pair_M33
+M33 • judge colour and texture|M33 • valutare colore e trama
+Look at one arm, a gap between arms and an isolated star. A single setting can improve one and spoil the others.|Osserva un braccio, uno spazio fra i bracci e una stella isolata. La stessa regolazione può migliorare una zona e peggiorare le altre.
+Read the diffuse curve|Leggi la curva del diffuso
+Open Curves → Diffuse → RGB. Inputs 32, 64, 128 and 192 map to 30, 65, 145 and 202. This lifts the middle of the disc and keeps the darkest point near its original value.|Apri Curve → Diffuso → RGB. Gli ingressi 32, 64, 128 e 192 diventano 30, 65, 145 e 202. Si schiariscono i mezzitoni del disco e il punto più scuro resta vicino al valore iniziale.
+Check stars on the arms|Controlla le stelle
+In Stars → Profile check Diameter 86%, Brightness 88% and Faint stars 30%. If the stars look like pinholes, try Diameter 92% and compare at 100%.|In Stelle → Profilo controlla Diametro 86%, Luminosità 88% e Stelle deboli 30%. Se le stelle sembrano forellini, prova Diametro al 92% e confronta al 100%.
+Calm the outskirts|Correggi le zone periferiche
+If blue speckles appear, bring Vibrance down towards +20%. For harsh arms, reduce Medium structures from +42% under Details → Sharpness. Change one value at a time.|Se compaiono puntini blu, riduci Vividezza verso +20%. Per bracci troppo incisi abbassa Strutture medie da +42% in Dettagli → Nitidezza. Varia un solo valore alla volta.
+A more neutral disc|Un disco più neutro
+The violet cast is a processing choice. Try lowering Mauve tint in Colour → Profile. Compare at the same zoom and look for the faint arm before deciding which version to keep.|La dominante viola è una scelta estetica. Prova a ridurre Tinta malva in Colore → Profilo. Confronta le immagini allo stesso ingrandimento e cerca il braccio tenue prima di scegliere.
+
+42 coneclose
+Cone Nebula • balance warm and cool|Nebulosa Cono • bilanciare i colori
+The dark cone sits against red emission. The cooler patch near the bright cluster above it gives you a second colour reference.|Il cono scuro si staglia sull’emissione rossa. La zona più fredda vicino all’ammasso luminoso in alto offre un secondo riferimento cromatico.
+Keep the full field|Usa il campo intero
+Open the full WebP. Tap NGC 2264 to check the identification. The local catalogue matched 36 stars in this image. If your count differs, check for a crop or a smaller preview.|Apri il WebP intero. Tocca NGC 2264 per verificare il riconoscimento. Qui il catalogo locale ha trovato 36 corrispondenze. Se il numero cambia, controlla il ritaglio e la dimensione dell’anteprima.
+Apply the example|Applica l’esempio
+Use Adaptive emission with Full processing. Tap the bookmark and choose NGC 2264 · Cone Nebula. Enlarge the tip, then pan up to the cluster.|Usa Emissione adattiva con Sviluppo completo. Tocca il segnalibro e scegli NGC 2264 · Nebulosa Cono. Ingrandisci la punta e spostati verso l’ammasso.
+Check the transition|Controlla la sfumatura
+In Light → Sky inspect Softness 45% and Faint nebulosity 65%. Check the dark tip against both sides of the cloud. Lower the latter to 55% if the tip starts to fade.|In Luce → Cielo verifica Morbidezza 45% e Veli deboli 65%. Confronta la punta scura con i due lati della nube. Se la punta inizia a svanire, riduci Veli deboli al 55%.
+NGC 2264  /  WebP  /  1536 × 864|NGC 2264  /  WebP  /  1536 × 864
+The example also uses Faint nebulosity 35% and Sky only 25% under Details → Noise. Keep those values fixed while adjusting the brightness in Light → Sky.|L’esempio imposta anche Veli deboli al 35% e Solo cielo al 25% in Dettagli → Rumore. Tieni fermi questi valori mentre regoli la luminosità in Luce → Cielo.
+
+43 pair_NGC2264
+Cone Nebula • inspect the cluster|Nebulosa Cono • osservare l’ammasso
+Compare the same cluster above the cone in each crop. Check whether adjacent stars remain distinct against the cooler glow.|Confronta lo stesso ammasso sopra il cono nei due ritagli. Verifica se le stelle vicine restano distinte sul chiarore più freddo.
+Separate the colours|Separa i colori
+In Colour → Warm check Reds +12% and Red hue −4°. In Cool check Cyan +10%. Follow the boundary between the cooler patch and the red cloud. Leave the star colour alone.|In Colore → Caldi verifica Rossi +12% e Tono rossi −4°. In Freddi controlla Ciano +10%. Segui il confine tra il chiarore freddo e la nube rossa. Lascia invariato il colore stellare.
+Count a small group|Conta un gruppo di stelle
+Under Stars → Profile check Diameter 89%, Brightness 91% and Faint stars 25%. If a group seems sparse, raise Faint stars to 35% and check the same group again.|In Stelle → Profilo controlla Diametro 89%, Luminosità 91% e Stelle deboli 25%. Se un gruppo sembra diradato, porta Stelle deboli al 35% e ricontrollalo.
+Inspect the tip|Osserva la punta
+The four diffuse RGB outputs are 31, 76, 144 and 198. If a bright rim forms around the tip, lower Fine detail from +25% under Details → Sharpness.|Le quattro uscite RGB del diffuso sono 31, 76, 144 e 198. Se appare un bordo chiaro attorno alla punta, riduci Dettagli fini da +25% in Dettagli → Nitidezza.
+Separate glow from rings|Distingui chiarore e anelli
+Use Diffuse to see where the blue patch extends beyond the stars. A bright ring exactly following each star calls for a closer look at separation on page 28.|Usa Diffuso per vedere dove il chiarore blu si estende oltre le stelle. Se un anello luminoso segue esattamente ogni stella, ricontrolla la separazione a pagina 28.
+
+44 iczoom
+Jellyfish • restrain a bright star|Medusa • attenuare una stella brillante
+The bright star on the right of IC 443 is a useful test. Aim for a compact centre with a gentle transition into the surrounding sky.|La stella brillante a destra di IC 443 è un buon banco di prova. Cerca un centro compatto che sfumi gradualmente nel cielo circostante.
+Open the WebP|Apri il WebP
+Use the 2048 px limit to keep all 1536 × 864 pixels. The catalogue matched 27 stars. Confirm Adaptive emission and Full processing before applying the example.|Usa il limite di 2048 px per mantenere tutti i 1536 × 864 pixel. Il catalogo ha trovato 27 corrispondenze. Verifica Emissione adattiva e Sviluppo completo prima di applicare l’esempio.
+Read the star settings|Leggi i valori stellari
+Tap the bookmark and choose IC 443 · Jellyfish Nebula. In Stars → Profile check Diameter 84%, Brightness 88%, Reduce haloes 40% and Faint stars 30%.|Tocca il segnalibro e scegli IC 443 · Nebulosa Medusa. In Stelle → Profilo verifica Diametro 84%, Luminosità 88%, Riduci aloni 40% e Stelle deboli 30%.
+Zoom to 100%|Ingrandisci al 100%
+Return to Fit, tap it again and pan right. Inspect the centre, outer glow and small neighbours. If the star looks cut out, lower Reduce haloes to 30% before changing its diameter.|Tocca la percentuale, poi Adatta e spostati a destra. Osserva centro, alone e stelle vicine. Se la stella sembra ritagliata, porta Riduci aloni al 30% prima di cambiarne il diametro.
+IC 443  /  WebP  /  1536 × 864|IC 443  /  WebP  /  1536 × 864
+If the centre is missing in Stars, inspect Threshold in Separate before adjusting brightness. Keep artificial diffraction spikes off while checking the star. See page 67 for a comparison.|Se il centro manca in Stelle, controlla Soglia in Separa prima di regolare la luminosità. Lascia spenti gli spike artificiali durante la verifica. Vedi il confronto a pagina 67.
+
+45 pair_IC443
+Jellyfish • follow the fine arc|Medusa • seguire l’arco sottile
+Trace the red arc from the bright crest into the fainter branches. Compare the same stretch in the upper and lower crops.|Segui l’arco rosso dalla cresta luminosa alle diramazioni più tenui. Confronta lo stesso tratto nel ritaglio superiore e in quello inferiore.
+Keep shades of red|Conserva le sfumature
+The example uses Reds −8% and Sky background 24. If the crest becomes a flat band of red, try Reds −12% and inspect the red channel in the histogram on page 60.|L’esempio usa Rossi −8% e Fondo cielo 24. Se la cresta diventa una fascia di rosso uniforme, prova Rossi −12% e verifica il canale rosso nell’istogramma a pagina 60.
+Check for ringing|Cerca doppi contorni
+Under Details → Scales, Fine is +25%. Ring protection in Deconvolution is 35%. If a dark line follows the arc, reduce Fine to +10% and wait for the full result.|In Dettagli → Scale, Fine è a +25%. Anti anelli in Deconvoluzione è al 35%. Se una linea scura segue l’arco, riduci Fine a +10% e attendi il risultato completo.
+Compare at two scales|Confronta due ingrandimenti
+In Sharpness the example uses Fine detail +45% and Medium structures +38%. Inspect grain at 100%. Return to Fit and check that the filaments still connect to the shell.|In Nitidezza l’esempio usa Dettagli fini +45% e Strutture medie +38%. Controlla la grana al 100%. Torna ad Adatta e verifica che i filamenti restino collegati al guscio.
+Separate the two effects|Isola i due effetti
+Fine changes how deconvolution recovers the smallest structures. Fine detail changes local contrast. Reduce one at a time to see which adjustment caused a rough edge.|Fine cambia il recupero delle strutture più piccole durante la deconvoluzione. Dettagli fini regola il contrasto locale. Riducili uno alla volta per capire quale rende ruvido il bordo.
+
+46 m42core
+Orion • develop a linear mosaic|Orione • sviluppare un mosaico lineare
+This Vespera Passenger TIFF from Milan includes a brilliant core and faint emission around the Horsehead. Keep both in view while choosing the stretch.|Il TIFF ripreso a Milano con Vespera Passenger unisce un nucleo luminoso ai deboli veli della Testa di Cavallo. Valuta entrambi scegliendo lo stiramento.
+Check the full source|Controlla l’originale
+Open the TIFF via Files at the 2048 px limit. Check Linear, Mosaic and Auto field · M42. The full 3443 × 7226 image gives a 976 × 2048 preview.|Apri il TIFF da File con il limite di 2048 px. Verifica Lineare, Mosaico e Campo automatico · M42. Dall’immagine di 3443 × 7226 ottieni un’anteprima di 976 × 2048.
+Look between the clouds|Guarda fra le nubi
+This profile corrects the background before the stretch. Compare two patches of open sky on opposite sides. If one remains much brighter, revisit Light → Gradient on page 21.|Il profilo corregge il fondo prima dello stiramento. Confronta due zone di cielo vuoto sui lati opposti. Se una resta molto più chiara, torna a Luce → Gradiente a pagina 21.
+Check the core|Controlla il nucleo
+Tap the bookmark and choose M42 · Orion. In Light → Sky check Sky background 21, Softness 45% and Highlights 64%. Tap Fit and pan to the bright core to inspect its texture.|Tocca il segnalibro e scegli M42 · Orione. In Luce → Cielo verifica Fondo cielo 21, Morbidezza 45% e Alte luci 64%. Tocca Adatta e spostati sul nucleo per osservarne la trama.
+Working with the practice file|Usare il file per gli esercizi
+The practice TIFF already measures 976 × 2048. It lets you repeat the tonal adjustments. Only the original TIFF contains the additional detail needed for the full-size export.|Il TIFF per gli esercizi misura già 976 × 2048. Puoi usarlo per ripetere le regolazioni tonali. Solo il TIFF originale contiene i dettagli necessari per l’esportazione alla dimensione massima.
+
+47 pair_M42
+Orion • check the Horsehead|Orione • verificare la Testa di Cavallo
+Move down the mosaic to the dark silhouette above the Flame Nebula. Look for a soft red curtain of light behind it.|Scendi nel mosaico fino alla sagoma scura sopra la nebulosa Fiamma. Cerca la tenue cortina di luce rossa alle sue spalle.
+Compare the same pixels|Confronta gli stessi pixel
+The upper panel shows the input with a global stretch to make it visible. The lower panel shows the same part of the processed example. Trace the outline of the head.|In alto vedi l’originale con uno stiramento globale per renderlo visibile. In basso ritrovi la stessa zona dopo lo sviluppo. Segui il profilo della testa.
+Protect the silhouette|Proteggi la sagoma
+In Light → Sky check Faint nebulosity 55% and Transition 85%. If the sky looks hazy, lower Faint nebulosity to 45% and compare the edge of the red curtain.|In Luce → Cielo verifica Veli deboli 55% e Transizione 85%. Se il cielo sembra velato, abbassa Veli deboli al 45% e confronta il bordo della cortina rossa.
+Recheck the bright end|Ritorna al nucleo
+Return to the full mosaic and revisit M42 at 100%. A change that reveals the Horsehead may flatten the core. Save two presets if you like a different balance at each end.|Torna al mosaico intero e riguarda M42 al 100%. Una modifica che rivela la Testa di Cavallo può appiattire il nucleo. Salva due preset se preferisci un equilibrio diverso alle due estremità.
+Inspect the exported PNG|Controlla il PNG esportato
+Check a bright star and its faint neighbours at 100%. Full-size TIFF export limits extra rings around stellar cores. A broad glow may already be visible in the original.|Esamina una stella brillante e le vicine più deboli al 100%. L’esportazione a piena risoluzione limita gli anelli aggiuntivi intorno ai nuclei stellari. Un alone ampio può già apparire nell’originale.
+
+48 newpreset
+Save a reusable preset|Salvare un preset riutilizzabile
+A preset stores the adjustments. Export saves the rendered files. Keep the original stack alongside them to revisit the edit later.|Il preset memorizza le regolazioni. Con Esporta salvi i file elaborati. Conserva anche lo stack originale per riprendere il lavoro in seguito.
+Start from a checked edit|Verifica il risultato
+Wait for Processing complete. Tap the bookmark next to the wand and choose Save current adjustments. Check the profile or module shown under the command.|Attendi Sviluppo completato. Tocca il segnalibro accanto alla bacchetta e scegli Salva regolazioni attuali. Controlla il profilo o il modulo indicato sotto il comando.
+Name the recipe|Scegli un nome
+Enter a name that will help you recognise the result, such as “M33 • Quiet stars”. Check Telescope and Target type. These tags help order your presets when you open other files.|Scegli un nome che ti ricordi il risultato, come “M33 • Stelle discrete”. Controlla Telescopio e Tipo di soggetto. Le due etichette aiutano a ordinare i preset quando apri altri file.
+Verify the entry|Verifica il salvataggio
+Tap Save. Reopen the bookmark and find your preset above Example adjustments. If the name is already in use with the same tags, add a short note such as “less red”.|Tocca Salva. Riapri il segnalibro e cerca il preset sopra Esempi di regolazione. Se il nome esiste già con le stesse etichette, aggiungi una nota come “meno rosso”.
+Keep a useful record|Conserva i riferimenti
+Save the working size and profile with your notes. A recipe that works on a 2048 px preview can give different star sizes when applied to a 1280 px preview.|Annota la dimensione di lavoro e il profilo. Le stesse regolazioni applicate a un’anteprima di 2048 px e a una di 1280 px possono produrre stelle di dimensioni diverse.
+
+49 applypreset
+Apply or replace a preset|Applicare o sostituire un preset
+Open the source first. Check how Skycrome reads the file and choose a profile. Then tap the bookmark and select your saved name.|Apri prima l’originale. Verifica come Skycrome interpreta il file e scegli il profilo. Poi tocca il segnalibro e seleziona il nome salvato.
+Choose what to restore|Scegli cosa ripristinare
+Tick Apply additional adjustments only to keep the current base controls. This replaces extra settings, levels, curves and noise amount. Clear the box to include compatible base controls too.|Seleziona Applica solo le regolazioni extra per mantenere i comandi di base. Cambiano le regolazioni extra, i livelli, le curve e il dosaggio del rumore. Togli la spunta per includere i valori di base compatibili.
+Compare after applying|Confronta dopo l’applicazione
+Tap Apply preset. The active profile and input type stay in place. Missing extra adjustments return to neutral. Inspect Final, then use Undo and Redo to compare.|Tocca Applica preset. Profilo attivo e tipo di dati restano invariati. I valori extra assenti tornano neutri. Controlla Finale e confronta con Annulla e Ripeti.
+Keep both or replace|Conserva o sostituisci
+Choose Replace with current adjustments and confirm to overwrite the preset. Delete preset also asks for confirmation. Save a new name to preserve both versions.|Scegli Sostituisci con le regolazioni attuali e conferma per sovrascrivere il preset. Anche Elimina preset richiede conferma. Per mantenere entrambe le versioni usa un nome nuovo.
+Four built-in recipes|Quattro ricette incluse
+The four entries under Example adjustments apply their extra settings immediately. The catalogue identifies a field independently. Choose the example yourself as on pages 40–47.|Le quattro voci in Esempi di regolazione applicano subito i valori extra. Il catalogo identifica il campo separatamente. Scegli tu l’esempio da applicare, come alle pagine 40–47.
+
+50 export
+Export the finished image|Esportare l’immagine finale
+Tap Export and check the dimensions beside Final PNG. You can save the result directly and decide whether to keep a second copy in Skycrome.|Tocca Esporta e controlla le dimensioni accanto a PNG finale. Puoi salvare direttamente e decidere se tenere una seconda copia in Skycrome.
+Check the image size|Verifica le dimensioni
+For a large supported 16-bit TIFF, Original TIFF resolution starts enabled. It covers both final PNGs and the separate layers. Turn it off for working-size copies.|Per un TIFF compatibile a 16 bit più grande dell’anteprima, Risoluzione del TIFF originale è già attiva. Vale per i PNG finali e i livelli separati. Disattivala per ottenere copie alla dimensione di lavoro.
+Choose a destination|Scegli la destinazione
+On iOS select Save to Files, Save PNG to Photos or Share. Use Files for a FITS master. In a desktop browser use Prepare downloads, then open each download link.|Su iOS scegli Salva in File, Salva PNG in Foto o Condividi. Per il master FITS usa File. Nel browser del computer scegli Prepara download e apri ogni collegamento.
+Decide what to keep|Decidi cosa conservare
+Enable Keep a copy in the archive for a second copy and report. Save to archive stores a local set only. Use Choose individual files for one layer or the JSON report.|Attiva Conserva una copia in archivio per avere anche i file e il rapporto in Skycrome. Salva in archivio crea solo la copia locale. Con Scegli singoli file seleziona un livello o il rapporto JSON.
+The Orion example|L’esempio di Orione
+Here the final PNG and separate layers keep all 3443 × 7226 pixels. The local map and comparison use the 976 × 2048 preview. Check the saved PNG in Files at 100%.|Qui il PNG finale e i livelli separati mantengono tutti i 3443 × 7226 pixel. La mappa locale e il confronto usano l’anteprima di 976 × 2048. In File controlla il PNG al 100%.
+
+51 fits_export
+Choose 16-bit PNG or FITS|Scegliere tra PNG a 16 bit e FITS
+Use a 16-bit PNG to edit the visible result further. Choose a FITS master to work on the processed linear signal before the display stretch.|Usa un PNG a 16 bit per ritoccare il risultato visibile. Scegli un master FITS per lavorare sul segnale lineare elaborato prima dello stiramento.
+Select the bit depth|Scegli la profondità
+Tick 16-bit PNG for a second rendering from a supported high-bit-depth PNG, TIFF or FITS. This preserves finer tonal steps. The separate TIFF resolution setting controls the pixel dimensions.|Seleziona PNG a 16 bit per una seconda versione da PNG, TIFF o FITS compatibili ad alta profondità. Conserva più gradazioni. La dimensione in pixel dipende dall’opzione separata per la risoluzione TIFF.
+Save the linear signal|Salva il segnale lineare
+FITS master is available for linear FITS inputs. It holds processed 32-bit floating-point RGB values in relative units. Keep the original for its metadata and any fresh calibration.|Master FITS è disponibile per gli ingressi FITS lineari. Contiene valori RGB elaborati in unità relative a 32 bit in virgola mobile. Conserva l’originale per i metadati e per eventuali nuove calibrazioni.
+Save both to Files|Salva entrambi in File
+Select both boxes shown here, then tap Save to Files. The regular 8-bit PNG is included. A linear FITS master can look nearly black in a normal viewer. Apply a display stretch to inspect it.|Seleziona le due caselle in figura e tocca Salva in File. Ricevi anche il normale PNG a 8 bit. Un master FITS lineare può apparire quasi nero. Applica uno stiramento di visualizzazione per esaminarlo.
+Why the screen differs|Perché cambia la schermata
+This screen uses a 610 × 1280 linear FITS copy derived from the Orion TIFF. Opening the TIFF directly gives you the PNG options. Changing the file extension cannot convert the data.|Qui è aperta una copia FITS lineare di 610 × 1280 ricavata dal TIFF di Orione. Aprendo il TIFF direttamente trovi le opzioni PNG. Cambiare l’estensione del file non converte i dati.
+
+52 archive
+Retrieve and share the files|Ritrovare e condividere i file
+Use Open → Archive or choose Archive from the three-dot menu. Each dated folder holds the files and report saved in that export.|Scegli Apri → Archivio oppure Archivio dal menu con i tre puntini. Ogni cartella datata contiene i file e il rapporto di quella esportazione.
+Find the right copy|Individua la copia giusta
+Check the date, time and source name. Tap a folder. In Pythonista the final PNG starts selected. Clear it to send only a different layer or the JSON report.|Controlla data, ora e nome della sorgente. Tocca la cartella. In Pythonista il PNG finale è già selezionato. Togli la spunta per inviare solo un altro livello o il rapporto JSON.
+Choose a destination|Scegli la destinazione
+Save to Files accepts all products. For Save PNG to Photos select PNG files only. Share opens the system sheet and bundles several selected files into one ZIP.|Salva in File accetta tutti i prodotti. Per Salva PNG in Foto seleziona solo PNG. Condividi apre il pannello di sistema e raccoglie più file selezionati in uno ZIP.
+Resume an edit|Riprendi una modifica
+To continue editing, reopen the original stack and apply a saved preset. If you exported without an archive copy, save the temporary files you need before closing the session.|Per riprendere il lavoro riapri lo stack originale e applica il preset salvato. Se hai esportato senza una copia in archivio, salva i file temporanei che ti servono prima di chiudere la sessione.
+Recombine the layers|Ricomponi i livelli
+To rebuild the 8-bit result in another editor, add the diffuse and star layers channel by channel at 100% in the same RGB encoding. A second screen blend changes the result.|Per ricostruire il risultato a 8 bit in un altro editor somma i livelli diffuso e stellare canale per canale al 100% nella stessa codifica RGB. Una seconda fusione in modalità Scolora cambia il risultato.
+
+53 online
+Request an optional online map|Richiedere una mappa online
+Start with the local catalogue on page 57. If you need a second identification, Skycrome can contact Astrometry.net during export.|Inizia dal catalogo locale a pagina 57. Se ti serve un secondo riconoscimento, Skycrome può contattare Astrometry.net durante l’esportazione.
+Review the data sent|Controlla i dati inviati
+Choose Export → Optional online map. The service receives your API key, the image dimensions and up to 350 stellar centre positions. The photo stays on your device.|Scegli Esporta → Mappa online facoltativa. Il servizio riceve la chiave API, le dimensioni dell’immagine e le coordinate di un massimo di 350 centri stellari. La foto resta sul dispositivo.
+Choose whether to proceed|Decidi se procedere
+Enter your Astrometry.net API key. Tick the consent box for this export only if you agree to the transfer. Tap Send coordinates and export. The service needs a connection and may fail to solve the field.|Inserisci la tua chiave API di Astrometry.net. Se accetti l’invio, dai il consenso per questa esportazione e premi Invia coordinate ed esporta. Serve una connessione e il servizio può non riconoscere il campo.
+Stay offline|Lavora senza connessione
+Use Back to return to the export panel. Select Local star map if available and choose a destination. The online service remains unused when you follow this route.|Usa Indietro per tornare all’esportazione. Se disponibile, seleziona Mappa stellare locale e scegli una destinazione. Seguendo questo percorso il servizio online resta inattivo.
+What this guide shows|La schermata di esempio
+The screen shows the consent step. We used the local catalogue for the photographs in this guide. We left the API key blank and sent no coordinates.|La schermata mostra la richiesta di consenso. Per le immagini della guida abbiamo usato il catalogo locale. Abbiamo lasciato vuoto il campo della chiave API senza inviare coordinate.
+
+54 cancel
+Recover a stalled photo selection|Sbloccare la selezione di una foto
+If the photo library disappears, check which panel remains. The controls available depend on whether the system picker is still open.|Se la libreria fotografica scompare, osserva quale pannello rimane. Per annullare, verifica anzitutto se il selettore di sistema è ancora aperto.
+The picker is still visible|Il selettore è visibile
+Use the system’s cancel control. Skycrome cannot dismiss a visible system window. If the Open panel returns without an image, close it with × or tap Photos again.|Annulla dal selettore di sistema. Skycrome non può chiudere una finestra di sistema visibile. Se torna il pannello Apri senza una nuova immagine, chiudilo con × oppure tocca di nuovo Foto.
+The loading message remains|Resta il caricamento
+If the picker has closed, tap × Cancel in the loading message. Skycrome stops waiting. Check the target name. If no new image arrived, the previous photo and edits remain.|Se il selettore si è chiuso, tocca × Annulla nel messaggio di caricamento. Skycrome interrompe l’attesa. Verifica il nome del soggetto. Se la nuova immagine non è arrivata restano la foto e le modifiche precedenti.
+Choose another route|Prova un’altra strada
+After tapping Cancel, tap Open and try Photos or Files from the browser. If the default photo library stalls, choose Other ways to open a photo → Photos via Pythonista.|Dopo Annulla, tocca Apri e riprova con Foto o File dalla pagina. Se è la libreria predefinita a bloccarsi, scegli Altri metodi di apertura → Foto con Pythonista.
+Check the image first|Controlla prima la foto
+Browser uploads accept files up to 300 MiB. A transfer already in progress may take time to release resources. Save the current edit before trying another file.|Il caricamento dalla pagina accetta file fino a 300 MiB. Un trasferimento già iniziato può richiedere tempo per liberare le risorse. Salva il lavoro prima di provare con un altro file.
+
+55 diagnosis
+Read and save the diagnostic log|Leggere e salvare il diario
+Tap the bottom status strip or open Diagnostics from the three-dot menu. The panel shows where this session writes its log.|Tocca la barra di stato in basso oppure scegli Diagnostica dal menu con i tre puntini. Il pannello mostra dove viene scritto il diario della sessione.
+Find the last action|Trova l’ultima azione
+Read the last STEP and look for VIEW, SAVED or CANCELLED. If the last entry asks for a photo, you know where the record stopped. The reason for the interruption may still be unknown.|Leggi l’ultima FASE e cerca VISTA, SALVATA o ANNULLATA. Se il diario termina con la richiesta di scegliere una foto, sai dove si è fermata la registrazione. La causa può restare incerta.
+Compare memory readings|Confronta la memoria
+Current RSS measures resident memory now. Peak memory can stay high after a large image closes. Compare current values after processing finishes. Selection and processing time are recorded separately.|RSS attuale misura la memoria residente in quel momento. Memoria max può restare alta dopo la chiusura di una foto grande. Confronta i valori attuali a sviluppo finito. I tempi di scelta e sviluppo sono separati.
+Save the evidence|Salva il diario
+Choose Copy log or Save log to Files. In a browser use Download log. If Previous session appears after a restart, select Open log. Remove private names and paths before sharing.|Scegli Copia diario o Salva diario in File. Nel browser usa Scarica diario. Se al riavvio appare Sessione precedente, scegli Apri diario. Prima di condividerlo elimina nomi e percorsi privati.
+Troubleshooting a TIFF export|Verifica di un’esportazione TIFF
+Copied and downloaded logs keep the original Italian entries. Find the TIFF entry and compare the original dimensions with the preview. If the full source becomes unavailable, check free space and reopen the original via Files.|Le copie del diario mantengono le voci originali in italiano. Cerca la riga TIFF e confronta le dimensioni originali con l’anteprima. Se l’originale non è più disponibile, controlla lo spazio libero e riapri il TIFF da File.

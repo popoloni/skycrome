@@ -1,0 +1,263 @@
+3 demo
+Install or update Skycrome|Installare o aggiornare Skycrome
+The editor opens with a real photograph of the Monkey Head Nebula. You can try every step before opening your own data.|L’editor si apre con una fotografia della nebulosa Testa di Scimmia. Puoi provare ogni passaggio prima di caricare una tua ripresa.
+Keep the folder intact|Conserva la cartella intera
+Stop the previous script. Extract the {version} package in Files. Copy the complete folder into Pythonista 3. If you use iCloud, wait for the files to finish downloading.|Ferma lo script precedente. Estrai il pacchetto {version} in File. Copia l’intera cartella in Pythonista 3. Se usi iCloud, attendi la fine del trasferimento.
+Start the editor|Avvia l’editor
+Open mobile-app/main.py and press Run. Leave the script running. The first launch may take a few seconds. Wait for the image and the controls below it.|Apri mobile-app/main.py e premi il pulsante di avvio. Lascia lo script in esecuzione. Al primo avvio attendi qualche secondo fino alla comparsa della foto e dei comandi.
+Keep the classic view|Mantieni la vista classica
+To use the classic dialogs, first close the editor. Run Skycrome_v2_5_0.py in the top folder. Both interfaces share saved presets and the archive.|Per usare la versione a finestre, chiudi prima l’editor. Esegui Skycrome_v2_5_0.py nella cartella principale. Le due interfacce condividono le regolazioni salvate e l’archivio.
+First launch|Primo avvio
+If the interface opens in another language, tap the three dots, then choose English from the language list. See page 10. Keep each release in a separate folder.|Se l’interfaccia si apre in un’altra lingua, tocca i tre puntini e scegli Italiano nell’elenco delle lingue. Vedi pagina 10. Usa una cartella diversa per ogni versione.
+
+4 gamma_confirmed
+Make your first edit|La prima regolazione
+Follow the cloud at the right edge of the nebula. The aim is to see a little more gas while keeping the surrounding sky dark.|Segui la nube sul bordo destro della nebulosa. L’obiettivo è distinguere un po’ più di gas e mantenere scuro il cielo circostante.
+Find the starting value|Trova il valore iniziale
+Choose Light → Tones. On the fresh demo check Black 0, White 255 and Gamma 1.00. Leave both end points alone for this exercise.|Apri Luce → Toni. Nell’esempio appena caricato controlla Nero 0, Bianco 255 e Gamma 1,00. Per questa prova lascia fermi i due estremi.
+Lift the midtones|Schiarisci i mezzitoni
+Drag Gamma to 1.12 or tap its value and enter 1.12. Confirm with OK. Wait for Processing complete before judging the small stars.|Porta Gamma a 1,12 oppure tocca il valore e scrivi 1,12. Conferma con OK. Attendi Sviluppo completato prima di valutare le stelle più piccole.
+Compare and save|Confronta e salva
+Tap the split rectangle beside the target. Drag the divider across the cloud. Close the comparison. In Pythonista choose Export → Save to Files.|Tocca il rettangolo diviso vicino al nome del soggetto. Trascina il divisore sulla nube. Chiudi il confronto. In Pythonista scegli Esporta → Salva in File.
+A useful reference|Un riferimento utile
+The divider compares the original with the current result. Use Undo and Redo to compare the two gamma values alone. Look for grain in the newly visible sky.|Il divisore confronta originale e risultato. Usa Annulla e Ripeti per confrontare solo i due valori di gamma. Cerca eventuale grana nelle zone che hai schiarito.
+
+5 open
+Open a file or a photo|Aprire un file o una foto
+Save any work you want to keep. Opening another image starts a new edit history.|Salva le modifiche che vuoi conservare. Quando apri una nuova immagine riparti con una cronologia vuota.
+Use Files for original data|Usa File per i dati originali
+Choose Open → Files for TIFF or FITS. Use an uncompressed 16-bit TIFF in strips with unsigned grey or interleaved RGB samples and no alpha channel.|Scegli Apri → File per TIFF e FITS. Usa un TIFF a 16 bit non compresso, a strisce, con campioni senza segno in grigio o RGB intercalato, senza canale alfa.
+Check the format|Verifica il formato
+FITS needs an uncompressed primary image with one or three planes, up to 12.5 megapixels per plane. JPEG and PNG work too. WebP and HEIF depend on available decoders.|Per i FITS serve un’immagine primaria non compressa con uno o tre piani, fino a 12,5 megapixel per piano. Puoi usare JPEG e PNG. WebP e HEIF dipendono dai decodificatori.
+Use Photos for a still image|Apri una ripresa da Foto
+Choose Photos and select one image. The library may supply a converted copy. Tap the target name and check the format, bit depth and dimensions before editing.|Scegli Foto e seleziona un’immagine. La libreria può fornire una copia convertita. Tocca il nome del soggetto e verifica formato, profondità e dimensioni prima di iniziare.
+If the picker closes|Se il selettore si chiude
+If you still see Open, try Photos again or close the panel. If the editor keeps waiting after the picker disappears, see page 54.|Se vedi ancora Apri, riprova con Foto oppure chiudi il pannello. Se dopo la scomparsa del selettore l’editor resta in attesa, vai a pagina 54.
+
+6 size
+Choose the preview size|Scegliere la dimensione dell’anteprima
+The preview sets the working grid. For a large supported TIFF, you can still save a final PNG at the original dimensions.|L’anteprima determina la griglia di lavoro. Per i TIFF compatibili più grandi puoi comunque salvare il PNG finale alle dimensioni originali.
+Choose before opening|Scegli prima di aprire
+In Open, find Maximum long edge for the working preview. Choose 2048 px to inspect detail or 1280 px to reduce memory use. Then open the file.|In Apri cerca Lato massimo dell’anteprima di lavoro. Scegli 2048 px per osservare i dettagli o 1280 px per ridurre la memoria occupata. Poi apri il file.
+Check both sizes|Leggi le due misure
+Tap the target name. With the full Orion mosaic, a 3443 × 7226 TIFF gives a 976 × 2048 preview. The smaller setting changes the sampling of stars and fine detail.|Tocca il nome del soggetto. Con il mosaico completo di Orione, dal TIFF di 3443 × 7226 ottieni un’anteprima di 976 × 2048. La scelta più piccola cambia il campionamento delle stelle.
+Choose an output|Scegli il risultato
+In Export leave Original TIFF resolution enabled for the largest PNG. Read the dimensions beside Final PNG. If this option is absent the working size applies. See page 50.|In Esporta lascia attiva Risoluzione del TIFF originale per il PNG più grande. Leggi le dimensioni accanto a PNG finale. Senza questa opzione vale la misura di lavoro. Vedi pagina 50.
+Practice file|File per le esercitazioni
+The downloadable Orion practice TIFF already measures 976 × 2048. Recovering the full mosaic requires the original file. Zoom changes the view only.|Il TIFF di Orione per gli esercizi misura già 976 × 2048. Per recuperare il mosaico intero occorre il file originale. Lo zoom cambia solo la vista.
+
+7 gamma_entry
+Enter an exact value|Inserire un valore preciso
+Tap the number beside a slider for small changes you want to repeat. The panel shows the range. An invalid entry also reveals the step.|Tocca il numero vicino al cursore per apportare piccole variazioni ripetibili. Il pannello mostra l’intervallo. Se sbagli il valore, indica anche il passo.
+Read the limits|Leggi i limiti
+Gamma accepts 0.50 to 2.00 in steps of 0.01. Enter 1.12 to match this view. A decimal point or comma works. Use ± where available to switch sign.|Gamma accetta valori da 0,50 a 2,00 con passo 0,01. Inserisci 1,12 come in figura. Puoi usare il punto o la virgola. Usa ± dove disponibile per cambiare segno.
+Confirm or discard|Conferma o rinuncia
+Tap OK or press Enter. If the panel stays open, check the step. Tap × or press Escape to keep the previous value.|Tocca OK oppure premi Invio. Se la finestra resta aperta, controlla il passo. Tocca × o premi Esc per conservare il valore precedente.
+Reset one value|Azzera una modifica
+Use the circular arrow inside the entry row to restore this control. The larger reset arrow beside the history buttons affects the whole profile or module.|La freccia circolare nella riga di inserimento ripristina quel singolo comando. La freccia più grande accanto alla cronologia agisce sull’intero profilo o modulo.
+Limits can change|Limiti variabili
+Black must stay below White. A curve point must remain between its neighbours. Change the neighbour first if the desired value is outside the range.|Nero deve restare inferiore a Bianco. Ogni punto della curva deve restare fra quelli vicini. Sposta prima il punto adiacente se il valore desiderato è fuori intervallo.
+
+8 undo
+Undo, redo or start over|Annullare, ripetere o ricominciare
+Practise with two adjustments on the demo. This makes it easy to see which action each arrow reverses.|Fai una prova con due regolazioni sull’esempio. Vedrai subito su quale modifica agisce ciascuna freccia.
+Step back once|Torna indietro
+Set Gamma to 1.12 and then Contrast to 9. Tap the left arrow once. Contrast returns to 0 while Gamma stays at 1.12.|Imposta Gamma a 1,12 e poi Contrasto a 9. Tocca una volta la freccia a sinistra. Contrasto torna a 0 e Gamma resta a 1,12.
+Repeat the change|Ripeti la modifica
+Tap the right arrow to restore 9. An edit made after Undo clears the forward history. The open image retains up to 45 undo steps.|Tocca la freccia a destra per ripristinare 9. Una nuova modifica dopo Annulla cancella i passaggi successivi. La foto aperta conserva fino a 45 passaggi annullabili.
+Reset a profile|Riparti dal profilo
+The circular arrow restores the current profile or module. To return to the suggested profile, open the wand and choose Use recommended profile.|La freccia circolare ripristina il profilo o il modulo corrente. Per tornare al profilo suggerito apri la bacchetta e scegli Usa suggerimento automatico.
+Save a branch of your edit|Conserva una variante
+Save a preset before changing the processing profile. You can return to those settings after opening another photograph. See page 48.|Salva una preimpostazione prima di cambiare il profilo di sviluppo. Potrai ritrovare quelle regolazioni dopo aver aperto un’altra foto. Vedi pagina 48.
+
+9 tablet
+Use the wide layout|Usare la disposizione orizzontale
+A wide window puts the controls beside your image and can show a histogram below them. Leave enough height for the graph.|Con una finestra ampia i comandi affiancano l’immagine. Lascia abbastanza spazio verticale per vedere l’istogramma sotto i comandi.
+Open on a computer|Apri su computer
+From the project folder run python3 mobile-app/main.py with Python, NumPy and Pillow installed. Leave it running while you use the local browser tab.|Con Python, NumPy e Pillow installati esegui python3 mobile-app/main.py dalla cartella del progetto. Lascialo attivo mentre usi la scheda locale del browser.
+Find the histogram|Trova l’istogramma
+Try a window of 1024 × 855 or larger. On a tablet use landscape with the controls visible. Small or short windows hide the graph.|Prova una finestra di almeno 1024 × 855. Su un tablet usa la posizione orizzontale con i comandi visibili. Le finestre strette o basse nascondono il grafico.
+Read a layer|Leggi un livello
+Choose Final, then Diffuse. The left edge is black and the right edge is white. Watch where the sky peak moves. Explore a real example on page 60.|Scegli Finale, poi Diffuso. A sinistra trovi il nero e a destra il bianco. Osserva dove si sposta il picco del cielo. Prova l’esempio a pagina 60.
+What the graph samples|Cosa misura il grafico
+It samples the whole rendered layer. Zooming into a star leaves the graph unchanged. Wait for processing to finish after dragging a slider.|Il grafico campiona l’intero livello elaborato. Lo zoom su una stella lascia invariato il grafico. Dopo aver trascinato un cursore attendi la fine del calcolo.
+
+10 language
+Choose a language or night mode|Scegliere lingua e modalità notte
+Open the three-dot menu in the top bar. You can switch languages during an edit without losing the current image.|Apri il menu con i tre puntini sulla barra superiore. Puoi cambiare lingua durante il lavoro mantenendo l’immagine corrente.
+Match this guide|Segui questa guida
+Under Language select English. The editor remembers the choice. Menu labels and built-in hints change. Names you gave to presets stay as you typed them.|In Lingua scegli Italiano. L’editor ricorda la scelta. Cambiano i comandi e i suggerimenti predefiniti. I nomi delle tue preimpostazioni restano quelli che hai scritto.
+Protect your night vision|Proteggi la vista al buio
+Enable Night mode at the telescope. Turn it off before judging background colour or the balance between red emission and blue stars.|Attiva Modalità notte al telescopio. Disattivala prima di valutare il colore del fondo o il rapporto fra emissione rossa e stelle azzurre.
+Use the same menu|Ritrova gli strumenti
+Quick guide opens a short reminder. Archive lists saved sets. Diagnostics shows the processing log and the last working revision.|Guida rapida offre un breve promemoria. Archivio elenca i risultati salvati. Diagnostica mostra il diario di elaborazione e l’ultima revisione.
+Screen and export|Schermo ed esportazione
+Night mode tints the screen. The exported PNG keeps its processed colours. A screen capture records the red view.|La modalità notte colora lo schermo. Il PNG esportato conserva i colori dell’elaborazione. Una cattura dello schermo registra la vista rossa.
+
+11 M33info
+Read a field match|Leggere il riconoscimento del campo
+Skycrome compares the pattern of stars with 199 saved fields when you open a photo. Try the M33 example without an internet connection.|All’apertura della foto Skycrome confronta la geometria delle stelle con 199 campi in memoria. Fai la prova con M33 senza connessione.
+Open Field information|Apri le informazioni
+Tap the target or its information icon. Here 18 stars matched catalogue positions. Many more stars appear in the photo. The number describes the match alone.|Tocca il nome del soggetto o la sua icona informativa. Qui 18 stelle coincidono con posizioni di catalogo. Nella foto ne vedi molte di più. Il numero riguarda solo il riconoscimento.
+Interpret the numbers|Interpreta i numeri
+At 3.35 arcseconds per working pixel, ten pixels span about 33.5 arcseconds. The RMS of 0.36 pixels summarises the positional error of matched stars.|Alla scala di 3,35 secondi d’arco per pixel di lavoro, dieci pixel coprono circa 33,5 secondi d’arco. Lo scarto quadratico medio di 0,36 pixel riassume gli errori di posizione.
+Check the suggestion|Valuta il suggerimento
+Compare the label on Map with the object you intended to photograph. If the match is absent or misleading, choose a profile manually. See page 57.|Confronta l’etichetta sulla Mappa con il soggetto che volevi fotografare. Se il riconoscimento manca o il nome trae in inganno, scegli un profilo manualmente. Vedi pagina 57.
+Three different counts|Tre conteggi diversi
+M33 yielded 637 detected centres, 18 catalogue matches and 483 usable samples for estimating blur. A low match count alone says little about sharpness.|Su M33 abbiamo rilevato 637 centri, 18 corrispondenze con il catalogo e 483 campioni adatti a stimare la sfocatura. Il numero di corrispondenze da solo dice poco sulla nitidezza.
+
+12 M42info
+Check the input and mosaic|Controllare i dati e il mosaico
+A large field, a linear signal and a recognised target are separate properties. Check each one before adjusting the sky.|Un campo esteso, un segnale lineare e un soggetto riconosciuto sono proprietà distinte. Controllale prima di regolare il fondo.
+Confirm Data type|Conferma il tipo di dati
+Choose Linear for a stack still needing a display stretch. Choose Already processed for a developed image. The bit depth alone cannot decide this.|Scegli Lineare per una somma che richiede ancora lo stiramento dei toni. Scegli Già sviluppata per una foto elaborata. I bit per canale da soli non bastano per decidere.
+Confirm Composition|Controlla la composizione
+Select Mosaic for stitched panels and Single field for one pointing. Check your capture notes if Auto reports Uncertain. A long crop can look like a mosaic.|Scegli Mosaico per pannelli uniti e Singolo campo per un’unica inquadratura. Se Auto indica Incerto, verifica i dati di ripresa. Un ritaglio allungato può sembrare un mosaico.
+Save your settings first|Salva prima le regolazioni
+Reprocess automatically recalculates the suggested settings with your choices. It resets the edit and output options. Make this decision early.|Ricalcola in automatico determina il profilo suggerito in base alle scelte fatte. Ripristina le regolazioni e le opzioni di uscita. Conviene farlo all’inizio.
+Orion example|Esempio di Orione
+In this 976 × 2048 preview, 251 matches give a scale near 10.61 arcseconds per pixel. The field spans about 2.9° × 6.0°. Here the linear mosaic interpretation fits the capture.|Nell’anteprima di 976 × 2048, 251 corrispondenze danno una scala di circa 10,61 secondi d’arco per pixel. Il campo copre circa 2,9° × 6,0°. La ripresa conferma il mosaico lineare.
+
+13 map_close
+Read the local star map|Leggere la mappa stellare locale
+The map locates catalogued centres on the processed image. Use it to decide which part of a crowded field to inspect.|La mappa riporta i centri di catalogo sulla foto elaborata. È utile per scegliere quale zona esaminare in un campo affollato.
+Open the map|Apri la mappa
+Tap Map next to Stars. If it is unavailable, the local solver could not place the field. Try the full stack before cropping it or reducing the stars.|Tocca Mappa accanto a Stelle. Se il pulsante è disattivato, il risolutore locale non ha collocato il campo. Prova la somma intera prima del ritaglio o della riduzione delle stelle.
+Find the marker|Cerca il cerchio
+Start at Fit. Zoom and pan to a turquoise circle. Here it marks M33 near the bright centre. A nebula’s catalogue position can lie away from its brightest patch.|Parti da Adatta. Ingrandisci e spostati fino al cerchio turchese. Qui indica M33 vicino al centro luminoso. In una nebulosa la posizione di catalogo può cadere lontano dalla zona più brillante.
+Save the labelled view|Salva la vista con i nomi
+Return to Final. Choose Export → Local star map to add a separate map. You keep a clean final PNG. The online option on page 53 is independent.|Torna a Finale. Seleziona Esporta → Mappa stellare locale per ottenere una mappa separata. Il PNG finale resta pulito. L’opzione in rete a pagina 53 è indipendente.
+Switching views|Cambiare vista
+Map closes the split view. Starting a comparison or editing from the map brings you back to the photo. The full list of reference fields starts on page 58.|Mappa chiude il confronto. Avviare il confronto o modificare una regolazione riporta alla foto. L’elenco completo dei campi di riferimento inizia a pagina 58.
+
+14 profile
+Choose a processing profile|Scegliere un profilo di sviluppo
+Tap the wand beside the profile name. Use the suggested profile as your first comparison and switch if the subject needs a different treatment.|Tocca la bacchetta accanto al profilo. Parti dal suggerimento e prova un profilo diverso se il soggetto richiede un altro trattamento.
+Match the subject|Parti dal soggetto
+Try Vivid nebula for red emission and Galaxy / balanced for spiral arms. For blue dust illuminated by stars, try Pleiades / reflection nebula. Start with Gentle on a finished photo.|Prova Nebulosa intensa per l’emissione rossa e Galassia / equilibrato per i bracci a spirale. Per le polveri azzurre usa Pleiadi / nebulosa a riflessione. Su una foto rifinita parti da Delicato.
+Protect extended emission|Proteggi le nubi estese
+For a broad cloud in a processed stack, look for Extended nebula / dual-band filter. On an urban mosaic, first check the background across the entire field.|Se la nube occupa gran parte di una ripresa già sviluppata, cerca Nebulosa estesa / filtro dual-band. Su un mosaico urbano controlla prima il fondo su tutta l’inquadratura.
+Apply and compare|Applica e confronta
+Set Mode to Full processing and tap Apply profile. Compare the same star and a faint outer edge with Undo and Redo before moving any sliders.|Scegli Sviluppo completo in Modalità e tocca Applica profilo. Con Annulla e Ripeti confronta la stessa stella e un bordo debole prima di spostare i cursori.
+Available choices|Scelte disponibili
+The list depends on the input. Auto field and Linear mosaic / urban sky require a linear 16-bit TIFF. A change of profile restores its starting settings.|L’elenco dipende dall’ingresso. Campo automatico e Mosaico lineare / cielo urbano richiedono un TIFF lineare a 16 bit. Cambiare profilo ne ripristina i valori di partenza.
+
+15 mode
+Try one processing module|Provare un solo modulo
+A single module helps you identify the origin of an artefact. Save a preset before leaving your current edit.|Un modulo singolo aiuta a individuare l’origine di un difetto. Salva una preimpostazione prima di lasciare lo sviluppo corrente.
+Isolate the operation|Isola l’operazione
+Open Profile and mode. Keep the profile and change Mode to Noise. Tap Apply profile. The module starts from the working source with the other main operations disabled.|Apri Profilo e modalità. Mantieni il profilo e scegli Rumore in Modalità. Tocca Applica profilo. Il modulo riparte dall’ingresso di lavoro con le altre operazioni principali disattivate.
+Inspect two patches|Esamina due zone
+Compare a smooth patch of sky and a faint filament. A linear input may still need a stretch for display. Some supporting controls can remain visible.|Confronta una zona di cielo uniforme e un filamento debole. Per vedere un ingresso lineare può servire ancora lo stiramento dei toni. Alcuni comandi di supporto restano visibili.
+Return to the full edit|Torna allo sviluppo completo
+Use Undo before making further changes to recover the previous edit. To start afresh, reopen the wand, choose Full processing and apply the profile.|Usa Annulla prima di fare altre modifiche per tornare allo sviluppo precedente. Per ripartire da zero, riapri la bacchetta, scegli Sviluppo completo e applica il profilo.
+One test at a time|Una prova alla volta
+Changing modules starts another independent test. To combine several adjustments, stay in Full processing and use the tabs for light, colour, stars and detail.|Cambiare modulo avvia una prova indipendente. Per combinare più regolazioni rimani in Sviluppo completo e usa le schede di luce, colore, stelle e dettagli.
+
+16 demo_s
+Compare the same pixels|Confrontare gli stessi pixel
+Pick a feature before opening the divider. A dark notch, a faint cloud and a close pair of stars are good tests.|Scegli un dettaglio prima di aprire il divisore. Una rientranza scura, una nube tenue e due stelle vicine sono buoni riferimenti.
+Prepare the view|Prepara la vista
+Choose Final. Centre the right edge of the Monkey Head Nebula. Enlarge it first if you need to inspect a small feature.|Scegli Finale. Centra il bordo destro della nebulosa Testa di Scimmia. Se devi esaminare una struttura piccola, ingrandiscila prima.
+Move the divider|Sposta il divisore
+Tap the split icon. The input appears on the left and the result on the right. Pass the handle slowly over a bright star to reveal dark rings or colour changes.|Tocca l’icona del confronto. A sinistra appare l’ingresso e a destra il risultato. Sposta lentamente la maniglia su una stella brillante per cercare anelli scuri o cambiamenti di colore.
+Compare two edits|Confronta due regolazioni
+Close the split view. Use Undo and Redo to alternate between the two latest settings. Keep the position and zoom fixed while judging the change.|Chiudi il confronto. Usa Annulla e Ripeti per alternare le ultime due regolazioni. Mantieni fermi posizione e ingrandimento per giudicare la differenza.
+Linear inputs|Ingressi lineari
+The left view uses a global stretch to make linear data visible. The viewer leaves the original file untouched. Save a preset for a second interpretation.|A sinistra uno stiramento globale rende visibili i dati lineari. Il visualizzatore lascia intatto il file originale. Salva una preimpostazione per provare una seconda interpretazione.
+
+17 m33detail
+Inspect detail at 100%|Controllare i dettagli al 100%
+A pleasing image at Fit can hide the first signs of excessive sharpening. Check the same three places after each demanding edit.|Una buona vista d’insieme può nascondere i primi segni di nitidezza eccessiva. Ricontrolla le stesse tre zone dopo ogni modifica importante.
+Move between scales|Cambia ingrandimento
+From the fitted view tap Fit to reach 100% within the zoom limit. Tap the percentage to fit again. A double tap toggles between fit and 2.5 times that view.|Dalla vista intera tocca Adatta per arrivare al 100% entro i limiti dello zoom. Tocca la percentuale per tornare indietro. Con due tocchi alterni la vista intera e quella ingrandita di 2,5 volte.
+Check three places|Guarda tre punti
+Pinch to zoom. With comparison off, drag to a star with a faint companion, a dust lane and a blank corner. A useful edit should survive all three checks.|Allarga due dita per ingrandire. A confronto chiuso trascina fino a una stella con una compagna debole, una banda di polvere e un angolo vuoto. Controlla la resa in tutti e tre i punti.
+Hide the controls|Nascondi i comandi
+Tap the four corners to fill the viewer. Restore the controls from the same position. Fit M33 again to decide how bright its whole disc should be.|Tocca i quattro angoli per allargare la vista. Ripristina i comandi dalla stessa posizione. Torna alla vista intera di M33 per giudicare la luminosità del disco.
+Which pixels are you seeing?|Quali pixel stai guardando?
+100% refers to the working image. For a large TIFF also inspect the full-size exported PNG at 100% in a viewer that can display the original pixels.|Il 100% riguarda l’immagine di lavoro. Per un grande TIFF controlla anche il PNG esportato a piena risoluzione al 100% in un visualizzatore che mostri i pixel originali.
+
+18 demo_d
+Separate stars from nebulosity|Separare le stelle dalla nebulosità
+Use the layer buttons to diagnose a problem before choosing a slider. These buttons change what you see and leave the recipe intact.|Usa i pulsanti dei livelli per diagnosticare un problema prima di scegliere il cursore. I pulsanti cambiano la vista e lasciano intatte le regolazioni.
+Inspect Diffuse|Esamina Diffuso
+Look for residual bright dots, dark holes and rough borders. A broad glow that remains in Diffuse will respond poorly to a control that acts only on the stars.|Cerca punti luminosi residui, buchi scuri e contorni ruvidi. Un bagliore ampio rimasto nel Diffuso risponderà poco a un comando che agisce solo sulle stelle.
+Inspect Stars|Esamina Stelle
+Look for the same points and close companions. If a cloud knot appears as a star, raise the separation threshold slightly. If real stars are missing, try page 28.|Cerca gli stessi punti e le compagne più vicine. Se un nodo di gas appare fra le stelle, alza un poco la soglia di separazione. Se mancano stelle vere, vai a pagina 28.
+Return to Final|Torna a Finale
+Check how the two layers meet. For a crowded field, try Diameter at 95% while keeping Brightness at 100%. Change one value first.|Osserva come si uniscono i due livelli. Su un campo affollato prova Diametro a 95% mantenendo Luminosità a 100%. Cambia prima un solo valore.
+View and control target|Vista e destinazione
+Choosing Stars in the viewer does not redirect the Final curve. Select the destination again in Curves. See page 37 for the separate layer controls.|La vista Stelle non sposta la curva di Finale sul livello stellare. Scegli la destinazione anche nella scheda Curve. Vedi pagina 37 per i comandi dei singoli livelli.
+
+32 m33_detail_deconvoluzione
+Recover detail with deconvolution|Recuperare i dettagli con la PSF
+A point of light spreads across several pixels. Skycrome estimates this blur from stars and varies the correction across the field.|Un punto luminoso si allarga su più pixel. Skycrome stima questa sfocatura dalle stelle e adatta la correzione alle varie zone della foto.
+Check the starting image|Controlla la ripresa
+Open Details → Deconvolution. Switch Adaptive deconvolution off and inspect a close pair at 100%. Turn it on and compare after rendering. Use the same zoom.|Apri Dettagli → Deconvoluzione. Disattiva Deconvoluzione adattiva e osserva due stelle vicine al 100%. Riattivala e confronta le stelle alla fine del calcolo, con lo stesso ingrandimento.
+Set each strength|Separa le intensità
+For a first test use Diffuse 50%, Stars 25%, PSF scale 100%. Increase Diffuse by five points if a dust lane stays soft. Raise Stars separately and watch the edges of the cores.|Per una prima prova usa Diffuso 50%, Stelle 25% e Scala PSF 100%. Aumenta Diffuso di cinque punti se una banda di polvere resta morbida. Alza Stelle separatamente e osserva i bordi dei nuclei.
+Check for false detail|Cerca i falsi dettagli
+The M33 example uses 77% and 65%. These are strong settings. If stars acquire rims, reduce Stars first. For bright and dark echoes along a cloud, reduce Diffuse. See page 63.|L’esempio di M33 usa 77% e 65%. Sono valori decisi. Se le stelle acquistano un orlo, riduci prima Stelle. Se una nube presenta un doppio bordo chiaro e scuro, riduci Diffuso. Vedi pagina 63.
+When the effect is missing|Se l’effetto manca
+The point spread function (PSF) needs at least eight reliable samples. Skycrome skips the correction if the estimate fails. A processed photo includes the effects of earlier sharpening.|La funzione di diffusione del punto (PSF) richiede almeno otto campioni affidabili. Se la stima fallisce, Skycrome salta la correzione. Su una foto sviluppata pesa anche la nitidezza applicata in precedenza.
+
+33 detail_scale
+Choose a scale for detail|Scegliere la scala dei dettagli
+Use Details → Scales to change the mix of structures recovered in Diffuse. Look for an existing filament you can follow across the frame.|Usa Dettagli → Scale per cambiare il peso delle strutture recuperate nel Diffuso. Scegli un filamento già visibile che puoi seguire nel campo.
+Check the prerequisites|Controlla i requisiti
+Enable Adaptive deconvolution and set Diffuse above zero. Begin with all three scale adjustments at zero. This preserves the normal contribution from each band.|Attiva Deconvoluzione adattiva e imposta Diffuso sopra zero. Parti con tutte e tre le scale a zero. Mantieni così il contributo normale di ciascuna banda.
+Start in the middle|Inizia dalla scala media
+Try Medium +15% on the demo. Check the curved boundary first. Add Fine +5% only if the sky remains smooth. Leave Large at 0% while doing this.|Prova Media +15% sull’esempio. Osserva il bordo curvo. Aggiungi Fine +5% solo se il fondo rimane uniforme. Durante la prova lascia Ampia a 0%.
+Stop when grain returns|Fermati se ricompare grana
+Back off Fine first. Try Noise threshold 20% under Deconvolution. Inspect a faint thread again. If it disappears together with the noise, lower the threshold.|Riduci prima Fine. Prova Soglia rumore a 20% in Deconvoluzione. Riesamina un filo tenue. Se sparisce insieme al rumore, abbassa la soglia.
+What the percentages mean|Come leggere le percentuali
+The bands overlap. At −100% a band contributes no correction. At +100% its contribution doubles before safeguards. The values express gain, not a radius in pixels.|Le bande si sovrappongono. A −100% la correzione di quella banda si annulla. A +100% raddoppia prima delle protezioni. I valori esprimono un guadagno, senza indicare un raggio in pixel.
+
+34 m33_detail_nitidezza
+Shape local contrast|Modellare il contrasto locale
+Details → Sharpness acts on the appearance of the developed diffuse layer. Use it after deciding how much detail to recover.|Dettagli → Nitidezza agisce sull’aspetto del livello diffuso sviluppato. Usala dopo aver deciso quanto dettaglio recuperare.
+Choose one structure|Scegli una struttura
+On M33 follow a spiral arm. Keep Sharpness steady. Set Medium structures ten points higher. Inspect the gaps between bright knots as well as the knots themselves.|Segui un braccio di M33. Lascia ferma Nitidezza. Alza Strutture medie di dieci punti. Esamina gli spazi fra i nodi brillanti oltre ai nodi stessi.
+Watch the background|Osserva il fondo
+Fine detail can emphasise grain. Large structures can give the galaxy a bright rim. If the empty corner changes more than the arm, undo the last change.|Dettagli fini può evidenziare la grana. Strutture ampie può creare un bordo luminoso attorno alla galassia. Se l’angolo vuoto cambia più del braccio, annulla la modifica.
+Check the full image|Controlla l’insieme
+The example uses Sharpness 48%, Fine detail +16%, Medium structures +42% and Large structures +38%. On a noisier stack try half of each extra contrast adjustment.|L’esempio usa Nitidezza 48%, Dettagli fini +16%, Strutture medie +42% e Strutture ampie +38%. Se la ripresa è più rumorosa prova a dimezzare i tre interventi sul contrasto.
+Avoid a double edge|Evita il bordo doppio
+Set the three local adjustments to zero and inspect again. If the edge remains, compare with deconvolution disabled before changing other controls.|Azzera i tre interventi locali e controlla ancora. Se il bordo resta, confronta la stessa zona con la deconvoluzione disattivata prima di intervenire altrove.
+
+35 curves_edited
+Shape an RGB curve|Modellare una curva RGB
+Open Curves → Final → RGB. The horizontal position is the input tone. The height is the output. Above the diagonal, the selected tone gets lighter.|Apri Curve → Finale → RGB. La posizione orizzontale è il tono in ingresso. L’altezza è il valore in uscita. Sopra la diagonale il tono scelto diventa più chiaro.
+Read the four anchors|Leggi i quattro punti
+The fixed inputs are 32, 64, 128 and 192. Black and white stay at 0 and 255. Drag a handle vertically or tap the number beside a row to enter its output.|Gli ingressi fissi sono 32, 64, 128 e 192. Nero e bianco restano a 0 e 255. Trascina un punto in verticale o tocca il numero della riga per impostare l’uscita.
+Lift the lower tones|Solleva le ombre
+On the demo change the output for input 64 to 76. Keep 32, 128 and 192 unchanged. Compare the faint rim with a nearby empty patch. Try 70 if grain becomes obvious.|Sull’esempio porta a 76 l’uscita per l’ingresso 64. Lascia fermi 32, 128 e 192. Confronta il bordo debole con una zona di cielo vicina. Se emerge grana prova 70.
+Return to a straight line|Torna alla retta
+Use Reset RGB curve to restore the starting curve for this selection. To force a neutral line enter 32, 64, 128 and 192 in order. Each output must exceed the preceding one.|Usa Ripristina curva RGB per richiamare la curva iniziale della selezione. Per una retta neutra inserisci 32, 64, 128 e 192 in ordine. Ogni uscita deve superare la precedente.
+Check the result|Verifica il risultato
+The curve also moves neighbouring tones. Page 61 shows four actual transfer curves and the same patch of nebula rendered with each one.|La curva modifica anche i toni vicini. A pagina 61 trovi quattro curve di trasferimento reali e la stessa zona della nebulosa sviluppata con ciascuna.
+
+36 m33_curves_diffuse_red
+Adjust one colour channel|Regolare un singolo canale
+A red cast in a galaxy does not necessarily affect its stars. First decide which layer needs the correction.|Una dominante rossa in una galassia può riguardare solo la parte diffusa. Prima di correggerla, verifica quale livello la contiene.
+Isolate the layer|Isola il livello
+View Diffuse. In Curves choose Diffuse again and select Red. The viewer controls what you inspect. The curve tab controls what you edit.|Visualizza Diffuso. In Curve scegli di nuovo Diffuso e seleziona Rosso. Il visualizzatore decide cosa osservi. La scheda della curva decide cosa modifichi.
+Lower one output|Abbassa una sola uscita
+On M33 try 32, 64, 124, 192. The third value reduces red around the midtones. Keep the existing RGB curve untouched so you can judge one change at a time.|Su M33 prova 32, 64, 124, 192. Il terzo valore riduce il rosso intorno ai mezzitoni. Lascia invariata la curva RGB esistente per giudicare una modifica alla volta.
+Check the composite|Controlla il risultato
+Choose Final in the viewer. If a neutral lane turns cyan, move 124 back towards 128. Check several places. A real red knot can sit beside a neutral patch.|Scegli Finale nel visualizzatore. Se una zona neutra vira al ciano, riporta 124 verso 128. Controlla più punti. Un nodo rosso reale può essere accanto a una zona neutra.
+Order matters|L’ordine conta
+For each set of curves, levels, gamma and contrast act first. The RGB curve follows, then the individual channels. Input 128 therefore refers to the tone after the preceding steps.|Per ogni gruppo si applicano prima livelli, gamma e contrasto. Seguono la curva RGB e i singoli canali. L’ingresso 128 è quindi il tono risultante dai passaggi precedenti.
+
+37 curves_stelle_more
+Set levels on just one layer|Regolare i toni di un singolo livello
+Use the controls below the curves to change how one layer contributes to the result. Start at the neutral values shown here.|Usa i comandi sotto le curve per modificare il contributo di un livello al risultato. Parti dai valori neutri mostrati qui.
+Dim stars gently|Attenua le stelle
+Choose Curves → Stars. Scroll to Levels. Try Gamma 0.96 with Black 0 and White 255. If small companions fade, move back towards 1.00. Inspect both Stars and Final.|Apri Curve → Stelle. Scorri fino a Livelli. Prova Gamma 0,96 con Nero 0 e Bianco 255. Se le compagne deboli svaniscono, torna verso 1,00. Controlla Stelle e Finale.
+Lift diffuse light|Solleva il diffuso
+Return stellar gamma to 1.00 for the next test. In Curves → Diffuse try Gamma 1.05. Watch whether the outer cloud becomes clearer than the sky beside it.|Per la prova successiva riporta la gamma stellare a 1,00. In Curve → Diffuso prova Gamma 1,05. Verifica se la periferia della nube si distingue meglio dal cielo vicino.
+Finish the image|Rifinisci la foto
+For levels on the whole image, go to Light → Tones. Curves → Final only shows the curves. Avoid repeating a correction in both layers and the composite.|Per i livelli dell’intera immagine vai a Luce → Toni. In Curve → Finale trovi solo le curve. Evita di ripetere una correzione sui due livelli e sul risultato.
+An easy diagnostic|Una verifica rapida
+If faint stars disappear, return stellar Black to 0 before lowering the detection threshold. A tone adjustment can hide peaks that were correctly detected.|Se le stelle deboli spariscono, riporta il Nero stellare a 0 prima di abbassare la soglia di rilevamento. Una regolazione dei toni può nascondere picchi rilevati correttamente.

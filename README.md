@@ -1,8 +1,12 @@
-# Skycrome 3.1.0
+# Skycrome 3.2.0 beta 6
 
 Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome can identify a field from star positions, suggest a starting profile and separate stars from diffuse light. You can then recover faint clouds, control the size of the stars and inspect each layer before saving the result.
 
-[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_0_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_0_1.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_0_1.md)
+**[English manual · 74 pages](docs/Skycrome_Guide_3_2_0_beta6.pdf)** · **[Manuale italiano · 74 pagine](docs/Skycrome_Manuale_3_2_0_beta6.pdf)** · [Find a lesson](docs/README.md)
+
+[**Stable website**](https://popoloni.github.io/skycrome/) · **[Download the Pythonista beta](https://raw.githubusercontent.com/popoloni/skycrome/feature/adaptive-learning/experimental/Skycrome_3_2_0-beta6_iOS.zip)** · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md)
+
+Keep this beta in a separate folder. Open the demo and use the wand to compare **Auto Classic** with **Auto Adaptive**. Pages 68–73 explain when suggestions are available. The private Vespera index described on pages 71–72 is absent from the public beta.
 
 | NGC 2264 · stacked image | Skycrome · Cone Nebula recipe |
 |:---:|:---:|
@@ -12,22 +16,24 @@ Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome c
 
 ## Start on iPhone or iPad
 
-1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_0_iOS.zip) and extract **Skycrome_3_1_0** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
-2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. The illustrated manual still shows the Italian controls.
+1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/feature/adaptive-learning/experimental/Skycrome_3_2_0-beta6_iOS.zip) and extract **Skycrome_3_2_0-beta6** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
+2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. Each PDF shows the controls in its own language.
 3. Try **Light → Tones → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Processing complete** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
 4. Switch between **Final**, **Diffuse** and **Stars**. Tap **Fit** to inspect the stars at 100%. To make them a little smaller, try **Stars → Profile → Diameter** at **95%**.
-5. Choose **Export → Save to archive** to save. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
+5. Tap **Export** and choose **Save to Files**, **Save PNG to Photos** or **Share**. Enable **Keep a copy in the archive** if you also want a local copy. Use **Choose individual files** for a single layer or the report. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
 
-Use **Files** for TIFF or FITS so the photo library does not convert your input. The mobile working limit is 2048 pixels on the long side. For lower memory use, choose 1280 before opening the file. The export uses that working resolution. The [format and troubleshooting guide](docs/README.md) covers supported inputs, output files and recovery after a cancelled photo selection.
+Use **Files** for TIFF or FITS so the photo library does not convert your input. The preview uses up to 2048 pixels on the long side. For lower memory use, choose 1280 before opening the file.
+
+For a supported 16-bit TIFF larger than the preview, **Export → Original TIFF resolution** starts enabled. Check the dimensions before saving. Skycrome reads the original pixels in strips and limits extra halos around bright stars. This applies to the final PNG, the optional 16-bit PNG and the two separate layers. Maps, comparisons and exports from other formats use the working size. The [format and troubleshooting guide](docs/README.md) covers supported inputs, output files and recovery after a cancelled photo selection.
 
 For the classic Pythonista interface, stop the mobile editor and run [Skycrome_v2_5_0.py](Skycrome_v2_5_0.py). Choose **Language / Lingua** on the first screen. Both use the same 2.5.0 processing engine and can share presets and saved work.
 
 ## Start on a computer
 
-Clone the project or extract the [source ZIP](https://github.com/popoloni/skycrome/archive/refs/heads/main.zip). Use Python 3.10 or later. Run the following in a terminal on macOS or Linux.
+Clone the project or extract the [source ZIP](https://github.com/popoloni/skycrome/archive/refs/heads/feature/adaptive-learning.zip). Use Python 3.10 or later. Run the following in a terminal on macOS or Linux.
 
 ```sh
-git clone https://github.com/popoloni/skycrome.git
+git clone --branch feature/adaptive-learning https://github.com/popoloni/skycrome.git
 cd skycrome
 python3 -m venv .venv
 . .venv/bin/activate
@@ -51,7 +57,7 @@ See the [gallery](examples/README.md) for the original inputs, exact recipes and
 | [Jellyfish · IC 443](examples/IC443) | A bright foreground star and the fine arc beside it | 44–45 |
 | [Orion and Horsehead · M42](examples/M42) | Urban gradients, bright highlights and a faint silhouette in a linear TIFF | 46–47 |
 
-The checked-in Orion TIFF contains the 976 × 2048 working image from a 3443 × 7226 mosaic. The [gallery notes](examples/README.md) explain the small differences from the manual.
+The checked-in Orion TIFF contains the 976 × 2048 working image from a 3443 × 7226 mosaic. The [gallery notes](examples/README.md) explain which image to use for the exercises.
 
 ## Local processing and credits
 
@@ -62,7 +68,7 @@ The catalogue extracts use [AT-HYG and OpenNGC](cataloghi/CREDITI.md) under CC B
 ## Project resources
 
 - [Compare the five edits interactively](https://popoloni.github.io/skycrome/#examples) or browse the [website source](https://github.com/popoloni/skycrome/tree/gh-pages).
-- [Read the manual by task](docs/README.md) or [rebuild the PDF](manual/README.md).
+- [Read the manual by task](docs/README.md) or [rebuild both PDFs](manual/README.md).
 - [Build the iOS distribution and run the test suites](BUILDING.md).
 - Explore the [processing engine](cielo), [mobile editor](mobile-app), [architecture](ARCHITETTURA.md) and [control ranges](REGOLAZIONI.md).
 - Read the [3.0.1 verification notes](Skycrome_3_0_1_Verifica.md) and [classic guide](Guida_Skycrome_2_5_0.md) in Italian.

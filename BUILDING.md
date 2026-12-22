@@ -1,6 +1,6 @@
 # Build and verify Skycrome
 
-The [Pythonista ZIP](downloads/Skycrome_3_1_0_iOS.zip) is ready to use. This page is for people working from a checkout. All commands start in the repository root. Skycrome 3.1.0 uses processing engine 2.5.0. Both the mobile editor and the classic script share [the same language catalogues](LANGUAGES.md).
+The [Pythonista ZIP](experimental/Skycrome_3_2_0-beta6_iOS.zip) is ready to use. This page is for people working from a checkout. All commands start in the repository root. Skycrome 3.2.0 beta 6 uses processing engine 2.5.0. Both the mobile editor and the classic script share [the same language catalogues](LANGUAGES.md).
 
 ## 1. Run the editor locally
 
@@ -32,20 +32,19 @@ Make engine changes in [cielo](cielo). The generated one-file Pythonista script 
 python tools/build.py
 python tools/build.py --check
 python tools/build_ios.py
-python tools/build_ios.py --check --output build/Skycrome_3_1_0_iOS.zip
+python tools/build_ios.py --check --output build/Skycrome_3_2_0-beta6_iOS.zip
 ```
 
-The last two commands create and verify **build/Skycrome_3_1_0_iOS.zip**. To refresh the download after testing, run the following commands. The optional package uses the current 3.0.1 English guide with Italian screenshots.
+The last two commands create and verify **build/Skycrome_3_2_0-beta6_iOS.zip**. To refresh the download after testing, run the following commands. The optional package includes the [English manual](docs/Skycrome_Guide_3_2_0_beta6.pdf). Both languages are available as separate downloads from the [guide index](docs/README.md).
 
 ```sh
-python tools/build_ios.py --output downloads/Skycrome_3_1_0_iOS.zip
+python tools/build_ios.py --output experimental/Skycrome_3_2_0-beta6_iOS.zip
 python tools/build_ios.py --check
-(cd downloads && sha256sum Skycrome_3_1_0_iOS.zip > SHA256SUMS.txt)
 python tools/build_ios.py --with-manual --output build/Skycrome_with_guide.zip
 python tools/build_ios.py --with-manual --check --output build/Skycrome_with_guide.zip
 ```
 
-The [packager](tools/build_ios.py) uses a [fixed file list](tools/ios-files.txt) and maps [the installation notes](tools/ios/README.md) to README.md inside the archive. Add new runtime files to the list. The default download includes the demo, the complete engine, Pythonista entry points, web assets and catalogue acknowledgements. The other example inputs and the PDF are separate downloads. Each ZIP contains SHA256SUMS.txt for its payload. The [download checksum](downloads/SHA256SUMS.txt) covers the entire published ZIP.
+The [packager](tools/build_ios.py) uses a [fixed file list](tools/ios-files.txt) and maps [the installation notes](tools/ios/README.md) to README.md inside the archive. Add new runtime files to the list. The default download includes the demo, the complete engine, Pythonista entry points, web assets and catalogue acknowledgements. The other example inputs and the PDF are separate downloads. Each ZIP contains SHA256SUMS.txt for its payload.
 
 ## 3. Test the processing and the UI
 
@@ -72,18 +71,18 @@ python mobile-tests/browser.py --image examples/M42/input.tif
 python mobile-tests/browser_picker301.py --m33 examples/M33/input.jpg
 ```
 
-Chromium exercises the actual editor and host. The last test simulates the system photo picker. Check the native panels, Photos permissions and memory on an iPhone or iPad separately. Page 56 of the guide includes the device checklist.
+Chromium exercises the actual editor and host. The last test simulates the system photo picker. Check the native panels, Photos permissions and memory on an iPhone or iPad separately.
 
-## 4. Build the English manual
+## 4. Build and verify both manuals
 
-Use a separate Python 3.12 environment. The [guide sources](manual/README.md) include all screenshots, comparison panels, fonts and the three-step lesson text. The default build preserves the lossless source images. The smaller PDF under `docs/` uses the same dimensions and navigation with compressed illustrations.
+Use Python 3.12 and the [guide sources](manual/README.md). The screenshots, graphics, fonts and measured examples are included in this branch.
 
 ```sh
 python3 -m venv .venv-guide
 . .venv-guide/bin/activate
 python -m pip install -r manual/requirements.txt
-python manual/build.py --output build/Skycrome_print.pdf
-python manual/build.py --compact --compare docs/Skycrome_Guide_3_0_1.pdf
+python manual/build.py
+python manual/verify.py
 ```
 
-The comparison checks the published reading copy against a fresh compact build. It checks all 56 pages at 72 dpi, text, bookmarks and internal destinations. If editing a lesson, build without `--compare`, review the pages and publish the revised PDF together with its updated sources.
+The build writes both PDFs to `build/` using the filenames under `docs/`. Check the 74-page [English guide](docs/Skycrome_Guide_3_2_0_beta6.pdf) and [Italian guide](docs/Skycrome_Manuale_3_2_0_beta6.pdf) together. When editing a lesson, compare its screenshots and page references in both languages before copying the new PDFs to `docs/` and committing them with their sources.
