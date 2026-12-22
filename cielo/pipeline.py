@@ -55,7 +55,7 @@ def _finish_display(total, base, settings, report, progress):
     report['finish'] = settings
 
 
-def _render_stack(rgb, info, opts, progress, display_sink=None,plate=None):
+def _render_stack(rgb, info, opts, progress, display_sink=None,plate=None, layer_sink=None):
     if not (info.get('format')=='TIFF' and info.get('bits')==16 and info.get('linear')):
         raise ValueError('Mosaico lineare richiede uno stack TIFF lineare a 16 bit.')
     finish = finish_settings(opts.get('finish'))
@@ -142,6 +142,8 @@ def _render_stack(rgb, info, opts, progress, display_sink=None,plate=None):
         report['display_sink_bits']=16 if display_sink is not None else None
         report['display_curve']='sRGB di visualizzazione, non fotometrico'
     report['display_sink_type']=str(total.dtype) if display_sink is not None else None
+    if layer_sink is not None:
+        layer_sink(total, base)
     if display_sink is not None:
         display_sink(total)
     whole=np.rint(total*255.).astype('uint8')
@@ -149,7 +151,7 @@ def _render_stack(rgb, info, opts, progress, display_sink=None,plate=None):
     return whole, layer, whole-layer,sources,report
 
 
-def _render_standard(rgb, info, options=None, progress=print, linear_sink=None, display_sink=None):
+def _render_standard(rgb, info, options=None, progress=print, linear_sink=None, display_sink=None, layer_sink=None):
     """Return final, processed diffuse, reduced stars, original centroids, and diagnostics."""
     linear = bool(info.get('linear'))
     # Headless no-options calls use the first preset offered on iOS.
@@ -416,6 +418,8 @@ def _render_standard(rgb, info, options=None, progress=print, linear_sink=None, 
     del stars
     total,diffuse = _apply_layer_settings(total,diffuse,sources,settings,report,progress)
     _finish_display(total, diffuse, finish, report, progress)
+    if layer_sink is not None:
+        layer_sink(total, diffuse)
     if display_sink is not None:
         display_sink(np.clip(total, 0, 1))
     whole = np.rint(np.clip(total, 0, 1) * 255).astype(np.uint8)
@@ -432,7 +436,7 @@ def _render_standard(rgb, info, options=None, progress=print, linear_sink=None, 
 
 
 def render_arrays(rgb, info, options=None, progress=print, linear_sink=None,
-                  display_sink=None, plate=None):
+                  display_sink=None, plate=None, layer_sink=None):
     """Process in memory. Inputs are RGB floats and metadata from any adapter.
 
     Return three RGB uint8 arrays (whole, diffuse, stellar contribution),
@@ -442,5 +446,5 @@ def render_arrays(rgb, info, options=None, progress=print, linear_sink=None,
     if options is None:
         options = next(iter(_profiles_for(info).values()))
     if options.get('linear_mosaic'):
-        return _render_stack(rgb, info, options, progress, display_sink, plate)
-    return _render_standard(rgb, info, options, progress, linear_sink, display_sink)
+        return _render_stack(rgb, info, options, progress, display_sink, plate, layer_sink)
+    return _render_standard(rgb, info, options, progress, linear_sink, display_sink, layer_sink)

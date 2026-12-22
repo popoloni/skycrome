@@ -1,4 +1,8 @@
 WEB_EN = {
+    'Bordi corretti e nebulosità più graduale': 'Corrected edges and a softer transition to the sky',
+    'Fondo e soggetto · due sviluppi': 'Sky and subject · two passes',
+    'Regolazioni scelte nel confronto': 'Settings picked in the comparison',
+    'Solo regolazioni, senza fusione del cielo': 'Settings only, without sky blending',
     'Skycrome · Sviluppo astronomico': 'Skycrome · Astrophotography editor',
     'Skycrome, guida e informazioni': 'Skycrome help and information',
     'Apri': 'Open',

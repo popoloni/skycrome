@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090e16">
+<title>Skycrome · Vespera</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#090e16;--tile:#131e2d;--line:#2c394b;--fg:#f0f4f9;--dim:#a6bbce;--accent:#8be8d5;--lost:#ffc9a9}
+body{margin:0;background:var(--base);color:var(--fg);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{width:96%;max-width:1550px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom))}
+svg{vertical-align:middle;flex:none}
+header,.brand,.controls,.switch,.bar,.title,.tools,.pick,.foot,.export,.line,.stars,.ratings,.note,.nav{display:flex;align-items:center;gap:8px;min-width:0}
+header,.bar,.title,.foot{justify-content:space-between}
+header{height:42px}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.7px;gap:7px}
+#batch{color:var(--dim);font:500 12px/1.4 ui-monospace,"SFMono-Regular",monospace;text-transform:uppercase;letter-spacing:1.55px;padding-left:13px;margin-left:6px;border-left:1px solid var(--line);white-space:nowrap}
+#progress,#count,#factor{font:13px ui-monospace,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#progress{color:var(--accent);margin-right:5px}
+#track{height:3px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+#done{height:100%;width:0;background:var(--accent);transition:width .18s ease-out}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--tile);border:1px solid var(--line);border-radius:9px;padding:8px 13px;min-height:40px}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button{white-space:nowrap;font-weight:510}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary,.pick button[aria-pressed=true]{color:#102d29;background:var(--accent);border-color:var(--accent);font-weight:650}
+#stars button[aria-pressed=true],.switch button[aria-pressed=true]{border-color:#6db9b2;background:#163a3d;color:#aaefe3}
+#vote-none[aria-pressed=true]{background:var(--lost);border-color:var(--lost);color:#341d14}
+@media (hover:hover){button:hover:not(:disabled),select:hover{border-color:var(--accent)}}
+.title{margin:15px 0 12px}
+h1{font-size:clamp(23px,2.1vw,33px);letter-spacing:-.6px;line-height:1.16;font-weight:560;margin:0 0 5px}
+h1 span{color:var(--accent);margin-right:9px}
+.dim,#meta,.foot,.help,#hint,#readout{font-size:13px;color:var(--dim)}
+#count{color:var(--dim)}
+#hint{font-weight:500;color:#b8d6ec}
+#which{width:clamp(205px,23vw,320px);min-width:0;max-width:100%;text-overflow:ellipsis}
+#prev,#next{width:41px;padding:4px}
+#hint{max-width:650px;text-align:right}
+.bar{margin-bottom:10px}
+.switch button,.tools button,.export button{min-height:36px;font-size:14px;padding:6px 12px}
+.switch button,.pick button{min-width:42px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.options.solo{grid-template-columns:1fr}
+.options.solo .window:not(.active){display:none}
+.window{min-width:0;background:#040609;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;font-size:14px;padding:6px 11px;font-weight:610;min-height:34px}
+.head span{color:var(--dim);font-weight:460;font-size:12px}
+.sky{position:relative;overflow:hidden;height:clamp(235px,35vw,565px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.solo .sky{height:clamp(280px,49vh,740px)}
+.sky:active{cursor:grabbing}
+.sky img{pointer-events:none;position:absolute;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform}
+.tools{margin:10px 0 15px}
+.tools .dim{margin-left:auto}
+#zoom{width:clamp(115px,20vw,270px);accent-color:var(--accent);padding:0;min-height:30px;cursor:pointer;min-width:0}
+#factor{min-width:43px;text-align:right}
+.ratings{gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0 10px}
+h2{font-size:15px;font-weight:610;margin:0}
+.pick{gap:5px}
+#readout{min-height:18px;margin-left:auto}
+#stars button{min-width:39px}
+#memo{width:100%;font-size:16px;min-width:0}
+#skip{min-width:148px}
+.foot{flex-wrap:wrap;margin-top:9px}
+#status{max-width:65%}
+#status.warn{color:var(--lost)}
+.export button{font-size:14px;color:var(--fg)}
+#exported{width:100%;height:145px;margin-top:9px;font:14px/1.4 ui-monospace,monospace}
+summary{cursor:pointer;color:var(--accent);margin:14px 0 7px}
+.help p{max-width:865px;margin:6px 0 10px}
+@media(max-width:1100px){
+ .ratings{gap:10px 20px}
+ .pick button{padding:7px 10px;min-width:39px}
+ #readout{display:none}
+ .tools .dim{display:none}
+ #zoom{flex:1}
+}
+@media(max-width:900px){
+ .title{flex-wrap:wrap;gap:9px}
+ .title>div:first-child{width:100%}
+ .nav{width:100%}
+ #which{width:0;flex:1;font-size:16px}
+ .options:not(.solo){gap:5px}
+ .options:not(.solo) .sky{height:34vw}
+ .options:not(.solo) .head{padding:3px 6px}
+ .options:not(.solo) .head span{display:none}
+ .solo .sky{height:clamp(230px,37vh,510px)}
+ .solo .sky{height:clamp(230px,37svh,510px)}
+ .tools,.switch{gap:5px}
+ #hint{display:block;width:auto;margin-top:5px}
+ #status{max-width:none}
+ .foot{gap:6px}
+}
+@media(max-width:650px){
+ body{font-size:14px}
+ main{width:95%;padding-top:calc(5px + env(safe-area-inset-top))}
+ header{height:41px}
+ .brand{font-size:17px;gap:5px}
+ .brand svg{width:21px;height:21px}
+ #batch{font-size:10px;letter-spacing:.6px;padding-left:6px;margin-left:1px}
+ #progress,#count,#factor{font-size:12px;margin:0}
+ .controls{gap:6px}
+ #export{font-size:13px;padding:6px 9px;min-height:34px}
+ #track{margin-top:4px}
+ .title{margin:10px 0 8px;gap:7px}
+ h1{font-size:21px;margin-bottom:3px}
+ #meta{font-size:12px}
+ .nav{gap:5px}
+ #prev,#next{width:37px;min-height:37px}
+ #which{min-height:37px;padding:4px 6px}
+ .bar{margin-bottom:6px;flex-wrap:wrap;gap:3px}
+ #hint{font-size:12px;text-align:left;margin-top:1px}
+ .switch{width:100%}
+ .switch button{min-height:36px;flex:1;padding:4px 7px}
+ .switch #all{flex:1.85}
+ .switch .dim{margin-right:3px}
+ .head{font-size:13px;min-height:29px;padding:4px 8px}
+ .options:not(.solo) .sky{height:clamp(112px,34vw,200px)}
+ .tools{margin:7px 0 9px}
+ .tools button{font-size:13px;min-height:35px;padding:4px 8px}
+ #zoom{width:55px}
+ #factor{min-width:38px}
+ .ratings{display:grid;gap:7px;padding:9px 0}
+ .line,.stars{display:grid;grid-template-columns:70px minmax(0,1fr);gap:5px}
+ .pick{display:grid;grid-template-columns:repeat(2,minmax(33px,1fr)) minmax(43px,1.25fr) minmax(69px,1.9fr)}
+ #stars{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ h2{font-size:14px}
+ .pick button,#stars button{font-size:14px;min-width:0;padding:4px 3px;min-height:39px}
+ .note{gap:6px}
+ #skip{font-size:14px;min-width:0;padding:6px 10px}
+ #memo{padding:7px 9px}
+ .foot{margin-top:8px}
+ .export{order:-1;width:100%}
+ .export button{flex:1;min-height:37px}
+ #status{font-size:12px}
+}
+@media(max-width:365px){
+ .brand svg{display:none}
+ #batch{letter-spacing:0;font-size:10px;padding-left:4px}
+ #progress{font-size:11px}
+ .line,.stars{grid-template-columns:62px minmax(0,1fr)}
+ .pick{gap:4px}
+ .pick button,#stars button{font-size:13px}
+ .tools{gap:4px}
+ .tools button{font-size:12px;padding:4px 6px}
+ #skip{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#90a6c1" stroke-width="1.5"/><path d="M14 0Q15 13 28 14Q15 15 14 28Q13 15 0 14Q13 13 14 0" fill="#86ead3"/></svg>Skycrome<span id="batch">Vespera</span></div>
+ <div class="controls"><span id="progress" aria-label="Voti registrati"></span><button class="primary" id="export">Esporta JSON</button></div>
+</header>
+<div id="track"><div id="done"></div></div>
+<div class="title">
+ <div><h1 id="title"></h1><div id="meta"></div></div>
+ <div class="nav"><span id="count"></span>
+ <button id="prev" aria-label="Ripresa precedente"><svg width="12" height="13" viewBox="0 0 12 13"><path d="M9 1L3 6.5 9 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+ <select id="which" aria-label="Scegli una ripresa"></select>
+ <button id="next" aria-label="Ripresa successiva"><svg width="12" height="13" viewBox="0 0 12 13"><path d="M3 1L9 6.5 3 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+ </div>
+</div>
+<div class="bar">
+ <div class="switch" role="group" aria-label="Versioni mostrate"><span class="dim">Mostra</span><button id="all">Entrambe</button><button id="see1">1</button><button id="see2">2</button></div>
+ <div id="hint">Le versioni possono cambiare ordine da una ripresa all’altra.</div>
+</div>
+<div class="options" id="panels">
+ <section id="w1" class="window"><button class="head" id="big1">Versione 1<span id="cap1">Ingrandisci</span></button><div class="sky"><img draggable="false" id="img1" alt="Versione 1"></div></section>
+ <section id="w2" class="window"><button class="head" id="big2">Versione 2<span id="cap2">Ingrandisci</span></button><div class="sky"><img draggable="false" id="img2" alt="Versione 2"></div></section>
+
+</div>
+<div class="tools"><button id="fit">Intero</button><button id="focus">Dettaglio</button><button id="pixels" title="Un pixel dell’anteprima per pixel CSS">1:1</button><input id="zoom" type="range" min="1" max="15" value="1" step=".05" aria-label="Ingrandimento"><span id="factor"></span><span class="dim">Trascina per spostare il campo. Lo zoom è sincronizzato.</span></div>
+<div class="ratings">
+ <div class="line"><h2 id="pick-label">Immagine</h2><div class="pick" id="pick" role="group" aria-labelledby="pick-label"></div></div>
+ <div class="stars"><h2 id="stars-label">Stelle</h2><div class="pick" id="stars" role="group" aria-labelledby="stars-label"></div></div>
+ <div id="readout" role="status"></div>
+</div>
+<div class="note"><input type="text" id="memo" maxlength="400" placeholder="Nota facoltativa" aria-label="Nota sulla ripresa"><button id="skip" class="primary">Avanti →</button></div>
+<div class="foot">
+ <span id="status" role="status">Attendi il caricamento delle anteprime. Se non compaiono, apri il file in un browser con JavaScript attivo.</span>
+ <div class="export"><button id="copy">Copia riepilogo</button><button id="pending">Prossima da votare</button></div>
+</div>
+<textarea id="exported" hidden readonly aria-label="Riepilogo da copiare"></textarea>
+<details class="help"><summary>Come votare e combinare due versioni</summary>
+<p>Confronta il risultato scelto nel lotto precedente e una nuova prova. La posizione è casuale. Il pulsante “Dettaglio” inquadra la zona da controllare. Le due anteprime sono PNG alla risoluzione di lavoro. Il loro ordine resta fisso per ciascuna ripresa. I numeri in alto cambiano la vista. Per votare usa i pulsanti accanto a Immagine.</p>
+<p>Scegli prima l’immagine. Stelle su “Stesse” conserva le sue stelle. Se preferisci il fondo della 1 e le stelle della 2, scegli 1 in Immagine e 2 in Stelle. Le tue indicazioni saranno registrate separatamente. La pagina mostra le versioni originali senza simulare la fusione.</p>
+<p>Scegli “Pari” se le due versioni si equivalgono, “Nessuna” se le scarteresti entrambe. Tocca di nuovo il voto per ritirarlo. “Salta” conserva la ripresa senza voto. Puoi sempre tornarci dall’elenco o con “Prossima da votare”.</p>
+<p>Con un dito trascina, con due dita ingrandisci. Un doppio tocco alterna dettaglio e campo intero. “1:1” mostra un pixel dell’anteprima per pixel CSS. Da tastiera, 1 e 2 cambiano vista, 0 mostra tutte le versioni e le frecce cambiano ripresa.</p>
+<p>Il file funziona offline. Prima di chiudere scegli “Esporta JSON” oppure “Copia riepilogo” e conserva il risultato. Puoi inviare anche voti parziali.</p>
+</details>
+</main>
+<script>
+'use strict';
+const data=__DATA__, el=id=>document.getElementById(id);
+const prefsKey=__PREFS__;
+const slots=['1','2'],names={'1':'Versione 1','2':'Versione 2'};
+const batchTitle=prefsKey.replace(/^Skycrome[.]Ves([A-Za-z0-9_-]+)[.]/,'Skycrome Vespera $1 · ');
+const part=/^Skycrome[.]Ves([A-Za-z0-9_-]+)[.]/.exec(prefsKey);
+if(part){el('batch').textContent='Vespera '+part[1];document.title='Skycrome · Vespera '+part[1]}
+let votes=Object.create(null),storage=false,index=0,mode=window.innerWidth<750?'1':'all';
+let cx=.5,cy=.5,z=1,drag=null,ready=false;
+const valid=new Set([null,...slots,'tie','none']);
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function get(){
+ const key=data[index].key;
+ return votes[key]||(votes[key]={choice:null,stars:null,note:''});
+}
+function mixed(v){return slots.includes(v.choice)&&slots.includes(v.stars)&&v.choice!==v.stars}
+function saveLocal(){
+ try{localStorage.setItem(prefsKey,JSON.stringify(votes));storage=true}catch(err){storage=false}
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(prefsKey)||'{}');
+ for(const {key} of data){
+  const v=saved&&saved[key];
+  if(v&&valid.has(v.choice)&&typeof v.note==='string'){
+   votes[key]={choice:v.choice,stars:mixed(v)?v.stars:null,note:v.note.slice(0,400)};
+  }
+ }
+}catch(err){}
+saveLocal();
+function status(msg,warn=false){
+ el('status').textContent=msg;el('status').classList.toggle('warn',warn);
+}
+function defaultStatus(){
+ if(!storage)status('Memoria locale non disponibile. Esporta i voti prima di chiudere.',true);
+ else if(mixed(get()))status('Scelta registrata con le stelle della '+get().stars+'. L’anteprima resta invariata.');
+ else status('Voti salvati nel browser. Esportali prima di chiudere.');
+}
+function press(b,on){b.setAttribute('aria-pressed',String(on))}
+const buttons={},stars={};
+for(const code of [...slots,'tie','none']){
+ const b=document.createElement('button');buttons[code]=b;b.id='vote-'+code;
+ b.textContent=code==='none'?'Nessuna':code==='tie'?'Pari':code;
+ b.onclick=()=>{
+  const v=get();v.choice=v.choice===code?null:code;
+  if(!mixed(v))v.stars=null;
+  save();
+ };
+ el('pick').appendChild(b);
+}
+for(const code of [...slots,'same']){
+ const b=document.createElement('button');stars[code]=b;b.id='star-'+code;
+ b.textContent=code==='same'?'Stesse':code;
+ b.onclick=()=>{
+  const v=get();if(!slots.includes(v.choice))return;
+  v.stars=code==='same'||code===v.choice||v.stars===code?null:code;
+  save();
+ };
+ el('stars').appendChild(b);
+}
+data.forEach((f,i)=>el('which').appendChild(new Option('',i)));
+function group(f){return f.group.replace('_44','/44')}
+function pending(){
+ for(let n=1;n<=data.length;n++){
+  const i=(index+n)%data.length;
+  if(!(votes[data[i].key]||{}).choice)return i;
+ }
+ return -1;
+}
+function count(){
+ let n=0;
+ data.forEach((f,i)=>{
+  const v=votes[f.key]||{};n+=v.choice?1:0;
+  el('which').options[i].text=(v.choice?'✓  ':'')+group(f)+' · '+f.key;
+ });
+ const v=get(),voted=!!v.choice,complete=n===data.length;
+ el('progress').textContent=n+' / '+data.length;
+ el('done').style.width=(n/data.length*100)+'%';
+ for(const key of Object.keys(buttons))press(buttons[key],v.choice===key);
+ for(const key of Object.keys(stars)){
+  const enabled=slots.includes(v.choice);
+  stars[key].disabled=!enabled;
+  press(stars[key],enabled&&(v.stars||'same')===key);
+ }
+ el('readout').textContent=v.choice==='tie'?'Versioni equivalenti':v.choice==='none'?'Nessuna versione approvata':
+  !voted?'Da votare':mixed(v)?'Fondo '+v.choice+' · Stelle '+v.stars:'Versione '+v.choice;
+ const next=pending();
+ el('pending').disabled=next<0||next===index;
+ el('skip').textContent=complete?'Riepilogo':voted?'Avanti →':'Salta →';
+ defaultStatus();
+}
+function save(){
+ saveLocal();el('exported').hidden=true;count();
+}
+function measure(){
+ const box=el('img'+(mode==='all'?'1':mode)).parentElement;
+ const [w,h]=data[index].dims,sw=box.clientWidth,sh=box.clientHeight;
+ const scale=Math.min(sw/w,sh/h);
+ return {box,w,h,sw,sh,scale};
+}
+function place(){
+ const {w,h,sw,sh,scale}=measure();
+ if(!scale)return;
+ const limit=Math.max(15,Math.ceil(1/scale));
+ z=clamp(z,1,limit);
+ const iw=w*scale*z,ih=h*scale*z;
+ const bx=Math.min(.5,sw/(2*iw)),by=Math.min(.5,sh/(2*ih));
+ cx=clamp(cx,bx,1-bx);cy=clamp(cy,by,1-by);
+ for(const i of slots){
+  const img=el('img'+i);
+  img.style.width=iw+'px';img.style.height=ih+'px';
+  img.style.transform='translate('+(sw/2-cx*iw)+'px,'+(sh/2-cy*ih)+'px)';
+ }
+ el('zoom').max=limit;el('zoom').value=z;el('factor').textContent=z.toFixed(1).replace('.',',')+'×';
+}
+function switchTo(id){
+ mode=id;drag=null;el('panels').classList.toggle('solo',id!=='all');
+ for(const i of slots){
+  el('w'+i).classList.toggle('active',i===id);press(el('see'+i),i===id);
+  el('cap'+i).textContent=id==='all'?'Ingrandisci':'Entrambe';
+ }
+ press(el('all'),id==='all');place();
+}
+el('all').onclick=()=>switchTo('all');
+for(const i of slots){
+ el('see'+i).onclick=()=>switchTo(i);
+ el('big'+i).onclick=()=>switchTo(mode===i?'all':i);
+}
+function show(i){
+ if(!Number.isInteger(i)||i<0||i>=data.length)return;
+ index=i;const f=data[i];cx=cy=.5;z=1;drag=null;
+ el('prev').disabled=!i;el('next').disabled=i===data.length-1;
+ el('count').textContent=(i+1)+' / '+data.length;el('which').value=i;
+ el('title').textContent=f.title;el('hint').textContent=f.tip||'Ordine variabile per ogni ripresa.';
+ const t=document.createElement('span');t.textContent=group(f);el('title').insertBefore(t,el('title').firstChild);
+ el('meta').textContent=f.key+'.TIF  ·  '+f.source.join(' × ')+' px'+(f.n?'  ·  '+f.n+' pose':'');
+ el('exported').hidden=true;el('memo').value=get().note;
+ for(const id of slots){
+  const img=el('img'+id);
+  img.style.visibility='hidden';
+  img.onload=()=>{img.style.visibility='visible'};
+  img.onerror=()=>status('Impossibile leggere l’anteprima '+id+'.',true);
+  img.src=el(f.key+'-'+id).textContent;
+ }
+ switchTo(mode==='all'?'all':'1');count();
+}
+el('memo').oninput=e=>{get().note=e.target.value;save()};
+el('prev').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1);
+el('which').onchange=e=>show(+e.target.value);
+el('pending').onclick=()=>show(pending());
+el('skip').onclick=()=>{
+ if(!get().choice)return show((index+1)%data.length);
+ const target=pending();if(target>=0)return show(target);
+ copy();
+};
+el('fit').onclick=()=>{cx=cy=.5;z=1;place()};
+el('focus').onclick=()=>{[cx,cy]=data[index].xy;z=4;place()};
+el('pixels').onclick=()=>{const {scale}=measure();if(scale){if(z===1)[cx,cy]=data[index].xy;z=1/scale;place()}};
+el('zoom').oninput=e=>{if(z===1&&+e.target.value>1)[cx,cy]=data[index].xy;z=+e.target.value;place()};
+function anchor(box,x,y,zoom,ax,ay){
+ const {w,h,scale}=measure(),r=box.getBoundingClientRect();
+ if(!scale)return;
+ const dx=x-r.left-r.width/2,dy=y-r.top-r.height/2;
+ const fx=ax===undefined?cx+dx/(w*scale*z):ax,fy=ay===undefined?cy+dy/(h*scale*z):ay;
+ z=clamp(zoom,1,Number(el('zoom').max));
+ cx=fx-dx/(w*scale*z);cy=fy-dy/(h*scale*z);
+ place();
+}
+function center(box,x,y){
+ const r=box.firstElementChild.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ cx=(x-r.left)/r.width;cy=(y-r.top)/r.height;z=z===1?4:1;place();
+}
+for(const box of document.querySelectorAll('.sky')){
+ const pts=new Map();
+ let tap=null,last=null;
+ function start(){
+  const p=[...pts.values()];
+  if(!p.length){drag=null;return}
+  const x=p.length===1?p[0].x:(p[0].x+p[1].x)/2;
+  const y=p.length===1?p[0].y:(p[0].y+p[1].y)/2;
+  const r=box.firstElementChild.getBoundingClientRect();
+  drag={box,z,x,y,ax:(x-r.left)/r.width,ay:(y-r.top)/r.height,d:p.length===1?0:Math.max(1,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y))};
+ }
+ box.onpointerdown=e=>{
+  if((e.pointerType==='mouse'&&e.button!==0)||(drag&&drag.box!==box)||pts.size>=2)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{box.setPointerCapture(e.pointerId)}catch(err){}
+  tap=pts.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null;
+  if(!tap)last=null;
+  start();
+ };
+ box.onpointermove=e=>{
+  if(!drag||drag.box!==box||!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null;
+  const p=[...pts.values()];
+  if(p.length===1)anchor(box,p[0].x,p[0].y,drag.z,drag.ax,drag.ay);
+  else{
+   const a=p[0],b=p[1];
+   anchor(box,(a.x+b.x)/2,(a.y+b.y)/2,drag.z*Math.hypot(a.x-b.x,a.y-b.y)/drag.d,drag.ax,drag.ay);
+  }
+ };
+ box.onpointercancel=box.onpointerup=box.onlostpointercapture=e=>{
+  if(!pts.delete(e.pointerId))return;
+  if(e.type==='pointerup'&&tap&&Date.now()-tap.t<350){
+   if(last&&Date.now()-last.t<350&&Math.hypot(last.x-tap.x,last.y-tap.y)<24){
+    center(box,tap.x,tap.y);last=null;
+   }else last=tap;
+  }else last=null;
+  tap=null;start();
+ };
+ box.addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();anchor(box,e.clientX,e.clientY,z*Math.exp(-.01*e.deltaY));
+ },{passive:false});
+}
+function answers(){
+ return data.filter(f=>votes[f.key]&&(votes[f.key].choice||votes[f.key].note)).map(f=>({
+  file:f.key+'.TIF',sha256:f.sha256,target:f.group,...votes[f.key]
+ }));
+}
+function pack(){return {schema:'skycrome-blind-v1',batch:prefsKey,candidates:names,answers:answers()}}
+function expose(text){
+ const t=el('exported');t.hidden=false;t.value=text;t.focus();t.select();
+ try{t.setSelectionRange(0,text.length)}catch(err){}
+}
+el('export').onclick=()=>{
+ if(!answers().length){status('Scegli una versione o aggiungi una nota.');return}
+ const json=JSON.stringify(pack(),null,2);
+ try{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download='Skycrome_Vespera_'+prefsKey.split('.').pop()+'_voti.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  status('Se il download non parte, usa “Copia riepilogo”.');
+ }catch(err){expose(json);status('Copia il testo JSON qui sotto.',true)}
+};
+function copy(){
+ const rows=answers().map(r=>r.file+' '+r.target+' — '+({none:'Nessuna',tie:'Pari'}[r.choice]||r.choice||'senza voto')+
+   (mixed(r)?' con le stelle di '+r.stars:'')+(r.note?' · '+r.note:''));
+ if(!rows.length){status('Nessuna preferenza da copiare.');return}
+ const text=batchTitle+'\n'+rows.join('\n');expose(text);
+ try{if(!document.execCommand('copy'))throw Error();status('Riepilogo copiato.')}
+ catch(err){status('Seleziona e copia il testo qui sotto.')}
+}
+el('copy').onclick=copy;
+window.addEventListener('resize',()=>{if(ready)place()});
+document.addEventListener('keydown',e=>{
+ if(!ready||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='ArrowRight')show(index+1);
+ if(e.key==='ArrowLeft')show(index-1);
+ if(slots.includes(e.key)||e.key==='0')switchTo(e.key==='0'?'all':e.key);
+});
+window.addEventListener('DOMContentLoaded',()=>{
+ ready=true;
+ const i=data.findIndex(f=>!(votes[f.key]||{}).choice);
+ show(i===-1?0:i);
+});
+</script>
+__IMAGES__
+</body>
+</html>

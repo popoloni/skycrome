@@ -30,6 +30,7 @@ cielo/algorithms/mixed.py
 cielo/algorithms/nebulae.py
 cielo/algorithms/noise_control.py
 cielo/algorithms/noise_structure.py
+cielo/algorithms/refinement.py
 cielo/algorithms/retry_field.py
 cielo/algorithms/ridges.py
 cielo/algorithms/shapes.py
@@ -60,6 +61,7 @@ cielo/learning/__init__.py
 cielo/learning/features.py
 cielo/learning/models/adaptive.json
 cielo/learning/predictor.py
+cielo/learning/refinements.py
 cielo/learning/recovery.py
 cielo/locales/__init__.py
 cielo/locales/classic.py
@@ -93,6 +95,7 @@ mobile-app/skymobile/host.py
 mobile-app/skymobile/model.py
 mobile-app/skymobile/native.py
 mobile-app/skymobile/preferences.py
+mobile-app/skymobile/refinement.py
 mobile-app/skymobile/session.py
 mobile-app/web/app.js
 mobile-app/web/controls.css

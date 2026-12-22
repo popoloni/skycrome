@@ -141,7 +141,7 @@ function currentDefaults(){return recipe.module?desc.module_options[recipe.profi
 function showEditor(reset=false){
  if(!desc)return;
  const module=recipe.module,profile=recipe.profile;
- $('profName').textContent=module?tr(module):tr(profile).split(' / ')[0];
+ $('profName').textContent=recipe.refine?'Vespera · '+recipe.refine:module?tr(module):tr(profile).split(' / ')[0];
  $('profile').title=tr('Profilo')+' · '+tr(profile)+(module?' · '+tr(module):'');
  controls.show(tab,recipe,module?desc.module_fields[profile][module]:desc.fields[profile],currentDefaults(),reset);
  historyButtons();
@@ -470,16 +470,19 @@ async function restore(from,to){
  const next=from[from.length-1];
  let d=desc;
  if(next.linear!==recipe.linear||next.mosaic!==recipe.mosaic){
+  const source=frame,original=recipe,previous=desc;
   d=await api('describe',{frame,linear:next.linear,mosaic:next.mosaic});
+  if(locked||frame!==source||recipe!==original||desc!==previous||from[from.length-1]!==next)return;
  }
  to.push(clone(recipe));recipe=from.pop();base=clone(recipe);desc=d;updateLabels();showEditor();
  input();queueRender();historyButtons();
 }
 on('undo',()=>restore(back,forward));on('redo',()=>restore(forward,back));
+function unrefined(next){delete next.refine;return next}
 function revise(next,description=desc){
  recipe=next;desc=description;updateLabels();showEditor();input();commit();close();
 }
-on('reset',()=>{if(recipe)revise({...recipe,options:clone(currentDefaults())})});
+on('reset',()=>{if(recipe)revise(unrefined({...recipe,options:clone(currentDefaults())}))});
 $('cancel').addEventListener('click',cancelOpening);
 function load(source,file=null){
  close();
@@ -578,17 +581,22 @@ window.addEventListener('drop',e=>{
 function suggestion(){return el('p',tr('Consigliato · {profile}',{profile:tr(desc.suggested)})+'\n'+tr(desc.reason),'info')}
 // Personal votes are explicit actions. Applying one can change the TIFF
 // interpretation as well as the profile, so keep both in one undoable edit.
-function vesperaChoice(d){
- const vote=d.vespera;
+function vesperaChoice(d,refine){
+ const vote=refine==='02D'?d.vespera02d:refine==='02C'?d.vespera02:d.vespera;
  if(!vote)return null;
- const rejected=vote.kind==='rejected'&&vote.choice==='none';
+ const rejected=!refine&&vote.kind==='rejected'&&vote.choice==='none';
  const next=vote.recipe;
- const label={classic:'Auto Classic',A:tr('A · Naturale'),B:tr('B · Equilibrata')}[vote.choice];
- if(!rejected&&(vote.kind!=='chosen'||!label||!next?.options||!next.profile))return null;
- const hint=rejected?tr('Nessuna variante approvata per questa ripresa.'):tr('La tua scelta · {variant}',{variant:label});
+ const variant={classic:'Auto Classic',A:tr('A · Naturale'),B:tr('B · Equilibrata')}[vote.choice];
+ if(!rejected&&(vote.kind!=='chosen'||!variant||!next?.options||!next.profile||next.refine!==refine))return null;
+ if(refine==='02D'&&vote.paired!==true)return null;
+ const label=refine?'Vespera · '+refine:variant;
+ let hint;
+ if(refine==='02D')hint=tr('Bordi corretti e nebulosità più graduale');
+ else if(refine)hint=vote.paired?tr('Fondo e soggetto · due sviluppi'):tr('Regolazioni scelte nel confronto');
+ else hint=rejected?tr('Nessuna variante approvata per questa ripresa.'):tr('La tua scelta · {variant}',{variant:label});
  const source=frame,original=recipe;
  const active=()=>!locked&&frame===source&&desc===d&&recipe===original&&modal.open&&item.isConnected;
- const item=row('bookmark','Vespera · 01',hint,async()=>{
+ const item=row('bookmark',refine?label:'Vespera · 01 + 02',hint,async()=>{
   if(item.disabled||!active())return;
   item.disabled=true;
   try{
@@ -601,9 +609,9 @@ function vesperaChoice(d){
    notify(tr('Scelta applicata · {variant}',{variant:label}));
   }finally{item.disabled=false}
  });
- item.id='vespera01';
+ item.id=refine?'vespera'+refine.toLowerCase():'vespera01';
  item.disabled=rejected;
- if(!rejected&&vote.choice!=='classic'&&!original.module&&original.profile===next.profile&&
+ if(!rejected&&original.refine===next.refine&&(refine||vote.choice!=='classic')&&!original.module&&original.profile===next.profile&&
     original.linear===next.linear&&original.mosaic===next.mosaic&&eq(original.options,next.options)){
   item.setAttribute('aria-current','true');
   item.lastElementChild.replaceWith(icon('mark'));
@@ -634,12 +642,12 @@ function autoChoices(d){
  function choice(id,glyph,name,hint,settings,feedback){
   const item=row(glyph,name,hint,()=>{
    if(!settings||d!==desc){close();return}
-   revise({...recipe,profile,module:null,options:clone(settings)});
+   revise({linear:recipe.linear,mosaic:recipe.mosaic,profile,module:null,options:clone(settings)});
    notify(feedback);
   });
   item.id=id;
   item.disabled=!settings;
-  if(settings&&!recipe.module&&recipe.profile===profile&&eq(recipe.options,settings)){
+  if(settings&&!recipe.refine&&!recipe.module&&recipe.profile===profile&&eq(recipe.options,settings)){
    item.setAttribute('aria-current','true');
    item.lastElementChild.replaceWith(icon('mark'));
   }
@@ -662,9 +670,10 @@ on('profile',()=>{
  update();mod.value=recipe.module||'';prof.onchange=update;
  function apply(profile,module){
   const o=module?desc.module_options[profile][module]:desc.profiles[profile];
-  revise({...recipe,profile,module,options:clone(o)});
+  revise({linear:recipe.linear,mosaic:recipe.mosaic,profile,module,options:clone(o)});
  }
  sheet(tr('Profilo e modalità'),suggestion(),...autoChoices(desc),vesperaChoice(desc),
+  vesperaChoice(desc,'02C'),vesperaChoice(desc,'02D'),
   p(tr('Ogni scelta sostituisce le regolazioni correnti. Puoi annullare la modifica.')),
   field(tr('Profilo'),prof),field(tr('Modalità'),mod),
   button(tr('Applica profilo'),()=>apply(prof.value,mod.value||null)));
@@ -710,16 +719,16 @@ async function presets(){
   sheet(old.name,p([hint(old.telescope,0),hint(old.subject,1),old.linear?tr('Lineare'):tr('Sviluppata')].join(' · ')),extras.node,
    button(tr('Applica preset'),async()=>{
     const r=await api('apply',{...keyFor(),id:old.id,extras:extras.box.checked});
-    revise({...recipe,options:r.options});
+    revise(unrefined({...recipe,options:r.options}));
    }),button(tr('Sostituisci con le regolazioni attuali'),()=>store(old),'box'),
    button(tr('Elimina preset'),()=>sheet(tr('Elimina preset'),p(tr('Eliminare definitivamente «{name}»?',{name:old.name})),
     button(tr('Conferma eliminazione'),async()=>{await api('delete',{...keyFor(),id:old.id,confirm:true});await presets()},'box danger'),
     button(tr('Annulla'),presets,'box')),'danger'),button(tr('Indietro'),presets,'box'));
  }
- sheet(tr('Preset'),row('save',tr('Salva regolazioni attuali'),tr(recipe.module||recipe.profile),()=>store()),
+ sheet(tr('Preset'),row('save',tr('Salva regolazioni attuali'),recipe.refine?tr('Solo regolazioni, senza fusione del cielo'):tr(recipe.module||recipe.profile),()=>store()),
   ...data.warnings.map(msg=>p(tr(msg))),...data.presets.map(o=>row('bookmark',o.name,hint(o.telescope,0)+' · '+hint(o.subject,1),()=>edit(o))),
   head(tr('Esempi di regolazione')),...desc.examples.map(target=>row('star',nameOf(target),'',async()=>{
-   const r=await api('example',{...keyFor(),target});revise({...recipe,options:r.options});
+   const r=await api('example',{...keyFor(),target});revise(unrefined({...recipe,options:r.options}));
   })));
 }
 on('presets',presets);

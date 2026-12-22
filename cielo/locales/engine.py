@@ -1,6 +1,10 @@
 """English display text for shared Skycrome metadata, controls and notifications."""
 
 ENGINE_EN = {
+    'Perfezionamento non disponibile per questa ripresa.': 'Refinement unavailable for this exposure.',
+    'Secondo sviluppo del cielo…': 'Developing the sky in a second pass…',
+    'Fusione dei due sviluppi…': 'Blending the two versions…',
+    'Fusione a 16 bit…': 'Blending at 16 bits…',
     # Profile and module names remain stable keys in recipes.
     'Campo automatico': 'Auto field',
     'Campo automatico · {target}': 'Auto field · {target}',

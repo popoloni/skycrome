@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from cielo import api
-from . import preferences
+from . import preferences, refinement
 from cielo.algorithms.tone import _display_parameters, _render_linear_layers
 from cielo.arrays import _luma
 from cielo.controls import _IOS_MODULES
@@ -220,6 +220,8 @@ class Frame:
             format=info.get('source_format') or info.get('format', 'RGB'), bits=int(info.get('bits', 8)),
             reason=info['suggestion_reason'], suggested=info['suggested_profile'],
             adaptive=self._adaptive(info, profiles[info['suggested_profile']]),
+            vespera02=refinement.proposal(self, info.get('linear_override'), mosaic, '02C'),
+            vespera02d=refinement.proposal(self, info.get('linear_override'), mosaic, '02D'),
             vespera=preferences.proposal(self, self._personal, info.get('linear_override'), mosaic),
             profiles=profiles, fields=fields, modules=list(_IOS_MODULES),
             module_options=module_options, module_fields=module_fields,
@@ -228,8 +230,10 @@ class Frame:
 
     def resolve(self, recipe):
         """Convalida lato motore, senza fidarsi dei valori nascosti dal client."""
-        if not isinstance(recipe, dict) or set(recipe) - {'profile','linear','mosaic','module','options'}:
+        if not isinstance(recipe, dict) or set(recipe) - {'profile','linear','mosaic','module','options','refine'}:
             raise ValueError('Ricetta non valida.')
+        if 'refine' in recipe:
+            refinement.require(self, recipe)
         info = self._type(recipe.get('linear'), recipe.get('mosaic'))
         profiles = api.profiles_for(info)
         profile = recipe.get('profile', info['suggested_profile'])
@@ -254,8 +258,17 @@ class Frame:
         outputs = self._outputs(info, outputs)
         staging = Path(staging)
         staging.mkdir(parents=True, exist_ok=True)
-        result = api.render_revision(self.rgb, info, opts, outputs, staging, progress,
-                                     plate=dict(self.plate))
+        spec = refinement.require(self, recipe) if 'refine' in recipe else None
+        if spec and spec['kind'] != 'settings':
+            result = refinement.develop(self, spec, info, opts, outputs, staging, progress)
+        else:
+            result = api.render_revision(self.rgb, info, opts, outputs, staging, progress,
+                                         plate=dict(self.plate))
+        if spec:
+            details = dict(area=spec['area'], method=spec['kind'], working_size=spec['size'])
+            if 'amount' in spec:
+                details['amount'] = spec['amount']
+            result[-1]['vespera_' + recipe['refine']] = details
         if outputs['compare']:
             progress('Preparazione del confronto…')
             api.save_preview(api.comparison_image(self.rgb, info, result[0], result[-1]),
