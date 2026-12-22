@@ -2,7 +2,9 @@
 
 Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome can identify a field from star positions, suggest a starting profile and separate stars from diffuse light. You can then recover faint clouds, control the size of the stars and inspect each layer before saving the result.
 
-[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_3_iOS.zip)** · [English manual, 56 pages](docs/Skycrome_Guide_3_1_3.pdf) · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida in italiano](Guida_Skycrome_3_1_3.md)
+**[English manual · 68 pages](docs/Skycrome_Guide_3_1_3.pdf)** · **[Manuale italiano · 68 pagine](docs/Skycrome_Manuale_3_1_3.pdf)** · [Find a lesson](docs/README.md)
+
+[**Website**](https://popoloni.github.io/skycrome/) · **[Download Skycrome for Pythonista](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_3_iOS.zip)** · [Five sample images and recipes](examples/README.md) · [Build and test](BUILDING.md) · [Guida rapida in italiano](Guida_Skycrome_3_1_3.md)
 
 | NGC 2264 · stacked image | Skycrome · Cone Nebula recipe |
 |:---:|:---:|
@@ -13,7 +15,7 @@ Develop a stacked deep-sky photograph on an iPhone, iPad or computer. Skycrome c
 ## Start on iPhone or iPad
 
 1. Download the [iOS ZIP](https://raw.githubusercontent.com/popoloni/skycrome/main/downloads/Skycrome_3_1_3_iOS.zip) and extract **Skycrome_3_1_3** into Pythonista 3. Keep the entire folder together. If using iCloud, wait for the files to download.
-2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. The illustrated manual still shows the Italian controls.
+2. Run [mobile-app/main.py](mobile-app/main.py) and leave the script running. The editor opens the Monkey Head Nebula. Choose **… → Language** to switch between English and Italian. The [language guide](LANGUAGES.md) explains how to add a translation. Each PDF shows the controls in its own language.
 3. Try **Light → Tones → Gamma** at **1.12**. The first preview responds while you drag. Wait for **Processing complete** to inspect the full calculation. Tap the split rectangle beside the object name and drag the divider across a faint edge.
 4. Switch between **Final**, **Diffuse** and **Stars**. Tap **Fit** to inspect the stars at 100%. To make them a little smaller, try **Stars → Profile → Diameter** at **95%**.
 5. Tap **Export** and choose **Save to Files**, **Save PNG to Photos** or **Share**. Enable **Keep a copy in the archive** if you also want a local copy. Use **Choose individual files** for a single layer or the report. Keep the original file and save a preset with the bookmark if you want to change the edit later. Open a different stack with **Open → Files** or **Open → Photos**.
@@ -53,7 +55,7 @@ See the [gallery](examples/README.md) for the original inputs, exact recipes and
 | [Jellyfish · IC 443](examples/IC443) | A bright foreground star and the fine arc beside it | 44–45 |
 | [Orion and Horsehead · M42](examples/M42) | Urban gradients, bright highlights and a faint silhouette in a linear TIFF | 46–47 |
 
-The checked-in Orion TIFF contains the 976 × 2048 working image from a 3443 × 7226 mosaic. The [gallery notes](examples/README.md) explain the small differences from the manual.
+The checked-in Orion TIFF contains the 976 × 2048 working image from a 3443 × 7226 mosaic. The [gallery notes](examples/README.md) explain which image to use for the exercises.
 
 ## Local processing and credits
 
@@ -64,7 +66,7 @@ The catalogue extracts use [AT-HYG and OpenNGC](cataloghi/CREDITI.md) under CC B
 ## Project resources
 
 - [Compare the five edits interactively](https://popoloni.github.io/skycrome/#examples) or browse the [website source](https://github.com/popoloni/skycrome/tree/gh-pages).
-- [Read the manual by task](docs/README.md) or [rebuild the PDF](manual/README.md).
+- [Read the manual by task](docs/README.md) or [rebuild both PDFs](manual/README.md).
 - [Build the iOS distribution and run the test suites](BUILDING.md).
 - Explore the [processing engine](cielo), [mobile editor](mobile-app), [architecture](ARCHITETTURA.md) and [control ranges](REGOLAZIONI.md).
 - Read the [3.0.1 verification notes](Skycrome_3_0_1_Verifica.md) and [classic guide](Guida_Skycrome_2_5_0.md) in Italian.

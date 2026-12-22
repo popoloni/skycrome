@@ -1,8 +1,14 @@
-# Skycrome field guide
+# Skycrome 3.1.3 field guides
 
-**[Open the illustrated manual](Skycrome_Guide_3_1_3.pdf)** · [Download the PDF](https://raw.githubusercontent.com/popoloni/skycrome/main/docs/Skycrome_Guide_3_1_3.pdf) · [Build from source](../manual/README.md) · [Example files](../examples/README.md)
+**[English manual](Skycrome_Guide_3_1_3.pdf)** · [Download PDF](https://raw.githubusercontent.com/popoloni/skycrome/main/docs/Skycrome_Guide_3_1_3.pdf)
 
-Use the linked contents on page 2 and the **Contents** link at the bottom of each lesson. The English guide to Skycrome 3.1.3 shows Italian controls. Use **… → Language** to follow those screenshots in Italian or [switch to English](../LANGUAGES.md).
+**[Manuale italiano](Skycrome_Manuale_3_1_3.pdf)** · [Scarica PDF](https://raw.githubusercontent.com/popoloni/skycrome/main/docs/Skycrome_Manuale_3_1_3.pdf)
+
+[Build from source](../manual/README.md) · [Example files](../examples/README.md) · [Previous guide · 3.0.1](Skycrome_Guide_3_0_1.pdf)
+
+Both editions have 68 pages with matching page numbers. Choose **… → Language** to [match the interface](../LANGUAGES.md) to your guide. Open the linked contents on page 2 or the practical exercises on page 56. Tap **Contents** at the foot of a lesson to return.
+
+In italiano scegli **… → Lingua → Italiano** per seguire le schermate del manuale. Tocca **Indice** a fondo pagina per tornare all’elenco delle lezioni. A pagina 56 trovi le esercitazioni.
 
 | Task | Pages |
 |---|---|
@@ -15,7 +21,18 @@ Use the linked contents on page 2 and the **Contents** link at the bottom of eac
 | Reproduce the five [worked examples](../examples/README.md) | 38–47 |
 | Save presets, export products and reopen an archive | 48–52 |
 | Request an optional online map, cancel a stalled import and find the log | 53–55 |
-| Review validation and the iOS device checklist | 56 |
+| Choose a practical exercise | 56 |
+| Find the Horsehead on the Orion map and look up all 199 reference fields | 57–59 |
+| Read an RGB histogram, recognise clipping and try four curves | 60–62 |
+| Tune the blur estimate and compare three deconvolution settings on M33 | 63–64 |
+| Preserve faint companions, recover diffuse gas and compare artificial spikes | 65–67 |
+| Open the original examples, check exports and find catalogue credits | 68 |
+
+## Find an object in a field
+
+Open the [M33 example](../examples/M33/input.jpg). Skycrome automatically compares stellar positions with 199 local reference fields. Tap the target name to check the match, then select **Map** to see labelled objects. Choose **Export → Local star map** to keep a separate labelled image.
+
+Try the [Orion mosaic](../examples/M42/input.tif) next. Zoom and pan from M42 to B33, the Horsehead, as shown on page 57. The title still identifies the main field. If **Map** is unavailable, try the uncropped stack at the 2048 px preview size. You can still choose an editing profile manually.
 
 ## Choose an input
 
@@ -45,6 +62,6 @@ The standard PNG is the finished 8-bit view. Add **Diffuse and stars-only layers
 
 ## Recover a photo selection
 
-When the library closes without sending a file, dismiss **Open** with the upper-right × or choose **Photos** again. If a loading message remains after a native picker disappears, tap **× Cancel**. The editor stops waiting. Use the system’s cancel control if the picker is still visible. Try **Files from the browser** while a native selection is pending.
+When the library closes without sending a file, dismiss **Open** with the upper-right × or choose **Photos** again. If a loading message remains after a native picker disappears, tap **× Cancel**. The editor stops waiting. Use the system’s cancel control if the picker is still visible. After cancelling, tap **Open** and try **Files from the browser**.
 
 Tap the status strip or open **••• → Diagnostics**. Choose **Copy log** or **Save log to Files**. The panel displays the actual location. An existing installation can still use the earlier DwarfMini archive. Check the log for private filenames and paths before sharing it.

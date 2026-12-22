@@ -35,7 +35,7 @@ python tools/build_ios.py
 python tools/build_ios.py --check --output build/Skycrome_3_1_3_iOS.zip
 ```
 
-The last two commands create and verify **build/Skycrome_3_1_3_iOS.zip**. To refresh the download after testing, run the following commands. The optional package uses the current 3.1.3 English guide with Italian screenshots.
+The last two commands create and verify **build/Skycrome_3_1_3_iOS.zip**. To refresh the download after testing, run the following commands. The optional package includes the [English manual](docs/Skycrome_Guide_3_1_3.pdf). Both languages are available as separate downloads from the [guide index](docs/README.md).
 
 ```sh
 python tools/build_ios.py --output downloads/Skycrome_3_1_3_iOS.zip
@@ -74,18 +74,18 @@ python mobile-tests/browser.py --image examples/M42/input.tif
 python mobile-tests/browser_picker301.py --m33 examples/M33/input.jpg
 ```
 
-Chromium exercises the actual editor and host. The last test simulates the system photo picker. Check the native panels, Photos permissions and memory on an iPhone or iPad separately. Page 56 of the guide includes the device checklist.
+Chromium exercises the actual editor and host. The last test simulates the system photo picker. Check the native panels, Photos permissions and memory on an iPhone or iPad separately.
 
-## 4. Build the English manual
+## 4. Build and verify both manuals
 
-Use a separate Python 3.12 environment. The [guide sources](manual/README.md) include all screenshots, comparison panels, fonts and the three-step lesson text. The default build preserves the lossless source images. The smaller PDF under `docs/` uses the same dimensions and navigation with compressed illustrations.
+Use Python 3.12 and the [guide sources](manual/README.md). The screenshots, graphics, fonts and measured examples are included in this branch.
 
 ```sh
 python3 -m venv .venv-guide
 . .venv-guide/bin/activate
 python -m pip install -r manual/requirements.txt
-python manual/build.py --output build/Skycrome_print.pdf
-python manual/build.py --compact --compare docs/Skycrome_Guide_3_1_3.pdf
+python manual/build.py
+python manual/verify.py
 ```
 
-The comparison checks the published reading copy against a fresh compact build. It checks all 56 pages at 72 dpi, text, bookmarks and internal destinations. If editing a lesson, build without `--compare`, review the pages and publish the revised PDF together with its updated sources.
+The build writes both PDFs to `build/` using the filenames under `docs/`. Check the 68-page [English guide](docs/Skycrome_Guide_3_1_3.pdf) and [Italian guide](docs/Skycrome_Manuale_3_1_3.pdf) together. When editing a lesson, compare its screenshots and page references in both languages before copying the new PDFs to `docs/` and committing them with their sources.

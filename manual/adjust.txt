@@ -1,0 +1,155 @@
+19 m42_light_toni
+Set black, white and gamma|Regolare nero, bianco e gamma
+In Orion, look for a bright core with visible folds of gas and a faint outer rim. Use both to judge each adjustment.|In Orione cerca le pieghe del gas nel nucleo brillante e il bordo esterno più tenue. Osserva entrambi dopo ogni modifica.
+Leave room at both ends|Lascia spazio agli estremi
+Open Light → Tones. Start at Black 0 and White 255. Raise Black only a point or two at a time. Stop if the outer veil breaks up. Lowering White can turn the core into a flat patch.|Apri Luce → Toni. Parti da Nero 0 e Bianco 255. Alza il Nero di uno o due punti per volta. Fermati se il velo esterno si interrompe. Abbassare il Bianco può appiattire il nucleo.
+Lift the midtones|Schiarisci i mezzitoni
+Try Gamma 1.05. Values above 1 brighten midtones, values below 1 darken them. If the sky gets too bright, undo the move and try lifting just the diffuse layer on page 37.|Prova Gamma 1,05. Sopra 1 i mezzitoni si schiariscono, sotto 1 si scuriscono. Se il cielo diventa troppo chiaro, annulla e prova a schiarire il solo diffuso come a pagina 37.
+Separate the controls|Distingui i comandi
+Stretch makes a linear image visible. Here it is 57%. Contrast changes the whole tonal range. Local contrast, at 43% here, brings out nearby differences in brightness.|Stretch rende visibile una ripresa lineare. Qui è al 57%. Contrasto agisce sull’intera gamma dei toni. Contrasto locale, qui al 43%, evidenzia differenze di luce tra zone vicine.
+Check the histogram|Verifica l’istogramma
+If the core loses texture, restore White to 255 and try Light → Sky → Highlights. See page 60 for the RGB histogram on a wide screen.|Se il nucleo perde struttura, riporta Bianco a 255 e prova Luce → Cielo → Alte luci. A pagina 60 trovi l’istogramma RGB su schermo largo.
+
+20 light_cielo
+Soften a nebula’s edge|Sfumare il bordo di una nebulosa
+Follow the Monkey Head’s outer gas into the sky. A smooth fade should still reveal small, uneven wisps.|Segui il gas esterno della Testa di Scimmia fin dove si confonde col cielo. La sfumatura deve lasciare visibili i filamenti più sottili.
+Set a reference|Scegli un riferimento
+Leave Black at 0. Open Light → Sky. Sky background on Auto keeps the profile setting. To compare several frames, try a common target such as 22 on the 1–70 scale.|Lascia Nero a 0. Apri Luce → Cielo. Fondo cielo su Auto mantiene la scelta del profilo. Per confrontare più riprese prova un valore comune, per esempio 22 sulla scala da 1 a 70.
+Ease the boundary|Addolcisci il contorno
+Try Softness at 25%, then Faint nebulosity at 15%, as shown. Check each change separately. If empty patches turn mottled, reduce Faint nebulosity first.|Prova Morbidezza al 25%, poi Veli deboli al 15%, come in figura. Verifica una modifica alla volta. Se le zone vuote si riempiono di chiazze, riduci prima Veli deboli.
+Protect a bright centre|Proteggi il centro luminoso
+If the centre looks flat, increase Highlights in steps of 10 points. Watch the folds in the brightest gas. Stop if the centre becomes dull compared with the outer shell.|Se il centro appare piatto, aumenta Alte luci di 10 punti per volta. Osserva le pieghe nel gas più brillante. Fermati se il centro perde luminosità rispetto al guscio esterno.
+Two uses of the same name|Due usi dello stesso nome
+Faint nebulosity under Light lifts faint gas. Under Details → Noise it protects the gas during smoothing. If filaments vanish, start with protection. See page 66.|Veli deboli in Luce schiarisce il gas tenue. In Dettagli → Rumore lo protegge durante la riduzione del rumore. Se spariscono i filamenti, parti dalla protezione. Vedi pagina 66.
+
+21 horsehead_light_gradiente
+Remove an uneven sky gradient|Correggere il gradiente del cielo
+The red curtain behind the Horsehead is real emission. Use clear gaps between clouds to judge the background.|La cortina rossa dietro la Testa di Cavallo è emissione reale. Valuta il fondo negli spazi liberi tra le nubi.
+Compare opposite corners|Confronta angoli opposti
+Open Light → Gradient. Turn off Correct gradient. Wait for the result, then undo. Compare two empty patches on opposite sides. A difference that crosses the whole image suggests a gradient.|Apri Luce → Gradiente. Disattiva Correggi il gradiente. Attendi il risultato, poi annulla. Confronta due zone vuote su lati opposti. Una variazione che attraversa tutto il campo suggerisce un gradiente.
+Keep the red curtain|Conserva la cortina rossa
+With correction on, zoom back to the Horsehead. If the gas around the silhouette fades, try Protect nebulae at 30%. On a crowded mosaic, reduce Mosaic from 100% to 80% and compare.|Con la correzione attiva, torna sulla Testa di Cavallo. Se il gas attorno alla sagoma si attenua, prova Proteggi nubi al 30%. In un mosaico ricco di gas, riduci Mosaico dal 100% all’80% e confronta.
+Choose the sampling scale|Scegli la scala dei campioni
+Try Samples at 120% for a broad change in sky brightness. Smaller values can follow a local gradient, but can also include a large cloud in the sky estimate.|Prova Campioni al 120% per una variazione molto estesa del fondo. Valori inferiori seguono un gradiente locale, ma possono includere una grande nube nella stima del cielo.
+When the frame is full|Se le nubi riempiono il campo
+If there is little clear sky, the estimate is uncertain. Keep a weak residual gradient if stronger correction erases the outline of the nebula.|Se il cielo libero è scarso, la stima è incerta. Accetta un leggero gradiente residuo se una correzione più intensa cancella il profilo della nebulosa.
+
+22 light_fusione
+Blend the two layers|Fondere i due livelli
+Pick a star projected onto bright gas. Follow the same star as you change the blending method.|Scegli una stella sovrapposta a una nube luminosa. Seguila mentre cambi il metodo di fusione.
+Test the overlap|Verifica la sovrapposizione
+In Light → Blending, start with Add. If the star and the gas merge into white, try Screen. It reduces the contribution of the star where the background is already bright.|In Luce → Fusione parti da Addizione. Se la stella e il gas si fondono in una macchia bianca, prova Scherma. Riduce il contributo della stella dove il fondo è già luminoso.
+Balance the layers|Bilancia i livelli
+Keep Diffuse at 100%. To make the stars less prominent, open Stars → Profile and try Opacity at 90%. Check a faint companion before reducing it further.|Lascia Diffuso al 100%. Per rendere meno invadenti le stelle apri Stelle → Profilo e prova Opacità al 90%. Controlla una compagna debole prima di scendere ancora.
+Preserve bright areas|Preserva le zone luminose
+Try Protect highlights if the overlap is still too bright. If the cloud itself looks washed out in the Diffuse view, use Highlights under Sky instead.|Prova Proteggi luci se la sovrapposizione resta troppo chiara. Se già nella vista Diffuso la nube appare sbiancata, agisci su Alte luci in Cielo.
+Rebuild an exported image|Ricomponi i file esportati
+Add the two exported 8-bit layers once at 100% in the same RGB encoding. Skycrome includes the chosen blend in the star layer. Applying Screen again changes the result.|Somma una sola volta i due livelli esportati a 8 bit al 100% nella stessa codifica RGB. Il livello stellare incorpora già la fusione scelta. Applicare di nuovo Scherma cambia il risultato.
+
+23 color_diffuso
+Set the diffuse colour|Regolare il colore del diffuso
+Select Diffuse under the picture to isolate the gas. Use the controls in Colour → Diffuse to edit it.|Seleziona Diffuso sotto la foto per isolare il gas. Modificalo con i comandi di Colore → Diffuso.
+Bring out weak colours|Rivela i colori più tenui
+Leave Saturation at 100% and try Vibrance at +10%. It favours less saturated colours. If empty sky takes on coloured speckles, bring it back towards zero.|Lascia Saturazione al 100% e prova Vividezza a +10%. Agisce soprattutto sui colori meno saturi. Se il cielo vuoto si riempie di puntini colorati, torna verso zero.
+Correct a colour cast|Correggi una dominante
+Raise Temperature to warm the image or lower it to cool the image. Positive Tint adds magenta, negative Tint adds green. Try five points on one axis at a time.|Alza Temperatura per scaldare l’immagine o abbassala per raffreddarla. Tinta positiva aggiunge magenta, negativa aggiunge verde. Prova cinque punti su un solo asse per volta.
+Control excess green|Contieni il verde in eccesso
+Try Reduce green at 10% where green dominates both red and blue. Check cyan gas at 100% zoom. Increase only if the unwanted cast remains and the gas keeps its colour.|Prova Riduci verde al 10% dove il verde prevale su rosso e blu. Osserva il gas ciano al 100% di ingrandimento. Aumenta solo se la dominante rimane e il gas conserva il suo colore.
+Check both layers|Controlla i due livelli
+Return to Final. If the remaining cast affects only the stars, correct their colour on page 29. A global colour change would also alter the gas.|Torna a Finale. Se la dominante rimasta riguarda solo le stelle, correggi il loro colore a pagina 29. Una modifica globale cambierebbe anche il gas.
+
+24 cone_color_caldi
+Keep texture in red clouds|Conservare la trama delle nubi rosse
+Look at the Cone Nebula. Follow the change from dark red to pale pink near the centre. It should remain gradual.|Osserva la nebulosa Cono. Segui il passaggio dal rosso scuro al rosa pallido vicino al centro. La transizione deve restare graduale.
+Isolate the red band|Isola il rosso
+Open Colour → Warm. If red knots merge, reduce Reds by 5 points. Leave Yellows and Magenta unchanged. Check whether the thin gaps between knots reappear.|Apri Colore → Caldi. Se i nodi rossi si fondono, riduci Rossi di 5 punti. Lascia invariati Gialli e Magenta. Controlla se ricompaiono gli spazi sottili tra i nodi.
+Adjust hue separately|Regola il tono a parte
+Red hue shifts the colour of the red areas. Try a change of 2° and compare with Undo. A large rotation can turn a natural range of reds into one broad tint.|Tono rossi sposta la tonalità delle aree rosse. Prova una variazione di 2° e confronta con Annulla. Una rotazione eccessiva può uniformare le diverse sfumature di rosso.
+Recheck nearby colours|Ricontrolla i colori vicini
+Switch between Diffuse and Final. Check the blue gas near the bright stars. If the change affects too much of the field, undo it and reduce the step.|Alterna Diffuso e Finale. Controlla il gas azzurro vicino alle stelle brillanti. Se la modifica coinvolge una parte eccessiva del campo, annulla e usa un passo più piccolo.
+Two different starting points|Due punti di partenza diversi
+The Cone example uses Reds +12% and Red hue −4°. The Jellyfish uses Reds −8%. Choose the direction by looking for texture in the cloud.|L’esempio del Cono usa Rossi +12% e Tono rossi −4°. Quello della Medusa usa Rossi −8%. Scegli in quale direzione muoverti osservando la trama della nube.
+
+25 cone_color_freddi
+Balance cyan and blue|Bilanciare ciano e blu
+The Cone field includes blue gas next to bright stars. Use the Diffuse view to tell a broad feature from a coloured stellar rim.|Il campo del Cono contiene gas azzurro vicino a stelle brillanti. Usa la vista Diffuso per distinguere una struttura estesa da un bordo stellare colorato.
+Choose a reference|Scegli un riferimento
+Find a cool patch that extends beyond the star and follows the cloud. Inspect its boundary against the red gas. Avoid using a single bright blue star as a colour reference.|Cerca una zona fredda che si estenda oltre la stella e segua la nube. Osserva il confine con il gas rosso. Evita di usare una sola stella blu brillante come riferimento cromatico.
+Try one colour at a time|Prova un colore per volta
+Open Colour → Cool. Try Cyan at +10%, as shown. Keep Greens and Blue at 0%. If a faint reflection takes on a hard blue edge, ease Cyan back towards zero.|Apri Colore → Freddi. Prova Ciano a +10%, come in figura. Lascia Verdi e Blu allo 0%. Se una zona di riflessione tenue acquista un bordo blu netto, riporta Ciano verso zero.
+Check the hue|Verifica il tono
+A small positive change in Cyan hue moves cyan towards blue. Try +2°. Return to Final and fit the field. Check the dark corners for a new blue tint.|Una piccola variazione positiva di Tono ciano sposta il ciano verso il blu. Prova +2°. Torna a Finale e adatta il campo allo schermo. Controlla se gli angoli scuri virano al blu.
+If cyan disappears|Se il ciano scompare
+Check Reduce green under Colour → Diffuse before increasing Blue. The Cone example combines Reduce green at 25% with Cyan at +10%.|Controlla Riduci verde in Colore → Diffuso prima di aumentare Blu. L’esempio del Cono abbina Riduci verde al 25% e Ciano a +10%.
+
+26 m33_color_profilo
+Balance colour using stars|Bilanciare il colore con le stelle
+Use M33 as a test field. Check a pale central region, a blue spiral arm and a patch of sky in the same image.|Prova sul campo di M33. Controlla nella stessa foto la zona centrale chiara, un braccio della spirale azzurro e una porzione di cielo.
+Test the automatic balance|Prova il bilanciamento
+In Colour → Profile, toggle Balance colours using stars. Let the image finish processing. Compare the three areas at the same zoom. The dedicated TIFF mosaic path omits this switch.|In Colore → Profilo cambia lo stato di Bilancia sulle stelle. Attendi lo sviluppo. Confronta le tre zone allo stesso ingrandimento. Il percorso dedicato ai mosaici TIFF omette il comando.
+Separate colour and style|Separa colore e stile
+The M33 example uses Mauve tint at 65%. Set it to 0% to judge the balance alone. If you like the result, add some tint back and check the galaxy core again.|L’esempio di M33 usa Tinta malva al 65%. Portala allo 0% per valutare il solo bilanciamento. Se il risultato ti piace, ripristina parte della tinta e ricontrolla il nucleo.
+Read the report|Leggi il rapporto
+Export the JSON report and check whether the correction was applied. A small or unreliable sample can prevent an estimate. If the switch has little effect, check the sample before increasing Saturation.|Esporta il rapporto JSON e verifica se la correzione è stata applicata. Pochi campioni affidabili possono impedire la stima. Se il comando sembra inefficace, controlla il campione prima di aumentare Saturazione.
+What the count means|Come leggere il conteggio
+The M33 example used 350 samples for colour balance. The catalogue used 18 matches to identify the field. The colour estimate helps visual editing and cannot calibrate photometry.|L’esempio di M33 ha usato 350 campioni per il colore e 18 corrispondenze con il catalogo per identificare il campo. La stima del colore serve allo sviluppo visivo e non calibra la fotometria.
+
+27 ic443_stars_profilo
+Reduce stars and keep faint companions|Ridurre le stelle e salvare le compagne
+Find a bright star and a faint neighbour in IC 443. Keep both in view while changing one setting at a time.|Cerca una stella brillante e una vicina debole in IC 443. Tienile entrambe in vista mentre regoli un comando per volta.
+Start with diameter|Parti dal diametro
+In Stars → Profile, start with Diameter at 100% and try 95%. Leave Brightness and Opacity unchanged. Check at 100% zoom for a smaller core that still looks round.|In Stelle → Profilo parti da Diametro al 100% e prova il 95%. Lascia invariati Luminosità e Opacità. Al 100% di ingrandimento cerca un nucleo più piccolo che rimanga rotondo.
+Choose how to dim the field|Decidi come attenuare
+Brightness changes the light of the stars. Opacity controls how much of the star layer enters the blend. Try 90% on just one of these. If small stars fade, raise Faint stars to 35%.|Luminosità regola la luce delle stelle. Opacità dosa il livello stellare nella fusione. Prova il 90% su uno solo dei due comandi. Se i punti più piccoli sbiadiscono, porta Stelle deboli al 35%.
+Watch the outer glow|Osserva l’alone
+Increase Reduce haloes by 5 points. Inspect the gas beside a bright star. Back off if a dark ring forms. Check both the working view and the full-size PNG after a TIFF export.|Alza Riduci aloni di 5 punti. Osserva il gas accanto a una stella brillante. Torna indietro se compare un anello scuro. Dopo aver esportato un TIFF, confronta anteprima e PNG a piena risoluzione.
+A strong example|Una riduzione decisa
+IC 443 uses Diameter 84%, Brightness 88%, Reduce haloes 40% and Faint stars 30%. Start more gently on sparse fields. For a repeatable comparison see page 65.|IC 443 usa Diametro 84%, Luminosità 88%, Riduci aloni 40% e Stelle deboli 30%. Parti con valori più delicati nei campi radi. Per un confronto ripetibile vedi pagina 65.
+
+28 ic443_stars_separa
+Check the star separation|Verificare la separazione stellare
+When a star seems to vanish, find out whether the editor missed it or simply dimmed it during blending.|Quando sembra mancare una stella, verifica se l’editor l’ha persa nella separazione o solo attenuata nella fusione.
+Inspect the star layer|Isola il livello stellare
+Tap Stars under the picture and compare with the original. If the star is present, restore Opacity and Brightness to 100%. Check the star layer’s Black level on page 37.|Tocca Stelle sotto la foto e confronta con l’originale. Se la stella c’è, riporta Opacità e Luminosità al 100%. Controlla il livello Nero delle stelle a pagina 37.
+Recover faint points|Recupera i punti deboli
+If a point stays in Diffuse, open Stars → Separate. Try Threshold at 90% instead of 100%. For crowded, already processed photos, enable Second separation pass. Inspect the same patch after each change.|Se un punto resta in Diffuso, apri Stelle → Separa. Prova Soglia al 90% anziché al 100%. Su foto già sviluppate e affollate attiva Seconda separazione. Controlla la stessa zona dopo ogni modifica.
+Reject false detections|Escludi i falsi rilevamenti
+Look for isolated grains or pieces of a filament in Stars. If they appear, raise Threshold towards 100% and check again. If shown, leave Roundness unchanged.|Cerca in Stelle granelli isolati o tratti di filamento. Se compaiono, rialza Soglia verso il 100% e ricontrolla. Se presente, lascia invariato Arrotonda.
+Two controls called Threshold|Due comandi chiamati Soglia
+Threshold under Separate affects which points enter the star layer. Under Spikes it selects where to add decorative rays. Changing the latter cannot recover a missing star.|Soglia in Separa influisce sui punti che entrano nel livello stellare. In Spike sceglie dove aggiungere i raggi artificiali. Il secondo comando non può recuperare una stella assente.
+
+29 ic443_stars_colore
+Adjust stellar colour separately|Regolare il colore delle sole stelle
+Judge the colour just outside a star’s white centre. Compare several stars of different brightness before changing the whole field.|Valuta il colore appena fuori dal centro bianco di una stella. Confronta stelle di diversa luminosità prima di modificare tutto il campo.
+Find a useful star|Cerca una stella adatta
+Choose Stars below the picture, then Stars → Colour. Zoom in on a small group. A clipped white centre has lost colour information. Look for an outer rim and a fainter neighbour.|Scegli Stelle sotto la foto, poi Stelle → Colore. Ingrandisci un gruppetto. Un centro bianco saturo ha perso informazione cromatica. Osserva l’orlo esterno e una vicina più debole.
+Set the saturation|Dosa la saturazione
+Start at 100%. Try Saturation at 90% for coloured fringes or 110% to reveal subtle differences. If all small stars turn the same colour, undo the change.|Parti dal 100%. Prova Saturazione al 90% per attenuare i bordi colorati o al 110% per rivelare differenze sottili. Se tutte le stelle piccole prendono lo stesso colore, annulla.
+Check against the gas|Confronta con il gas
+Increase Temperature by 5 points for a warmer field or reduce it for cooler stars. Adjust Tint towards magenta or green separately. Return to Final to check the balance with the gas.|Alza Temperatura di 5 punti per stelle più calde o abbassala per toni più freddi. Regola Tinta verso il magenta o il verde a parte. Torna a Finale per valutare l’equilibrio con il gas.
+Which layer needs attention?|Quale livello richiede cura?
+If the gas and stars share the same unwanted cast, check the profile balance on page 26 before correcting each layer separately.|Se il gas e le stelle hanno la stessa dominante indesiderata, controlla il bilanciamento del profilo a pagina 26 prima di correggere separatamente i due livelli.
+
+30 spiked_detail
+Add artificial diffraction spikes|Aggiungere raggi di diffrazione
+The bright star in this Cone Nebula close-up has four artificial rays. They are a visual effect added after star detection.|La stella luminosa in questo dettaglio della nebulosa Cono ha quattro raggi artificiali. L’effetto viene aggiunto dopo il rilevamento stellare.
+Start with a light touch|Parti con un effetto lieve
+Open Stars → Spikes. Set Profile spikes to 0% if present. Try Strength 25%, Length 100%, Angle 12° and Threshold 80%. Wait for Processing complete and zoom in.|Apri Stelle → Spike. Porta Dal profilo allo 0% se presente. Prova Intensità 25%, Lunghezza 100%, Angolo 12° e Soglia 80%. Attendi Sviluppo completato e ingrandisci.
+Choose eligible stars|Scegli le stelle
+Threshold compares each peak with the brightest candidate. Raise it for fewer stars. If no rays appear, check that the bright star is visible in Stars, then lower Threshold in steps of 5 points.|Soglia confronta ogni picco con il candidato più brillante. Alzala per ridurre il numero di stelle. Se i raggi mancano, verifica la stella in Stelle, poi abbassa Soglia di 5 punti per volta.
+Match this close-up|Riproduci il dettaglio
+For this demonstration use Strength 100%, Length 160%, Angle 12° and Threshold 55%. Inspect the result at 173%. Reduce the length if a ray crosses a filament.|Per questa dimostrazione usa Intensità 100%, Lunghezza 160%, Angolo 12° e Soglia 55%. Osserva al 173%. Riduci la lunghezza se un raggio attraversa un filamento.
+Remove every added ray|Togli tutti i raggi aggiunti
+Strength above zero overrides Profile spikes. Set both to 0% to remove the effect. Compare the same star with and without rays on page 67.|Un’Intensità superiore a zero sostituisce Dal profilo. Imposta entrambi allo 0% per eliminare l’effetto. A pagina 67 confronta la stessa stella con e senza raggi.
+
+31 detail_rumore
+Reduce noise in small steps|Ridurre il rumore per gradi
+Choose a patch of empty sky beside a faint filament. An acceptable setting calms the grain while keeping the filament continuous.|Scegli una porzione di cielo vuoto accanto a un filamento debole. Cerca un valore che attenui la grana mantenendo continuo il filamento.
+Scale the profile|Dosa il profilo
+In Details → Noise, lower Amount from 100% to 90%. It scales Luminance, Chrominance and Sky cleanup where available. Wait for the full result. At 0% dedicated noise reduction is off.|In Dettagli → Rumore abbassa Dosaggio dal 100% al 90%. Regola insieme Luminanza, Crominanza e Pulizia fondo se presenti. Attendi lo sviluppo. Allo 0% la riduzione dedicata è disattivata.
+Identify the noise|Riconosci il rumore
+Use Luminance for light and dark specks. Try Chrominance for coloured flecks. If the cloud already looks smooth, try Sky only before increasing smoothing across the image.|Usa Luminanza per la grana chiara e scura. Prova Crominanza per le macchie colorate. Se la nube è già uniforme, prova Solo cielo prima di aumentare la riduzione su tutta la foto.
+Protect the filament|Proteggi il filamento
+Scroll down to Faint nebulosity. Try 30% protection and inspect the same filament at 100% zoom. Add Texture in steps of 5 points. Stop if random specks return.|Scorri fino a Veli deboli. Prova una protezione del 30% e controlla lo stesso filamento al 100% di ingrandimento. Aumenta Trama di 5 punti per volta. Fermati se tornano puntini casuali.
+Why the sliders stay still|I valori sullo schermo
+On the demo, Amount at 90% scales the 76% luminance setting to 68.4% and 96% chrominance to 86.4%. The two sliders still show their base values.|Nell’esempio, Dosaggio al 90% porta Luminanza dal 76% al 68,4% e Crominanza dal 96% all’86,4%. I due cursori continuano a mostrare i valori di partenza.
