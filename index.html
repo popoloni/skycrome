@@ -23,6 +23,10 @@
     #beta p { margin: 9px auto 5px; max-width: 48ch; font-size: 16px; line-height: 1.5; color: #b8c2d0; text-wrap: pretty }
     #beta .text-link { color: var(--mint); font-weight: 580 }
     #beta .text-link:hover { color: white }
+    #beta .guides { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 22px; margin: 3px auto 0 }
+    #beta .guides a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: .25em }
+    #beta .guides a:hover { color: var(--mint) }
+    #beta small { margin-top: 0; text-wrap: balance }
     #beta + .instructions { margin-top: 45px }
   </style>
   <script defer src="app.js"></script>
@@ -173,8 +177,13 @@
         <p>Compare Auto Adaptive and Auto Classic on the same stack. The beta shortcut uses a separate archive and its own presets.</p>
         <div class="actions">
           <a class="text-link" href="https://www.icloud.com/shortcuts/96b318ddc29446e5944e69b36e3077ca"><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>Install Skycrome Beta</a>
-          <a class="text-link" href="https://github.com/popoloni/skycrome/tree/feature/adaptive-learning#readme">Beta guide &amp; ZIP <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="text-link" href="https://github.com/popoloni/skycrome/tree/feature/adaptive-learning#readme">Beta ZIP &amp; setup <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
+        <div class="guides" role="group" aria-label="Skycrome 3.2.0 beta 6 PDF guides">
+          <a href="downloads/Skycrome_Guide_3_2_0_beta6.pdf?v=a19707cb7daa" hreflang="en" type="application/pdf" target="_blank" rel="noopener" aria-label="English guide for Skycrome 3.2.0 beta 6 (PDF)">English guide <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="downloads/Skycrome_Manuale_3_2_0_beta6.pdf?v=23baee05d52e" lang="it" hreflang="it" type="application/pdf" target="_blank" rel="noopener" aria-label="Manuale italiano di Skycrome 3.2.0 beta 6 (PDF)">Manuale italiano <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <small>PDF · 74 pages each · Adaptive processing starts on page 68.</small>
       </section>
       <div class="instructions">
         <h3>Getting started</h3>
