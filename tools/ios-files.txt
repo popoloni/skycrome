@@ -92,6 +92,7 @@ mobile-app/skymobile/diagnostics.py
 mobile-app/skymobile/host.py
 mobile-app/skymobile/model.py
 mobile-app/skymobile/native.py
+mobile-app/skymobile/preferences.py
 mobile-app/skymobile/session.py
 mobile-app/web/app.js
 mobile-app/web/controls.css

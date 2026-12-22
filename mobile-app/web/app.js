@@ -576,6 +576,40 @@ window.addEventListener('drop',e=>{
  e.preventDefault();const file=e.dataTransfer.files[0];if(file&&!locked&&!modal.open)guard(()=>load('file',file));
 });
 function suggestion(){return el('p',tr('Consigliato · {profile}',{profile:tr(desc.suggested)})+'\n'+tr(desc.reason),'info')}
+// Personal votes are explicit actions. Applying one can change the TIFF
+// interpretation as well as the profile, so keep both in one undoable edit.
+function vesperaChoice(d){
+ const vote=d.vespera;
+ if(!vote)return null;
+ const rejected=vote.kind==='rejected'&&vote.choice==='none';
+ const next=vote.recipe;
+ const label={classic:'Auto Classic',A:tr('A · Naturale'),B:tr('B · Equilibrata')}[vote.choice];
+ if(!rejected&&(vote.kind!=='chosen'||!label||!next?.options||!next.profile))return null;
+ const hint=rejected?tr('Nessuna variante approvata per questa ripresa.'):tr('La tua scelta · {variant}',{variant:label});
+ const source=frame,original=recipe;
+ const active=()=>!locked&&frame===source&&desc===d&&recipe===original&&modal.open&&item.isConnected;
+ const item=row('bookmark','Vespera · 01',hint,async()=>{
+  if(item.disabled||!active())return;
+  item.disabled=true;
+  try{
+   const {linear,mosaic}=next;
+   const updated=linear===original.linear&&mosaic===original.mosaic?d:
+     await api('describe',{frame:source,linear,mosaic});
+   if(!active())return;
+   if(!updated.profiles[next.profile])throw Error(tr('Profilo non disponibile per questa ripresa.'));
+   revise(clone(next),updated);
+   notify(tr('Scelta applicata · {variant}',{variant:label}));
+  }finally{item.disabled=false}
+ });
+ item.id='vespera01';
+ item.disabled=rejected;
+ if(!rejected&&vote.choice!=='classic'&&!original.module&&original.profile===next.profile&&
+    original.linear===next.linear&&original.mosaic===next.mosaic&&eq(original.options,next.options)){
+  item.setAttribute('aria-current','true');
+  item.lastElementChild.replaceWith(icon('mark'));
+ }
+ return item;
+}
 // Adaptive suggestions are precomputed for this field and its current interpretation.
 // Commit a regular, editable recipe only when requested. No mode follows the next file.
 function autoChoices(d){
@@ -630,7 +664,7 @@ on('profile',()=>{
   const o=module?desc.module_options[profile][module]:desc.profiles[profile];
   revise({...recipe,profile,module,options:clone(o)});
  }
- sheet(tr('Profilo e modalità'),suggestion(),...autoChoices(desc),
+ sheet(tr('Profilo e modalità'),suggestion(),...autoChoices(desc),vesperaChoice(desc),
   p(tr('Ogni scelta sostituisce le regolazioni correnti. Puoi annullare la modifica.')),
   field(tr('Profilo'),prof),field(tr('Modalità'),mod),
   button(tr('Applica profilo'),()=>apply(prof.value,mod.value||null)));

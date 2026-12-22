@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from cielo import api
+from . import preferences
 from cielo.algorithms.tone import _display_parameters, _render_linear_layers
 from cielo.arrays import _luma
 from cielo.controls import _IOS_MODULES
@@ -108,6 +109,7 @@ class Frame:
         self.rgb = rgb
         self.info = info
         self.plate = plate
+        self._personal = None
         self._adaptive_cache = {}
         self._recovered = None
         self.stem = Path(str(stem).replace('\\', '/')).name or 'Foto'
@@ -137,7 +139,9 @@ class Frame:
     @classmethod
     def load(cls, path, staging, max_side=2048, progress=print):
         pixels, info = read_mobile(path, staging, max_side)
-        return cls.from_rgb(pixels, info, Path(path).stem, progress)
+        frame = cls.from_rgb(pixels, info, Path(path).stem, progress)
+        frame._personal = preferences.match(path, info)
+        return frame
 
     @classmethod
     def from_rgb(cls, rgb, info, stem, progress=print):
@@ -147,8 +151,11 @@ class Frame:
             raise ValueError('Serve un fotogramma RGB di almeno 24 pixel per lato.')
         info = dict(info, warnings=list(info.get('warnings', ())))
         info.setdefault('working_size', rgb.shape[1::-1])
+        personal = info.pop('_private_vote', None)
         info, plate = api.analyze_frame(rgb, info, progress=progress)
-        return cls(rgb, info, plate, stem)
+        frame = cls(rgb, info, plate, stem)
+        frame._personal = personal
+        return frame
 
     def _type(self, linear, mosaic):
         if any(value is not None and type(value) is not bool for value in (linear, mosaic)):
@@ -213,6 +220,7 @@ class Frame:
             format=info.get('source_format') or info.get('format', 'RGB'), bits=int(info.get('bits', 8)),
             reason=info['suggestion_reason'], suggested=info['suggested_profile'],
             adaptive=self._adaptive(info, profiles[info['suggested_profile']]),
+            vespera=preferences.proposal(self, self._personal, info.get('linear_override'), mosaic),
             profiles=profiles, fields=fields, modules=list(_IOS_MODULES),
             module_options=module_options, module_fields=module_fields,
             outputs=outputs, available=available, warnings=warnings,

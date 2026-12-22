@@ -33,3 +33,6 @@ Thumbs.db
 /private-training/
 /training/private/
 /training/runs/
+
+# Local-only TIFF replay data (never ship personal choices)
+/mobile-app/skymobile/vespera01.json

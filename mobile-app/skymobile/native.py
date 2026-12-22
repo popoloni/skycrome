@@ -156,6 +156,10 @@ def _read_selection(ios, source, staging, side, progress):
         progress('Selettore File chiuso · decodifica del file…')
         path = Path(os.fsdecode(selected))
         rgb, info = ios._ios_read_sized(path, staging, side)
+        from . import preferences
+        personal = preferences.match(path, info)
+        if personal:
+            info = dict(info, _private_vote=personal)
         return rgb, info, path.stem
     progress('Selettore Foto chiuso · trasferimento della foto…')
     if selected.media_type != 'image':
