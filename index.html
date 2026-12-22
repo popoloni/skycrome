@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skycrome — Deep-sky photo editor for iPhone, iPad and desktop</title>
-  <meta name="description" content="Develop stacked astrophotos with Skycrome. Compare five real edits, download Skycrome 3.1.3 for Pythonista or desktop and read the illustrated guide.">
+  <meta name="description" content="Develop stacked astrophotos with Skycrome. Get the iCloud shortcut for iPhone and iPad, download the ZIP or set up Skycrome on your computer.">
   <meta name="author" content="Enrico Papalini">
   <meta name="theme-color" content="#03060b">
   <link rel="canonical" href="https://popoloni.github.io/skycrome/">
@@ -21,7 +21,7 @@
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+    <symbol id="cloud" viewBox="0 0 24 24"><path d="M5 17a4.5 4.5 0 0 1 0-8.5 7 7 0 0 1 13.6 1A4 4 0 0 1 19 17M12 11v10m-4-4 4 4 4-4"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   </svg>
@@ -36,7 +36,7 @@
         <a href="#examples">Before &amp; after</a>
         <a href="downloads/Skycrome_Guide_3_1_3.pdf" target="_blank" rel="noopener">User guide <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
-      <a class="pill small" href="#download">Download</a>
+      <a class="pill small" href="#download">Get Skycrome</a>
     </nav>
   </header>
   <main>
@@ -46,10 +46,10 @@
           <h1 id="headline">Faint light.<br><span>Fine detail.</span></h1>
           <p>Skycrome brings out faint nebulae and spiral arms in your stacked photos. Adjust the stars separately, right down to their size and colour.</p>
           <div class="actions">
-            <a class="pill" href="downloads/Skycrome_3_1_3_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
+            <a class="pill" href="https://www.icloud.com/shortcuts/cc1fd8ed4fbc477094d85f07df3f42d6" aria-label="Install Skycrome via iCloud Shortcuts"><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>Install Skycrome</a>
             <a class="text-link" href="#examples">Compare photos <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></a>
           </div>
-          <small>Skycrome 3.1.3 · Requires Pythonista 3 on iOS &nbsp;·&nbsp; <a href="#desktop">Desktop setup</a></small>
+          <small>Skycrome 3.1.3 · Requires <a href="https://apps.apple.com/app/pythonista-3/id1085978097">Pythonista&nbsp;3</a> on iPhone &amp; iPad<br><a href="#download">Setup &amp; ZIP</a> &nbsp;·&nbsp; <a href="#desktop">Desktop setup</a></small>
         </div>
         <picture class="hero-photo">
           <source media="(max-width: 700px)" srcset="assets/andromeda-portrait.webp">
@@ -154,18 +154,23 @@
     <section class="section wrap" id="download" aria-labelledby="get-title">
       <img src="assets/icon.svg" alt="" width="58" height="58">
       <h2 id="get-title">Get Skycrome.</h2>
-      <p class="intro">Skycrome is free. On iPhone and iPad you’ll need <strong>Pythonista 3</strong> separately. Version 3.1.3 reduces halos around bright stars in full-resolution PNGs from 16-bit TIFFs.</p>
+      <p class="intro">Skycrome is free. On iPhone and iPad it requires <strong><a href="https://apps.apple.com/app/pythonista-3/id1085978097"><u>Pythonista&nbsp;3</u></a></strong>, a separate paid app. Add the Skycrome shortcut from iCloud and run it once while online.</p>
       <div class="actions">
-        <a class="pill" href="downloads/Skycrome_3_1_3_iOS.zip" download><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download free</a>
+        <a class="pill" href="https://www.icloud.com/shortcuts/cc1fd8ed4fbc477094d85f07df3f42d6"><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>Get iCloud shortcut</a>
         <a class="text-link" href="downloads/Skycrome_Guide_3_1_3.pdf" target="_blank" rel="noopener">User guide (PDF) <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
-      <small>Skycrome 3.1.3 &nbsp;·&nbsp; iOS ZIP, 5.8 MB &nbsp;·&nbsp; <a href="downloads/SHA256SUMS.txt" download>SHA-256</a></small>
+      <small>Skycrome 3.1.3 &nbsp;·&nbsp; <a href="downloads/Skycrome_3_1_3_iOS.zip" download>Download iOS ZIP (5.8 MB)</a> &nbsp;·&nbsp; <a href="downloads/SHA256SUMS.txt" download>SHA-256</a></small>
       <div class="instructions">
         <h3>Getting started</h3>
         <p>Try the included Monkey Head Nebula first, or download the <a href="https://github.com/popoloni/skycrome/tree/main/examples">five photographs and their settings</a> from pages 38–47 of the guide.</p>
         <details>
-          <summary>Install on iPhone or iPad</summary>
-          <p>Unzip the iOS download in Files. Copy the entire <code>Skycrome_3_1_3</code> folder into Pythonista 3. If you use iCloud, wait for the files to finish downloading.</p>
+          <summary>Install with Shortcuts on iPhone or iPad</summary>
+          <p>Tap <strong>Get iCloud shortcut</strong> above. On the iCloud page, tap <strong>Get Shortcut</strong> and confirm <strong>Add Shortcut</strong>. In the Shortcuts app, tap <strong>Skycrome</strong> to start the installation in Pythonista.</p>
+          <p>To launch Skycrome from your Home Screen, tap <strong>…</strong> on the shortcut, open <strong>Details</strong> and choose <strong>Add to Home Screen</strong>. Tap <strong>Add</strong> to confirm.</p>
+        </details>
+        <details>
+          <summary>Install manually from the iOS ZIP</summary>
+          <p><a href="downloads/Skycrome_3_1_3_iOS.zip" download>Download the iOS ZIP</a> and unzip it in Files. Copy the entire <code>Skycrome_3_1_3</code> folder into Pythonista 3. If you use iCloud, wait for the files to finish downloading.</p>
           <p>Open <code>mobile-app/main.py</code> and tap Run. Leave the script running while you edit. To use the classic interface instead, stop the script and run <code>Skycrome_v2_5_0.py</code>.</p>
           <p>Choose <strong>… → Language</strong> in the mobile editor to switch between English and Italian. The English guide shows the Italian controls.</p>
         </details>
