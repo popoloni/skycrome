@@ -1,8 +1,8 @@
 # Five deep-sky photographs
 
-Follow pages 38–47 of [The deep-sky processing guide](../docs/Skycrome_Guide_3_0_1.pdf) with these inputs and Skycrome renders. Open a picture at full size to inspect the small stars. The Orion preview links to the linear TIFF.
+Follow pages 38–47 of [The deep-sky processing guide](../docs/Skycrome_Guide_3_1_3.pdf) with these inputs and Skycrome renders. Open a picture at full size to inspect the small stars. The Orion preview links to the linear TIFF.
 
-| Target and settings | Input | Skycrome 3.0.1 |
+| Target and settings | Input | Skycrome result |
 |---|:---:|:---:|
 | **Monkey Head Nebula**<br>NGC 2174 · pp. 38–39<br>[Six manual adjustments](NGC2174/recipe.json) | [<img src="../mobile-app/demo/NGC2174.png" width="300" alt="Monkey Head in a dense star field">](../mobile-app/demo/NGC2174.png) | [<img src="NGC2174/final.png" width="300" alt="Red cloud with reduced stars">](NGC2174/final.png) |
 | **Triangulum Galaxy**<br>M33 · pp. 40–41<br>[Galaxy recipe](M33/recipe.json) | [<img src="M33/input.jpg" width="300" alt="Triangulum in a noisy sky">](M33/input.jpg) | [<img src="M33/final.png" width="300" alt="M33 nucleus and spiral arms">](M33/final.png) |

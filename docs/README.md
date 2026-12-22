@@ -1,8 +1,8 @@
 # Skycrome field guide
 
-**[Open the illustrated manual](Skycrome_Guide_3_0_1.pdf)** · [Download the PDF](https://raw.githubusercontent.com/popoloni/skycrome/main/docs/Skycrome_Guide_3_0_1.pdf) · [Build from source](../manual/README.md) · [Example files](../examples/README.md)
+**[Open the illustrated manual](Skycrome_Guide_3_1_3.pdf)** · [Download the PDF](https://raw.githubusercontent.com/popoloni/skycrome/main/docs/Skycrome_Guide_3_1_3.pdf) · [Build from source](../manual/README.md) · [Example files](../examples/README.md)
 
-Use the linked contents on page 2 and the **Contents** link at the bottom of each lesson. The 3.0.1 manual shows the Italian controls. In Skycrome 3.1.0, use **… → Language** to follow those screenshots in Italian or [switch to English](../LANGUAGES.md).
+Use the linked contents on page 2 and the **Contents** link at the bottom of each lesson. The English guide to Skycrome 3.1.3 shows Italian controls. Use **… → Language** to follow those screenshots in Italian or [switch to English](../LANGUAGES.md).
 
 | Task | Pages |
 |---|---|
@@ -24,6 +24,18 @@ Use a stacked exposure or an already developed image. The editor processes one i
 - **JPEG and PNG** work for developed images. WebP and HEIF support depends on the available codecs. The guide uses two WebP stacks.
 - **16-bit TIFF** should be uncompressed, stored in strips, with unsigned grey or interleaved RGB samples and no alpha channel. Open the [Orion TIFF](../examples/M42/input.tif), then tap the target name and check **Linear** and **Mosaic**.
 - **FITS** needs an uncompressed primary image, one or three planes, up to 12.5 megapixels per plane. Check the detected interpretation of the stack before editing.
+
+## Save at the original TIFF resolution
+
+Before opening a stack, choose a long edge of 2048 or 1280 pixels for the preview. If a supported 16-bit TIFF is larger, **Export → Original TIFF resolution** starts enabled. Check the dimensions beside **Final PNG**. Skycrome reads strips of the original file to recover fine detail and limits extra halos around bright stars. Inspect bright stars at 100% in the saved PNG.
+
+This setting covers the final 8-bit PNG, the optional 16-bit PNG and the separate star and diffuse layers. Turn it off for working-size copies. Maps and comparisons always use the preview size. The [Orion practice TIFF](../examples/M42/input.tif) already measures 976 × 2048. To export the 3443 × 7226 version shown in the guide, you need the original mosaic.
+
+## Choose a destination
+
+In Pythonista, open **Export** and select **Save to Files**, **Save PNG to Photos** or **Share**. Use **Choose individual files** to select just a layer or a JSON report. Photos accepts PNGs. In a desktop browser use **Prepare downloads**, then open each download link.
+
+Turn on **Keep a copy in the archive** to retain the set and report in Skycrome. **Save to archive** saves a local copy only. Without an archive, finish saving temporary downloads before closing the session. Keep the original and a preset if you want to resume editing.
 
 ## Keep the right outputs
 

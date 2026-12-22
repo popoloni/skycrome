@@ -24,7 +24,7 @@ def draw(file):
     rl_config.useA85 = False
     pdf = Canvas(str(file), pagesize=(W, H), pageCompression=1, invariant=1, pdfVersion=(1, 5), lang='en-GB')
     pdf.setAuthor('Skycrome')
-    pdf.setTitle('Skycrome 3.0.1    /    The deep-sky processing guide')
+    pdf.setTitle('Skycrome 3.1.3    /    The deep-sky processing guide')
     pdf.setSubject('An illustrated guide to processing astronomical images in Skycrome on iPhone, iPad and desktop')
     pdf.setKeywords('Skycrome, astrophotography, Pythonista, M33, IC 443, NGC 2264, NGC 2174, M42, Horsehead, deconvolution')
     pdf.setCreator('Skycrome • English edition')
@@ -116,7 +116,7 @@ def draw(file):
 
     def foot(n, label):
         bar(32, 793, 531, 0.65, line)
-        text(32, 815, 'Skycrome   /   3.0.1', 9, B, teal)
+        text(32, 815, 'Skycrome   /   3.1.3', 9, B, teal)
         go(1, 28, 798, 116, 32)
         text(172, 815, 'Contents', 9, B, teal)
         go(2, 162, 798, 66, 33)
@@ -154,12 +154,12 @@ def draw(file):
         pic(shotpath(name), 287, 161, 275, 275 * 834 / 430, 11)
 
     def cover():
-        dest(1, 'Skycrome 3.0.1')
+        dest(1, 'Skycrome 3.1.3')
         bar(0, 0, W, H, dark)
         bar(0, 0, W, 6, mint)
         bar(33, 72, 529, 0.7, '#355063')
-        text(33, 50, 'MOBILE EDITION     /     3.0.1', 10.5, B, mint)
-        text(562, 50, '21 DEC 2026', 10, B, '#b5cada', 'r')
+        text(33, 50, 'MOBILE EDITION     /     3.1.3', 10.5, B, mint)
+        text(562, 50, '22 DEC 2026', 10, B, '#b5cada', 'r')
         text(31, 144, 'Skycrome', 48, B, white)
         text(34, 182, 'The deep-sky processing guide', 24, R, mint)
         text(34, 257, 'DEVELOP A STACK', 10, B, gold)
@@ -270,15 +270,15 @@ def draw(file):
 
     def checklist():
         dest(56, 'How the guide was checked')
-        hdr('VERIFICATION', 'RELEASE 3.0.1')
+        hdr('VERIFICATION', 'RELEASE 3.1.3')
         text(31, 87, 'How the guide was checked', 26, B, ink)
-        block(32, 115, 'The examples use the Skycrome 3.0.1 mobile editor and engine 2.5.0. The checks below distinguish the calculations from the parts that need a physical device.', 531, 11.7, 16.5, R, body, 2)
+        block(32, 115, 'The examples use the Skycrome 3.1.3 mobile editor and engine 2.5.0. The checks below distinguish the calculations from the parts that need a physical device.', 531, 11.7, 16.5, R, body, 2)
         rows = [
             (
                 'Interface and language',
-                'The phone views use a touch-enabled Chromium browser at 430 × 834 CSS pixels. '
-                'The English instructions keep the Italian control names. Page 9 shows a wider '
-                'layout.',
+                'The guide pairs English instructions with Italian control names. Updated views '
+                'use the 3.1.3 editor in a touch browser. Earlier views illustrate controls that '
+                'still work the same way.',
             ),
             (
                 'Source photographs',
@@ -300,15 +300,14 @@ def draw(file):
             ),
             (
                 'Layer reconstruction',
-                'The five automatic results, four built-in examples and the manual Monkey Head '
-                'edit were checked pixel by pixel. Adding the two 8-bit RGB layers reproduced '
-                'all ten final images.',
+                'The five sample recipes were checked against their reference PNGs. Adding the '
+                '8-bit diffuse and stellar layers channel by channel reconstructs the final image.',
             ),
             (
                 'Export and recovery',
-                'Tests included the original TIFF, a derived FITS, a preset and a cancelled '
-                'picker. The native picker was simulated. The external mapping service received '
-                'no data.',
+                'Two 16-bit TIFFs produced 8-bit and 16-bit PNGs at 2880 × 8640 and 3443 × 7226. '
+                'Tests simulated iOS destinations and picker cancellation. No online map request '
+                'was sent.',
             ),
             (
                 'Using this guide',
@@ -328,8 +327,8 @@ def draw(file):
             'Check both the system library and the File route on your device.',
             'Change Gamma on the demo, wait for Sviluppo completato, then undo. Compare the '
             'same star at 100% and at fit before exporting.',
-            'Send one PNG to Photos and a set of products to Files. Reopen the archive and '
-            'confirm that the original stack is still available separately.',
+            'Send one PNG to Photos with the archive off. Then save to Files with a copy in the '
+            'archive. Check the PNG dimensions and reopen the saved set.',
         ]
         for i, desc in enumerate(tests):
             y = 628 + 38 * i

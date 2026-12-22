@@ -19,46 +19,46 @@ pages = [
     (
         3, 'Install or update Skycrome', 'demo',
         (
-            'Keep the whole project together. The mobile editor opens a local web page and uses the '
-            'same processing engine as the classic interface.'
+            'Keep the whole project together. The mobile editor opens a local web page and uses '
+            'the same processing engine as the classic interface.'
         ),
         [
             (
                 'Unpack the iOS release',
                 (
-                    'Stop the previous script. Extract Skycrome_3_0_1_iOS.zip into a new folder. '
-                    'Copy the complete Skycrome_3_0_1 folder into Pythonista 3. Keep cielo and '
-                    'mobile-app side by side.'
+                    'Stop the previous script. Extract Skycrome_3_1_3_iOS.zip. Copy the entire '
+                    'Skycrome_3_1_3 folder into Pythonista 3. Keep cielo, cataloghi and mobile-app '
+                    'together.'
                 ),
             ),
             (
                 'Launch the editor',
                 (
-                    'In Pythonista, open mobile-app/main.py and press Run. Wait for the Monkey Head '
-                    'Nebula to appear. The Esempio badge identifies the included example. You can '
-                    'practise on it and export the result.'
+                    'In Pythonista, open mobile-app/main.py and press Run. Wait for the Monkey '
+                    'Head Nebula to appear. The Esempio badge identifies the included example. You '
+                    'can practise on it and export the result.'
                 ),
             ),
             (
                 'Keep the classic interface',
                 (
-                    'Close the mobile view before running Skycrome_v2_5_0.py in the top folder. The '
-                    'two interfaces share the archive and presets. Run one at a time so their log '
-                    'entries stay separate.'
+                    'Close the mobile view before running Skycrome_v2_5_0.py in the top folder. '
+                    'The two interfaces share the archive and presets. Run one at a time so their '
+                    'log entries stay separate.'
                 ),
             ),
         ],
         (
-            'Look for NGC 2174, the profile Nebulosa intensa and the status Esempio pronto. An '
-            'engine version of 2.5.0 in the report is correct for Skycrome 3.0.1.'
+            'The editor opens in English or Italian. Choose the three-dot menu → Language (Lingua) '
+            'to switch. The screenshots use Italian. Skycrome 3.1.3 reports engine 2.5.0.'
         ),
         'FIRST LAUNCH',
     ),
     (
         4, 'Make your first edit', 'gamma_confirmed',
         (
-            'Use the included nebula for a short exercise. The instructions are in English. Italian '
-            'labels match the controls on screen.'
+            'Try the included nebula first. The names in brackets help you find the same controls '
+            'in the English interface.'
         ),
         [
             (
@@ -72,24 +72,24 @@ pages = [
             (
                 'Raise Gamma to 1.12',
                 (
-                    'Drag Gamma to the right, or tap its value and enter 1.12. Confirm with OK. The '
-                    'display reads 1,12. This lifts the middle tones while keeping the black and '
-                    'white settings in place.'
+                    'Drag Gamma to the right, or tap its value and enter 1.12. Confirm with OK. '
+                    'The display reads 1,12. This lifts the middle tones while keeping the black '
+                    'and white settings in place.'
                 ),
             ),
             (
                 'Compare and save',
                 (
                     'Wait for Sviluppo completato. Tap the split rectangle beside the object name '
-                    'and drag the divider. If you like the result, choose Esporta, then Salva in '
-                    'archivio. Use the curved left arrow to undo instead.'
+                    'and drag the divider. In Pythonista, tap Esporta → Salva in File to save '
+                    'directly. Page 50 explains the options.'
                 ),
             ),
         ],
         (
             'Anteprima rapida shows a reduced simulation. After you release the slider, the app '
-            'groups changes for 220 ms, then renders from the working source. You can keep editing. '
-            'The latest settings take priority.'
+            'groups changes for 220 ms, then renders from the working source. You can keep '
+            'editing. The latest settings take priority.'
         ),
         'PREVIEW AND FINAL RESULT',
     ),
@@ -133,42 +133,42 @@ pages = [
         'MORE SOURCES',
     ),
     (
-        6, 'Choose the working size', 'size',
+        6, 'Choose the preview size', 'size',
         (
-            'The long-edge limit sets the working image and the size of your exports. Changing the '
-            'zoom only changes the view.'
+            'The working preview controls the size of the image you edit. A large 16-bit TIFF can '
+            'still produce a PNG at its original dimensions. Zoom only changes what you see.'
         ),
         [
             (
-                'Choose before opening',
+                'Pick a long edge',
                 (
-                    'In Apri, find Lato massimo della prossima foto. Pick 2048 px for more detail '
-                    'or 1280 px for lower memory use. The included demo always opens at 1536 × 864.'
+                    'In Apri, find Lato massimo dell’anteprima di lavoro. Select 2048 px to see '
+                    'finer detail or 1280 px to use less memory. Choose before opening the image.'
                 ),
             ),
             (
-                'Check the result size',
+                'Check the source',
                 (
-                    'Read the dimensions in the information panel or in Esporta. A 1290 × 1290 JPEG '
-                    'stays at its original size under the 2048 px limit. A large mosaic will be '
-                    'reduced proportionally.'
+                    'Use File to open the original stack. The information panel shows the working '
+                    'size. For JPEG, FITS and other inputs without a separate TIFF option, the '
+                    'final PNG uses that size.'
                 ),
             ),
             (
-                'Return to the larger size',
+                'Choose the export size',
                 (
-                    'Save a preset before leaving the small version. Choose 2048 px and reopen the '
-                    'same original. Apply the preset, then check the stars and fine detail again. '
-                    'Resizing changes the star profiles.'
+                    'In Esporta, keep Risoluzione del TIFF originale checked for full detail. '
+                    'Clear it for a smaller file. The dimensions beside PNG finale change as you '
+                    'switch. See page 50.'
                 ),
             ),
         ],
         (
-            'The Orion TIFF measures 3443 × 7226 pixels. Its working image at the larger setting is '
-            '976 × 2048. The 16-bit export keeps that working size. It cannot restore pixels '
-            'discarded during import.'
+            'A 3443 × 7226 TIFF gives a 976 × 2048 working preview. The full export reads the '
+            'original in strips. The sample TIFF on GitHub already measures 976 × 2048, so it '
+            'cannot produce the larger file.'
         ),
-        'ORION MOSAIC',
+        'TRY IT WITH THE ORION MOSAIC',
     ),
     (
         7, 'Enter an exact value', 'gamma_entry',
@@ -283,32 +283,33 @@ pages = [
         'BROWSER SESSION',
     ),
     (
-        10, 'Use night mode and the quick guide', 'red',
+        10, 'Switch language or use night mode', 'language',
         (
-            'Use the red display while observing. Switch back to the normal display before judging '
-            'colour, star halos or the background.'
+            'Open the three-dot menu. You can switch languages while you edit. Night mode changes '
+            'the display and keeps your saved colours intact.'
         ),
         [
             (
-                'Turn the screen red',
+                'Match the screenshots',
                 (
-                    'Open the three-dot menu at the top right. Tap Modalità notte. The filter '
-                    'covers the viewer and the controls. It leaves the image recipe untouched.'
+                    'Choose Language or Lingua, then Italiano to follow these screens or English '
+                    'to use the translated controls. Your settings stay in place and the app '
+                    'remembers the language.'
                 ),
             ),
             (
-                'Return to normal colour',
+                'Protect your night vision',
                 (
-                    'Open the same menu and tap Disattiva modalità notte. Check blue stars and the '
-                    'red edge of the nebula with the filter off before changing the colour '
-                    'settings.'
+                    'Tap Modalità notte (Night mode) to turn the display red. Choose Disattiva '
+                    'modalità notte before judging star colours, halos or the sky background.'
                 ),
             ),
             (
-                'Find help without leaving',
+                'Find help and diagnostics',
                 (
-                    'Tap the Skycrome name in the header or choose Guida rapida in the menu. Tap '
-                    'Torna alla foto to resume. The menu also contains Archivio and Diagnostica.'
+                    'Tap Guida rapida or the Skycrome name for a short guide. Torna alla foto '
+                    'takes you back. The same menu opens Archivio (Archive) and Diagnostica '
+                    '(Diagnostics).'
                 ),
             ),
         ],
@@ -1698,11 +1699,11 @@ pages = [
             ),
         ],
         (
-            'The detailed view shows the upper nebula. Compare with the whole field on the cover. '
-            'Highlight compression can separate visible tones in the core. It cannot restore '
-            'information already clipped in the stack.'
+            'The full TIFF and the downloadable practice file share the same working dimensions '
+            'here. Only the original 3443 × 7226 file contains the finer detail that Skycrome can '
+            'recover on export.'
         ),
-        'M42  /  TIFF 16 BIT  /  976 × 2048',
+        'ORIGINAL AND PRACTICE FILE',
     ),
     (
         47, 'Orion • check the Horsehead', 'pair_M42',
@@ -1737,11 +1738,11 @@ pages = [
             ),
         ],
         (
-            'For a 16-bit rendering of this TIFF, choose PNG a 16 bit. Master FITS is reserved for '
-            'a linear FITS source. Page 51 shows that export using a FITS copy derived from this '
-            'same scene.'
+            'Check the exported PNG at 100%. The native TIFF renderer reduces artificial rings '
+            'around stellar cores while retaining broad glows. Compare a faint companion and the '
+            'surrounding cloud before reducing the stars further.'
         ),
-        'ONE MOSAIC  /  TWO BRIGHTNESS RANGES',
+        'INSPECT THE FULL-SIZE PNG',
     ),
     (
         48, 'Save a reusable preset', 'newpreset',
@@ -1823,41 +1824,41 @@ pages = [
     (
         50, 'Export the finished image', 'export',
         (
-            'Tap Esporta and check the dimensions first. Skycrome completes the current recipe with '
-            'the full engine before it writes the result.'
+            'Tap Esporta (Export). You can save directly to a destination. To keep a second copy '
+            'in Skycrome, enable Conserva una copia in archivio before saving.'
         ),
         [
             (
-                'Keep the standard products',
+                'Check PNG finale',
                 (
-                    'Salva in archivio creates a dated folder. It holds the final 8-bit RGB PNG, '
-                    'elaborazione.json with the recipe and processing report, and '
-                    'astrometria_locale.json with local field information.'
+                    'For a large 16-bit TIFF, Original TIFF resolution starts on. It applies to '
+                    'the final PNGs and separate layers. Maps and the comparison use the preview. '
+                    'Check the dimensions at the top.'
                 ),
             ),
             (
-                'Add comparison files',
+                'Choose a destination',
                 (
-                    'Choose Diffuso e solo stelle for two layers. Confronto con l’originale adds a '
-                    'comparison image. Mappa stellare locale adds a labelled PNG when the local '
-                    'solve succeeded.'
+                    'On iOS, tap Salva in File (Save to Files), Salva PNG in Foto (Save PNG to '
+                    'Photos) or Condividi (Share). Choose Files for a FITS master. In a browser, '
+                    'use Prepara download and tap each link.'
                 ),
             ),
             (
-                'Check the saved set',
+                'Keep an archive if needed',
                 (
-                    'Tap Salva in archivio. In Esportazione completata, check the list before '
-                    'choosing a destination. The local archive retains the files even if you leave '
-                    'this panel without sharing them.'
+                    'Salva in archivio saves a dated set locally. For just one layer or a JSON '
+                    'report, scroll to Scegli singoli file. Save temporary files before closing '
+                    'the panel. See page 52.'
                 ),
             ),
         ],
         (
-            'The Orion TIFF shown here has four optional boxes checked. The layer option creates '
-            'two files. With the standard products, the comparison, map and 16-bit PNG, this export '
-            'produced eight files.'
+            'The example keeps the full 3443 × 7226 pixels. Diffuso e solo stelle adds two layers. '
+            'Confronto con l’originale and Mappa stellare locale use the 976 × 2048 preview. PNG a '
+            '16 bit adds a second rendering.'
         ),
-        'CHECKED IN THE ARCHIVE',
+        'ORION EXPORT OPTIONS',
     ),
     (
         51, 'Choose 16-bit PNG or FITS', 'fits_export',
@@ -1867,11 +1868,11 @@ pages = [
         ),
         [
             (
-                'Check the source precision',
+                'Select the bit depth',
                 (
-                    'PNG a 16 bit is available for supported PNG, TIFF and FITS inputs decoded '
-                    'above 8 bits per sample. The 16-bit TIFF path selects it initially. An 8-bit '
-                    'JPEG cannot supply that precision.'
+                    'Check PNG a 16 bit to add a 16-bit rendering from a supported high-bit-depth '
+                    'PNG, TIFF or FITS input. Bit depth controls tonal precision. Use the separate '
+                    'TIFF resolution option to choose pixel dimensions.'
                 ),
             ),
             (
@@ -1883,33 +1884,34 @@ pages = [
                 ),
             ),
             (
-                'Recognise the files',
+                'Save to Files',
                 (
-                    'Look for _sviluppo_16bit.png and _master.fits. The master may look dark in a '
-                    'standard viewer. Use a display stretch to inspect it. The regular _finale.png '
-                    'is also saved.'
+                    'Select both boxes shown here, then tap Salva in File. Look for '
+                    '_sviluppo_16bit.png and _master.fits. The regular _finale.png is also saved. '
+                    'Apply a display stretch to view a dark master.'
                 ),
             ),
         ],
         (
-            'The test used a 610 × 1280 linear FITS copy derived from the Orion TIFF. Both products '
-            'were written. The two copies show the same exposure at different working sizes.'
+            'This example uses a 610 × 1280 linear FITS copy derived from the Orion TIFF. A FITS '
+            'master needs a linear FITS input. Opening a TIFF directly gives you PNG options '
+            'instead.'
         ),
         'CHECKED WITH A DERIVED FITS',
     ),
     (
         52, 'Retrieve and share the files', 'products',
         (
-            'Use Esportazione completata straight after saving. Later, open Apri → Archivio or the '
-            'three-dot menu → Archivio and choose the dated folder.'
+            'Salva in archivio opens Esportazione completata with a dated folder. To find the '
+            'files later, choose Apri → Archivio or open Archivio from the three-dot menu.'
         ),
         [
             (
-                'Select the products',
+                'Select individual files',
                 (
-                    'In Pythonista the file ending in _finale.png starts selected. Check the names '
-                    'you want. Scroll down to find all actions. In a browser, tap an individual '
-                    'filename to download it.'
+                    'In Pythonista, _finale.png starts selected. Clear it to send only the layer '
+                    'or report you need. The recipe and report are in elaborazione.json. Direct '
+                    'transfers omit the JSON files.'
                 ),
             ),
             (
@@ -1923,9 +1925,9 @@ pages = [
             (
                 'Return to an edit',
                 (
-                    'Torna all’archivio returns to the list of exports. To change the processing '
-                    'later, reopen the original, choose the same profile and apply your preset. The '
-                    'archive is a collection of finished files.'
+                    'File pronti holds temporary files unless you requested an archive. To resume '
+                    'editing later, keep the original and save a preset. Reopen the original and '
+                    'apply the preset to it.'
                 ),
             ),
         ],
@@ -1960,11 +1962,11 @@ pages = [
                 ),
             ),
             (
-                'Stay local instead',
+                'Keep the operation local',
                 (
-                    'Choose Indietro and use Salva in archivio for ordinary local output. An online '
-                    'request needs a connection and can take time. A successful external result is '
-                    'not guaranteed.'
+                    'Choose Indietro and select a local destination to export without sending '
+                    'coordinates. The optional online service requires a connection and may fail '
+                    'to identify a field.'
                 ),
             ),
         ],
@@ -2025,8 +2027,8 @@ pages = [
                 'Find the last action',
                 (
                     'Read the final FASE line and look for VISTA, SALVATA or ANNULLATA. A picker '
-                    'prompt without a later transfer line tells you where the record stops. It does '
-                    'not establish why the picker closed.'
+                    'prompt without a later transfer line tells you where the record stops. It '
+                    'does not establish why the picker closed.'
                 ),
             ),
             (
@@ -2047,10 +2049,10 @@ pages = [
             ),
         ],
         (
-            'Use the path shown in your own panel. The screenshot uses a temporary test archive. If '
-            'memory is tight, save a preset, reopen the original at 1280 px and check the export '
-            'size again.'
+            'Look for TIFF in the log to compare the original dimensions with the working preview. '
+            'If the original is unavailable, check free space and reopen it from File. Remove '
+            'personal paths and names before sharing the log.'
         ),
-        'RECOVERY NOTE',
+        'TROUBLESHOOTING A TIFF EXPORT',
     ),
 ]

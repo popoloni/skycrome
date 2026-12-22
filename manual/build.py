@@ -15,7 +15,7 @@ from content import chapters, pages
 from layout import ASSETS, ROOT, N, W, H, draw
 
 
-DEFAULT_OUTPUT = ROOT.parent / "build" / "Skycrome_Guide_3_0_1.pdf"
+DEFAULT_OUTPUT = ROOT.parent / "build" / "Skycrome_Guide_3_1_3.pdf"
 
 
 def png_data(path, width, height):
@@ -157,7 +157,7 @@ def main():
         parser.error("The comparison file and the output must be separate files.")
 
     # Use the cover date to keep PDF metadata stable when rebuilding the same edition.
-    os.environ.setdefault("SOURCE_DATE_EPOCH", "1797811200")
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "1797897600")
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         draft = Path(temp) / "draft.pdf"

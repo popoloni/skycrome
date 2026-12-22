@@ -1,6 +1,17 @@
 """English display text for shared Skycrome metadata, controls and notifications."""
 
 ENGINE_EN = {
+    'Intervallo di righe TIFF non valido.': 'Invalid TIFF row range.',
+    'PNG RGB a 8 o 16 bit richiesto.': 'An 8-bit or 16-bit RGB PNG is required.',
+    'Campioni PNG non validi.': 'Invalid PNG samples.',
+    'Destinazione PNG duplicata.': 'Duplicate PNG destination.',
+    'Prodotti PNG incompleti.': 'Incomplete PNG outputs.',
+    'TIFF originale non disponibile. Riapri il file.': 'Original TIFF unavailable. Reopen the file.',
+    'Risoluzione originale non disponibile per questa immagine.': 'Original resolution unavailable for this image.',
+    'Esportazione TIFF': 'TIFF export',
+    'Sviluppo TIFF · {w} × {h} px · {pct}%': 'Rendering TIFF · {w} × {h} px · {pct}%',
+    'Spazio insufficiente per conservare il TIFF originale.': 'Not enough space to keep the original TIFF.',
+    'Impossibile conservare il TIFF originale. Verifica lo spazio libero.': 'Cannot retain the original TIFF. Check available storage.',
     # Profile and module names remain stable keys in recipes.
     'Campo automatico': 'Auto field',
     'Campo automatico · {target}': 'Auto field · {target}',

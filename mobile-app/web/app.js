@@ -152,7 +152,7 @@ function updateLabels(){
  $('objectName').hidden=!displayNames[desc.target];$('demo').hidden=!demo;
  const format=tr('{format} {bits} bit',{format:desc.format,bits:desc.bits});
  $('mediaInfo').textContent=[desc.name,format,desc.linear?tr('Lineare'):tr('Sviluppata'),desc.mosaic?tr('Mosaico'):''].filter(Boolean).join('   ·   ');
- $('dimensions').textContent=[desc.width+' × '+desc.height+' px',scaleLabel()].filter(Boolean).join('   ·   ');
+ $('dimensions').textContent=[originalSize()&&tr('Anteprima'),pixels(desc.width,desc.height),scaleLabel()].filter(Boolean).join('   ·   ');
 }
 function buildPreview(){
  try{return new SkyPreview($('photo'))}
@@ -308,7 +308,7 @@ function setEditorState(fresh){
  dirty=false;endOpening();
  if(fresh){
   back=[];forward=[];zoom=1;pan={x:0,y:0};split=null;layer='final';
-  pressed($('split'),false);chosenOutputs={...desc.outputs};
+  pressed($('split'),false);chosenOutputs=hasNative ? {} : {...desc.outputs};
   updateLabels();showEditor(true);resize();
  }
  base=clone(recipe);lock(false);displayLayer(layer);readyStatus();
@@ -350,13 +350,23 @@ async function watch(seq,token,fresh=false){
   if(token!==epoch)return;
   if(s.seq>seq){
    // A previous view may have been restored after an external cancellation.
-   if(!fresh)return;
+   if(!fresh&&!(exportSeq===seq&&s.kind==='cancel'))return;
    seq=s.seq;
   }
   if(s.seq<seq){await sleep(80);continue}
   if(s.error)throw Error(s.error);
   if(s.busy){
-   status(s.message,'work',fresh?'':'Anteprima');
+   status(s.message,'work',s.kind==='render'?'Anteprima':'');
+   if(s.cancellable&&(s.kind==='export'||s.kind==='online')){
+    if(exportSeq!==seq){
+     exportSeq=seq;
+     $('cancel').disabled=false;
+     $('cancel').title=tr('Annulla esportazione');
+     $('cancel').setAttribute('aria-label',$('cancel').title);
+     $('pickerHint').hidden=true;$('loading').hidden=false;
+    }
+    $('loadText').textContent=tr(s.message);
+   }else endExport();
    if(fresh){
     $('loadText').textContent=tr(s.message);
     const choosing=s.message.startsWith('Scegli l’immagine in ');
@@ -364,13 +374,14 @@ async function watch(seq,token,fresh=false){
    }
    await sleep(175);continue;
   }
+  endExport();
   if(s.kind==='cancel'){
    endOpening();lock(false);
    if(s.result&&s.frame!==frame)await install(s.result,token,true,s.demo);
    else if(dirty)queueRender();else readyStatus();
    return;
   }
-  if(s.saved||s.kind==='share'){
+  if(s.saved||s.kind==='share'||s.kind==='export'||s.kind==='online'){
    lock(false);status(s.message,'ready');
    if(s.saved)products(s.saved,true);else notify(s.message);
    if(dirty)queueRender();return;
@@ -378,6 +389,22 @@ async function watch(seq,token,fresh=false){
   if(s.result?.seq===seq)await install(s.result,token,fresh,s.demo);
   return;
  }
+}
+// Export cancellation is scoped to the current job. Keep watching until the
+// server acknowledges cancellation or completes an already committed save.
+let exportSeq=null;
+function endExport(){
+ if(exportSeq===null)return;
+ exportSeq=null;$('loading').hidden=true;$('cancel').disabled=false;
+ $('cancel').title=tr('Annulla apertura');
+ $('cancel').setAttribute('aria-label',$('cancel').title);
+}
+async function cancelExport(){
+ const seq=exportSeq;
+ if(seq===null||$('cancel').disabled)return;
+ $('cancel').disabled=true;
+ try{await api('cancel',{seq})}
+ finally{if(seq===exportSeq)$('cancel').disabled=false}
 }
 let serial=Promise.resolve(),opening=null;
 function newOpening(ticket){
@@ -437,6 +464,7 @@ function launch(action,payload={},binary=null,fresh=false){
  }).catch(err=>{if(token===epoch)handleError(err,fresh)});
 }
 function handleError(err,fresh){
+ endExport();
  if(opening)cancelOpening();
  lock(false);status(err.message,'error','Riprova');failure(err);
  // A tap on an editing control may have overtaken the last acknowledgement.
@@ -480,7 +508,9 @@ function revise(next,description=desc){
  recipe=next;desc=description;updateLabels();showEditor();input();commit();close();
 }
 on('reset',()=>{if(recipe)revise({...recipe,options:clone(currentDefaults())})});
-$('cancel').addEventListener('click',cancelOpening);
+$('cancel').addEventListener('click',()=>{
+ if(exportSeq===null)cancelOpening();else guard(cancelExport);
+});
 function load(source,file=null){
  close();
  if(file){
@@ -536,7 +566,7 @@ function help(){
  head(tr('Regolazioni')),p(tr('Tocca il profilo per cambiarlo o per usare un solo modulo. Trascina un cursore per una simulazione immediata e tocca il numero per inserire un valore preciso.')),
  p(tr('Quando rilasci il cursore, il motore ricalcola la foto in background. Puoi continuare a modificare. Il punto verde indica il risultato definitivo. L’esportazione usa sempre il motore completo.')),
  head(tr('Esame della foto')),p(tr('Pizzica o tocca due volte per ingrandire. Usa il confronto e trascina il divisore. Tocca il livello desiderato per isolare stelle e nebulosità. La mappa è disponibile se il campo è risolto.')),
- head(tr('Archivio locale')),p(tr('Esporta prima di cambiare immagine per conservare le modifiche. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.')),
+ head(tr('Archivio locale')),p(tr('Esporta prima di cambiare immagine. Attiva «Conserva una copia in archivio» per ritrovare i file e il rapporto in Skycrome. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.')),
  button(tr('Torna alla foto'),close));
 }
 on('about',help);
@@ -557,10 +587,10 @@ on('open',()=>{
   hasNative?row('folder',tr('File'),tr('TIFF, FITS e originali ad alta precisione'),()=>load('file')):
             fileRow('folder',tr('File'),tr('TIFF, FITS, PNG, JPEG, WebP e formati supportati'),'files'),
   fileRow('image',tr('Foto'),tr('Scegli dalla libreria fotografica'),'photos'),
-  field(tr('Lato massimo della prossima foto'),size),
+  field(tr('Lato massimo dell’anteprima di lavoro'),size),
   p(tr('Per i TIFF e i FITS usa File. Cambiando foto perderai le regolazioni non esportate.')),
   row('star',tr('Esempio incluso'),tr('NGC 2174 · Testa di Scimmia'),()=>load('demo')),
-  row('history',tr('Archivio'),tr('Risultati già esportati'),archive),
+  row('history',tr('Archivio'),tr('Risultati salvati in Skycrome'),archive),
   hasNative&&head(tr('Altri metodi di apertura')),
   hasNative&&row('image',tr('Foto con Pythonista'),tr('Usa se la libreria di sistema non risponde'),()=>load('photo')),
   hasNative&&fileRow('file',tr('File dalla pagina'),tr('Selettore alternativo per file fino a 300 MiB'),'files'));
@@ -599,12 +629,14 @@ on('inspect',()=>{
  }
  const lin=auto('linear',tr('Lineare'),tr('Già sviluppata')),mos=auto('mosaic',tr('Mosaico'),tr('Singolo campo'));
  const solver=desc.solved?[tr('{count} stelle',{count:desc.matches}),scaleLabel(),desc.rms_px==null?'':'RMS '+decimal(desc.rms_px,2)+' px'].filter(Boolean).join(' · '):tr('Campo non risolto nel catalogo locale');
- sheet(tr('Informazioni sul campo'),head(nameOf(desc.target)||desc.name),p(solver),p($('mediaInfo').textContent+' · '+desc.width+' × '+desc.height+' px'),
+ sheet(tr('Informazioni sul campo'),head(nameOf(desc.target)||desc.name),p(solver),p($('mediaInfo').textContent),
+  originalSize()&&p(tr('TIFF originale')+' · '+pixels(...originalSize())),
+  p(tr('Anteprima')+' · '+pixels(desc.width,desc.height)),
   suggestion(),field(tr('Tipo di dati'),lin),p(tr(desc.linear_reason)),field(tr('Composizione'),mos),p(tr(desc.mosaic_reason)),
   ...[...new Set([...(desc.warnings||[]),...(accepted.warnings||[])])].map(msg=>p(tr(msg))),
   button(tr('Ricalcola in automatico'),async()=>{
    const linear=tri(lin.value),mosaic=tri(mos.value),d=await api('describe',{frame,linear,mosaic});
-   chosenOutputs={...d.outputs};
+   chosenOutputs=hasNative ? {} : {...d.outputs};
    revise({profile:d.suggested,module:null,linear,mosaic,options:clone(d.profiles[d.suggested])},d);
   }));
 });
@@ -646,15 +678,38 @@ async function presets(){
 }
 on('presets',presets);
 const outLabels={layers:'Diffuso e solo stelle',compare:'Confronto con l’originale',solve:'Mappa stellare locale',master:'Master FITS',png16:'PNG a 16 bit'};
-function exportSheet(){
+function pixels(w,h){return w+' × '+h+' px'}
+function originalSize(){
+ const s=desc.nativeSize;
+ return Array.isArray(s)&&s.length===2&&s.every(n=>Number.isSafeInteger(n)&&n>0)&&
+  (s[0]>desc.width||s[1]>desc.height)?s:null;
+}
+function exportSheet(keep=false,fullSize=true){
  const outputs={},checks=[];
+ const original=originalSize(),preview=pixels(desc.width,desc.height);
+ const resolution=original&&checkbox(tr('Risoluzione del TIFF originale')+' · '+pixels(...original),fullSize);
+ const heading=head(tr('PNG finale')+' · '+preview);
+ if(resolution){
+  resolution.box.name='native';
+  resolution.box.onchange=()=>{
+   heading.textContent=tr('PNG finale')+' · '+(resolution.box.checked?pixels(...original):preview);
+  };
+  resolution.box.onchange();
+ }
+ const copy=checkbox(tr('Conserva una copia in archivio'),keep);copy.box.name='archive';
  for(const [k,v] of Object.entries(outLabels)){
-  const c=checkbox(tr(v),desc.available[k]&&chosenOutputs[k]);c.box.name=k;c.box.disabled=!desc.available[k];
+  if(!desc.available[k])continue;
+  const c=checkbox(tr(v),chosenOutputs[k]);c.box.name=k;
   c.box.onchange=()=>{chosenOutputs[k]=c.box.checked};outputs[k]=c.box;checks.push(c.node);
  }
- const get=()=>Object.fromEntries(Object.entries(outputs).map(([k,b])=>[k,b.checked]));
+ const get=()=>Object.fromEntries(Object.keys(outLabels).map(k=>[k,!!outputs[k]?.checked]));
  function save(action,more={}){
-  const payload={...keyFor(),outputs:get(),...more};close();return launch(action,payload);
+  if(locked)throw Error('Attendi il completamento.');
+  const payload={...keyFor(),outputs:get(),archive:copy.box.checked,...more};
+  if(resolution)payload.native=resolution.box.checked;
+  if(payload.destination==='photo'&&payload.outputs.master)
+   throw Error('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.');
+  close();return launch(action,payload);
  }
  function online(){
   const key=entry('','password'),c=checkbox(tr('Autorizzo l’invio ad Astrometry.net per questa esportazione'));
@@ -662,10 +717,18 @@ function exportSheet(){
    field(tr('Chiave API'),key),c.node,button(tr('Invia coordinate ed esporta'),()=>{
     if(!c.box.checked||!key.value.trim())throw Error('Servono la chiave e il consenso.');
     return save('online',{key:key.value.trim(),confirm:true});
-   }),button(tr('Indietro'),exportSheet,'box'));
+   }),button(tr('Indietro'),()=>exportSheet(copy.box.checked,resolution?.box.checked),'box'));
  }
- sheet(tr('Esporta'),head(tr('PNG finale e rapporto')),p(desc.width+' × '+desc.height+' px · '+tr(dirty?'Lo sviluppo verrà completato prima del salvataggio.':'Il risultato verrà conservato nell’archivio locale.')),
-  ...checks,button(tr('Salva in archivio'),()=>save('export')),
+ sheet(tr('Esporta'),heading,resolution?.node,
+  original&&p(tr('Anteprima')+' · '+preview+'. '+tr('La scelta vale per i PNG finali e i livelli. Mappe e confronto usano l’anteprima.')),
+  dirty&&p(tr('Lo sviluppo verrà completato prima del salvataggio.')),
+  p(tr('File aggiuntivi')), ...checks,copy.node,
+  hasNative?button(tr('Salva in File'),()=>save('export',{destination:'file'})):
+            button(tr('Prepara download'),()=>save('export')),
+  hasNative&&button(tr('Salva PNG in Foto'),()=>save('export',{destination:'photo'}),'box'),
+  hasNative&&button(tr('Condividi'),()=>save('export',{destination:'share'}),'box'),
+  hasNative&&row('file',tr('Scegli singoli file'),tr('Include il rapporto JSON'),()=>save('export')),
+  button(tr('Salva in archivio'),()=>save('export',{archive:true}),'box'),
   row('star',tr('Mappa online facoltativa'),tr('Richiede una chiave Astrometry.net'),online));
 }
 on('save',exportSheet);
@@ -674,22 +737,26 @@ function products(saved,done=false){
  for(const f of saved.files){
   const text=f.name+' · '+Math.max(1,Math.round(f.size/1024))+' kB';
   if(hasNative){
-   const c=checkbox(text,f.name.endsWith('_finale.png'));items.push(c.node);checks.push([c.box,f.id]);
+   const c=checkbox(text,f.name.endsWith('_finale.png'));items.push(c.node);checks.push([c.box,f]);
   }else items.push(link(f.id,f.name,text));
  }
  function send(destination){
-  const ids=checks.filter(([b])=>b.checked).map(([,id])=>id);
-  if(!ids.length)throw Error('Seleziona almeno un file.');
+  const files=checks.filter(([b])=>b.checked).map(([,f])=>f);
+  if(!files.length)throw Error('Seleziona almeno un file.');
+  if(destination==='photo'&&files.some(f=>!f.name.toLowerCase().endsWith('.png')))
+   throw Error('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.');
   if(locked)throw Error('Attendi il completamento.');
-  close();return launch('share',{ids,destination});
+  close();return launch('share',{ids:files.map(f=>f.id),destination});
  }
- sheet(done?tr('Esportazione completata'):tr('File esportati'),p(saved.folder),...items,
+ sheet(saved.temporary?tr('File pronti'):done?tr('Esportazione completata'):tr('File esportati'),
+  p(saved.temporary?tr('File temporanei. Salva quelli che vuoi conservare prima di chiudere.'):saved.folder),...items,
   hasNative&&button(tr('Salva in File'),()=>send('file')),hasNative&&button(tr('Salva PNG in Foto'),()=>send('photo'),'box'),
-  hasNative&&button(tr('Condividi'),()=>send('share'),'box'),button(tr('Torna all’archivio'),archive,'box'));
+  hasNative&&button(tr('Condividi'),()=>send('share'),'box'),
+  saved.temporary?button(tr('Torna alla foto'),close,'box'):button(tr('Torna all’archivio'),archive,'box'));
 }
 async function archive(){
  const {jobs}=await api('archive');
- sheet(tr('Archivio'),!jobs.length&&p(tr('Qui troverai le tue esportazioni.')),
+ sheet(tr('Archivio'),!jobs.length&&p(tr('Qui troverai le copie salvate in archivio.')),
   ...jobs.map(folder=>row('folder',folder,'',async()=>products(await api('products',{folder})))));
 }
 // Translate the displayed journal only. Preserve the original for support and copies.
@@ -747,7 +814,7 @@ function more(){
   }finally{language.value=i18n.language;language.disabled=false}
  });
  sheet('Skycrome',field(tr('Lingua'),language),
- row('history',tr('Archivio'),tr('Riapri i file esportati'),archive),
+ row('history',tr('Archivio'),tr('Risultati salvati in Skycrome'),archive),
  row('moon',document.documentElement.classList.contains('night')?tr('Disattiva modalità notte'):tr('Modalità notte'),tr('Filtro rosso solo sullo schermo'),()=>{document.documentElement.classList.toggle('night');close()}),
  row('book',tr('Diagnostica'),tr('Stato del motore e diario'),diagnostics),row('info',tr('Guida rapida'),'Skycrome '+$('about').querySelector('span').textContent+(engineVersion?' · '+tr('Motore')+' '+engineVersion:''),help));
 }

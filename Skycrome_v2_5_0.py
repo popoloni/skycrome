@@ -8274,6 +8274,599 @@ def read_hints(path):
         return {}
 
 
+# ===== cielo.algorithms.native_detail =====
+"""Guided native-scale TIFF development, independent of IO and user interface.
+
+One field-wide solution fixes the sky, stretch and edits. The fine pyramid
+bands are evaluated from the original samples in overlapping strips. Fitting
+the sky or the stretch independently per tile would cause visible seams.
+"""
+import numpy as np
+from PIL import Image
+
+
+
+def _native_luma(rgb):
+    return rgb[..., 0]*.36 + rgb[..., 1]*.48 + rgb[..., 2]*.16
+
+
+def _native_sample(plane, size, top, end, cubic=False, blur=False):
+    """Align the pixel centres to the area decoder, with a global, unrounded grid."""
+    width, height = size
+    h = len(plane)
+    # Provide all neighbours to the interpolator even at a strip boundary.
+    margin = 4 if blur else 2
+    start = max(0, top*h//height - margin)
+    stop = min(h, (end*h + height - 1)//height + margin)
+    region = np.ascontiguousarray(plane[start:stop], dtype='f')
+    if blur:
+        region = _gauss(region, .68)
+    box = (0., (top*h-start*height)/height, float(plane.shape[1]), (end*h-start*height)/height)
+    filters = getattr(Image, 'Resampling', Image)
+    mode = filters.BICUBIC if cubic else filters.BILINEAR
+    return np.asarray(Image.fromarray(region).resize((width,end-top), mode, box=box))
+
+
+def _embedded_guide(developed, stars, light, factor):
+    """Soften only a closed residual ring exposed by the narrower native PSF.
+
+    The diffuse estimate can dip under a bright embedded star. When a
+    guide star is replaced by its much tighter detector profile, that dip
+    becomes visible. Require a rise and fall in most directions. Leave
+    smooth halos, off-centre filaments and broad reflection clouds alone.
+    """
+    height, width = light.shape
+    if min(height,width) < 15:
+        return developed
+    radius = 7
+    yy, xx = np.mgrid[-radius:radius+1,-radius:radius+1]
+    near = (xx*xx+yy*yy <= 4)
+    # Ignore saturated plateaus and keep a bounded set of compact stars
+    # embedded in bright diffuse signal. Work at guide scale, once per export.
+    peaks = (light>.20) & (light==_max_filter(light,3))
+    peaks[:radius] = peaks[-radius:] = False
+    peaks[:,:radius] = peaks[:,-radius:] = False
+    peaks &= (light-_wave_blur(light,1))>.02
+    rows, cols = np.nonzero(peaks)
+    background = _native_luma(developed[rows,cols].astype('f'))*factor-light[rows,cols]
+    candidates = np.flatnonzero(background>.12)
+    if len(candidates)>1024:
+        strengths = light[rows[candidates],cols[candidates]]
+        candidates = candidates[np.argsort(-strengths,kind='stable')[:1024]]
+    corrected = developed
+    for index in candidates:
+        y, x = rows[index], cols[index]
+        sl = np.s_[y-radius:y+radius+1, x-radius:x+radius+1]
+        weights = light[sl]*near
+        dx = xx-(xx*weights).sum()/weights.sum()
+        dy = yy-(yy*weights).sum()/weights.sum()
+        r = np.hypot(dx,dy)
+        original = developed[sl].astype('f')*factor
+        diffuse = original-stars[sl].astype('f')/255.
+        d = _native_luma(diffuse)
+        inner = r<1.6
+        ring = (r>=2.6)&(r<=4.2)
+        outer = (r>=5.2)&(r<=6.5)
+        centre = np.median(d[inner])
+        rise = np.median(d[ring])-max(centre,np.median(d[outer]))
+        if rise <= .012:
+            continue
+        sectors = np.floor((np.arctan2(dy,dx)/np.pi + 1.)*4.).astype(int)%8
+        def means(mask):
+            k = sectors[mask]
+            return np.bincount(k,weights=d[mask],minlength=8)/np.maximum(1,np.bincount(k,minlength=8))
+        if np.count_nonzero(means(ring)>np.maximum(centre,means(outer))+.012)<6:
+            continue
+        # Correct only the residual. Keep the true native star, its colour,
+        # and the low-frequency gradient around it.
+        alpha = _smoothstep((6.-r)/2.)*_smoothstep((rise-.012)/.022)
+        delta = np.clip(_gauss(diffuse,1.9)-diffuse,-.12,.12)
+        if corrected is developed:
+            corrected = developed.copy()
+        # Blend against earlier corrections in overlapping windows. Both
+        # estimates use the original data so the blur cannot accumulate.
+        current = corrected[sl].astype('f')*factor
+        result = current + alpha[...,None]*(original+delta-current)
+        corrected[sl] = np.rint(np.clip(result,0.,1.)/factor)
+    return corrected
+
+
+class NativeDetail:
+    """A low-frequency reference and a noise model shared by all strips."""
+    halo = 2
+
+    def __init__(self, rgb, developed, stars, size, linear, options, sigma):
+        self.rgb, self.display, self.stars = rgb, developed, stars
+        self.size, self.linear = size, linear
+        self.sigma = max(.5, float(sigma))
+        self.factor = 1./(65535. if developed.dtype.itemsize == 2 else 255.)
+        self.y = _native_luma(rgb)*65535.
+        # Lower envelope around each working cell. Used only to separate the
+        # stellar contribution from sky in the native / reference flux ratio.
+        self.floor = -_max_filter(-self.y, 2)
+        knobs = options.get('advanced') or {}
+        self.opacity = knobs.get('diffuse_opacity', 100)*.01
+        # Interpolate flux and star brightness through the same positive
+        # kernel. Ratios against a single bilinear cell produce square rims
+        # at bright star boundaries. Keep the unblurred base independent.
+        self.flux = _gauss(self.y - self.floor, .68)
+        opacity = knobs.get('stars_opacity', 100)*.01 * min(1.,knobs.get('star_light',100)*.01)
+        self.colour = min(1.,knobs.get('color_gain', 100)*.01)
+        point = _native_luma(stars.astype('f'))/255.
+        self.star_y = _max_filter(point,1)/max(.05,opacity)
+        if linear and self.opacity>0 and opacity>0:
+            self.display = _embedded_guide(developed,stars,point,self.factor)
+        # Measure the falloff of the same guide used in the composition.
+        self.wing = _gauss(point,.68)
+        self.peak = _max_filter(self.wing,2)
+        if opacity < 1:
+            # Even a hidden stellar layer must protect the diffuse residual.
+            spikes = (self.y - _gauss(self.y, 1.)) / (self.sigma + .025*self.y)
+            self.star_y = np.maximum(self.star_y, .04*_max_filter(_smoothstep((spikes-2.)/5.), 1))
+        amounts = noise_options(options)
+        self.denoise = amounts['denoise_luma']
+        self.chroma = amounts['denoise_chroma']
+        self.sharp = 1. + .24*options.get('sharpen',0.) + .18*knobs.get('fine_detail',0)*.01
+        self.noise_scale = knobs.get('noise_scale',100)*.01
+
+    def strip(self, raw, start, top, end):
+        """Raw includes two context rows each side, except at true image edges."""
+        take = slice(top-start, end-start)
+        size = self.size
+        raw_y = _native_luma(raw)*65535.
+        native = raw_y[take]
+        soft = _wave_blur(raw_y,1)[take]
+        predicted = _native_sample(self.y, size, top, end)
+        floor = _native_sample(self.floor, size, top, end)
+        # Native fine and intermediate residuals have different noise powers.
+        # Protect bright, coherent structure and downweight sky grain. Only
+        # these bands are local, so no tile statistics enter the image.
+        noise = self.sigma*self.noise_scale
+        denoise = self.denoise
+        residual = native-soft
+        coherence = _smoothstep((np.abs(residual)/noise-1.6)/3.2)
+        mid = soft-predicted
+        support = _smoothstep((np.abs(mid)/noise-.60)/1.8)
+        detail = residual*((1.-denoise)**2 + (2.-denoise)*denoise*coherence)
+        detail += mid*((1.-denoise)**2 + (2.-denoise)*denoise*support)
+        band = predicted-floor
+        # Reconstruct the stellar profile at the position of the original PSF.
+        # A regularized ratio avoids division by dark sky. No new star is
+        # added if its layer was hidden, even if the original was saturated.
+        eps = 1.6*noise
+        flux = _native_sample(self.flux,size,top,end)
+        ratio = (np.maximum(native-floor,0.)+eps)/(flux+eps)
+        star_gain = np.clip(ratio,.015,6.)**.84
+        star_gain = 1. + (star_gain-1.)*_smoothstep((np.maximum(native-floor,flux))/(6.*noise))
+        star_mask = _smoothstep(_native_sample(self.star_y,size,top,end)/.034)
+        # The regularized ratio returns to unity in sky noise. Without
+        # a taper this adds the full blurred wing back outside the true PSF.
+        # Apply the same taper to RGB, protecting the guide core and any
+        # resolved secondary source in the native neighbourhood.
+        wing = _native_sample(self.wing,size,top,end)
+        peak = _native_sample(self.peak,size,top,end)
+        core = _smoothstep((wing/np.maximum(peak,1.e-6)-.04)/.76)
+        resolved = _smoothstep((soft-floor-3.*noise)/(1.3*flux+3.*noise))
+        # When even the smoothed detector signal is tens of sigma above
+        # the floor, relax the compression to avoid a dip in broad cores.
+        strength = np.maximum(soft-floor,0.)
+        broad = _smoothstep((strength-20.*noise)/(80.*noise))
+        # Fade the core correction gradually. Applying full strength into
+        # the wings can leave a visible disk on a bright nebular background.
+        star_gain += .35*broad*(strength/(strength+300.*noise))*(1.-star_gain)
+        star_gain *= 1.-.87*(1.-core)*(1.-resolved)*(1.-.75*broad)
+        if self.linear:
+            # A local logarithmic slope keeps the fine contrast of the bright
+            # core from overwhelming faint dust at the foot of the stretch.
+            k = 3.2*noise + .17*np.maximum(predicted,0.) + np.maximum(0.,band)
+            gain = .14*self.sharp/k
+            amount = .18*np.tanh(detail*gain/.18)
+        else:
+            gain = self.sharp/65535.
+            amount = detail*gain
+        good = (1.-star_mask)*self.opacity
+        lin_detail = amount*good
+        chroma_gain = gain*good*(1.-self.chroma*.85)*self.colour
+        if self.linear:
+            chroma_gain *= .42*_smoothstep(np.maximum(band,0.)/(10.*noise))
+        total = np.empty((end-top,size[0],3), np.float32)
+        diffuse = np.empty_like(total)
+        for c in range(3):
+            display = _native_sample(self.display[...,c],size,top,end,cubic=True)*self.factor
+            star = self.stars[...,c]
+            base = np.clip(display-_native_sample(star,size,top,end,cubic=True)/255.,0.,1.)
+            if self.opacity == 0:
+                # Quantization of the stellar guide must not leak into a hidden base.
+                base.fill(0.)
+            point = _native_sample(star,size,top,end,blur=True)/255.
+            # Retain colour detail where it has support in the detector data.
+            colour = raw[take,:,c]*65535. - native
+            colour -= _native_sample(self.rgb[...,c],size,top,end)*65535. - predicted
+            colour = np.clip(colour*chroma_gain,-.04,.04)
+            correction = lin_detail + colour
+            # Guard shadow/highlight clips and layer opacity. Never pull
+            # a hidden or completely black layer up through the other one.
+            correction = np.clip(correction, -.90*base, np.minimum(1.-base,1.8*base))
+            diffuse[...,c] = base+correction
+            total[...,c] = diffuse[...,c]+point*star_gain
+        np.clip(total,0.,1.,out=total)
+        return total, diffuse
+
+
+# ===== cielo.formats.color =====
+"""Orientamento EXIF, profili e conversione dei colori."""
+
+import numpy as np
+
+
+def _orient(data, orientation):
+    if orientation == 2:
+        return data[:, ::-1]
+    if orientation == 3:
+        return data[::-1, ::-1]
+    if orientation == 4:
+        return data[::-1]
+    if orientation == 5:
+        return data.swapaxes(0, 1)
+    if orientation == 6:
+        return np.rot90(data, -1)
+    if orientation == 7:
+        return data.swapaxes(0, 1)[::-1, ::-1]
+    if orientation == 8:
+        return np.rot90(data, 1)
+    return data
+
+
+def _p3_to_srgb(rgb):
+    # Both Display P3 and sRGB use the same transfer curve and D65 white.
+    a = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    transform = np.array([[1.22494, -0.22494, 0.0],
+                          [-0.04206, 1.04206, 0.0],
+                          [-0.01964, -0.07864, 1.09828]], np.float32)
+    a = np.clip(a @ transform.T, 0.0, 1.0)
+    return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1.0 / 2.4) - 0.055)
+
+
+def _profile_family(profile):
+    if not profile:
+        return 'nessuno'
+    flattened = profile.replace(b'\x00', b'').lower()
+    if b'display p3' in flattened:
+        return 'Display P3'
+    if b'srgb' in flattened:
+        return 'sRGB'
+    return 'altro ICC'
+
+
+# ===== cielo.formats.tiff =====
+"""Stack TIFF16 e scrittura del prodotto RGB16."""
+
+from collections import namedtuple
+import os
+import struct
+
+from PIL import Image
+import numpy as np
+
+
+
+_TiffLayout = namedtuple('_TiffLayout', 'w h dw dh channels photo orient family rows offsets stride dtype')
+
+
+def _tiff_layout(path, im, max_side=None):
+    """Validate strip bounds once for both the interactive and native readers."""
+    tags = im.tag_v2
+
+    def numbers(tag, default=()):
+        value = tags.get(tag, default)
+        return tuple(int(k) for k in np.atleast_1d(value))
+
+    # Stored dimensions precede any orientation applied by Pillow.
+    w, h = int(tags[256]), int(tags[257])
+    if max(w, h) > 24000 or w * h > 70000000:
+        raise ValueError('TIFF troppo grande per questo flusso su iPhone.')
+    dw, dh = _dimensions(w, h, max_side if max_side is not None else max(w, h))
+    channels = int(tags.get(277, 1))
+    photo = int(tags.get(262, -1))
+    orient = int(tags.get(274, 1))
+    if tags.get(259, 1) != 1 or 324 in tags or tags.get(284, 1) != 1:
+        raise ValueError('Esporta un TIFF 16 bit non compresso, a strisce, con canali intercalati.')
+    if ((channels, photo) not in ((1, 0), (1, 1), (3, 2)) or
+            numbers(258) != (16,) * channels or
+            numbers(339, 1) not in ((1,), (1,) * channels) or
+            tags.get(266, 1) != 1 or tags.get(317, 1) != 1 or
+            orient not in range(1, 9)):
+        raise ValueError('Serve un TIFF RGB o grigio a 16 bit interi senza segno, senza canale alfa.')
+    family = _profile_family(im.info.get('icc_profile'))
+    if family == 'altro ICC':
+        raise ValueError('Profilo ICC del TIFF sconosciuto. Esporta in sRGB o usa uno stack FITS.')
+    rows = int(tags.get(278, h))
+    offsets, counts = numbers(273), numbers(279)
+    stride = 2 * channels * w
+    if rows < 1 or len(offsets) != (h + rows - 1) // rows or len(counts) != len(offsets):
+        raise ValueError('Tabella delle strisce TIFF incompleta.')
+    length = os.path.getsize(path)
+    for i, (start, count) in enumerate(zip(offsets, counts)):
+        if start < 8 or count != min(rows, h - i * rows) * stride or start + count > length:
+            raise ValueError('Striscia TIFF troncata o dimensioni incoerenti.')
+    end = 0
+    for start, count in sorted(zip(offsets, counts)):
+        if start < end:
+            raise ValueError('Strisce TIFF sovrapposte.')
+        end = start + count
+
+    with open(path, 'rb') as f:
+        dtype = {b'II*\0': '<u2', b'MM\0*': '>u2'}.get(f.read(4))
+        if not dtype:
+            raise ValueError('È richiesto un TIFF classico a 16 bit.')
+    return _TiffLayout(w, h, dw, dh, channels, photo, orient, family, rows, offsets, stride, dtype)
+
+
+def _tiff_region(f, layout, top, bottom, left=0, right=None):
+    """Read the requested stored rectangle, even across nonadjacent strips."""
+    if right is None:
+        right = layout.w
+    width = right - left
+    raw = np.empty((bottom - top, width, layout.channels), dtype=layout.dtype)
+    line = top
+    while line < bottom:
+        index, offset = divmod(line, layout.rows)
+        take = min(bottom - line, layout.rows - offset) if width == layout.w else 1
+        f.seek(layout.offsets[index] + offset * layout.stride + left * 2 * layout.channels)
+        target = raw[line - top:line - top + take].view(np.uint8)
+        if f.readinto(target) != target.nbytes:
+            raise ValueError('Lettura del TIFF incompleta.')
+        line += take
+    return raw
+
+
+def _tiff_rgb16(path, max_side, info, im):
+    """Read an uncompressed, unsigned 16-bit TIFF in bounded row blocks.
+    Pillow supplies metadata only. Never call convert('RGB') on RGB16.
+    Area averages preserve low signals without negative lobes near stars.
+    """
+    tags = im.tag_v2
+    layout = _tiff_layout(path, im, max_side)
+    w, h, dw, dh = layout.w, layout.h, layout.dw, layout.dh
+    channels, photo, orient, family = layout.channels, layout.photo, layout.orient, layout.family
+
+    def area(a, edges, fractions, scale):
+        # Integrate along axis 1 at fractional pixel boundaries. Never
+        # quantize the horizontal pass before applying the vertical one.
+        total = np.empty((len(a), a.shape[1] + 1), np.float64)
+        total[:, 0] = 0
+        np.cumsum(a, axis=1, dtype=np.float64, out=total[:, 1:])
+        at = total[:, edges]
+        at += a[:, np.minimum(edges, a.shape[1] - 1)] * fractions
+        return np.diff(at, axis=1) * scale
+
+    xe, xr = np.divmod(np.arange(dw + 1, dtype=np.int64) * w, dw)
+    ye, yr = np.divmod(np.arange(dh + 1, dtype=np.int64) * h, dh)
+    dest = np.empty((dh, dw, 3), np.float32)
+    # Each block covers complete output rows, including fractional edge
+    # pixels shared with the next block. Never allocate a full source plane.
+    step = max(1, 196608 * dh // (h * w))
+    with open(path, 'rb') as f:
+        for j in range(0, dh, step):
+            k = min(j + step, dh)
+            top, bottom = int(ye[j]), int(ye[k]) + int(yr[k] != 0)
+            raw = _tiff_region(f, layout, top, bottom)
+            for c in range(channels):
+                band = raw[..., c]
+                if dw != w:
+                    band = area(band, xe, xr / dw, dw / w)
+                if dh != h:
+                    band = area(band.T, ye[j:k+1] - top, yr[j:k+1] / dh, dh / h).T
+                dest[j:k, :, c] = band
+
+    if channels == 1:
+        if photo == 0:
+            dest[..., 0] = 65535 - dest[..., 0]
+        dest[..., 1:] = dest[..., :1]
+    dest /= 65535.0
+    if family == 'Display P3':
+        dest = _p3_to_srgb(dest)
+        family = 'Display P3 → sRGB'
+    rgb = np.ascontiguousarray(_orient(dest, orient), dtype=np.float32)
+    info.update(format='TIFF', bits=16, input_profile=family,
+                camera_make=str(tags.get(271, '')), camera_model=str(tags.get(272, '')),
+                original_size=(h, w) if orient >= 5 else (w, h),
+                working_size=(rgb.shape[1], rgb.shape[0]))
+    return rgb, info
+
+
+def _load_tiff_mode(path,max_side,info,im,tiff_mode):
+    rgb,info=_tiff_rgb16(path,max_side,info,im)
+    # TIFF has no universal flag for a linear astronomical stack.
+    # Combine provenance and low code values, and allow explicit override.
+    med=float(np.median(rgb[::5,::5]))
+    info['tiff_channels']=int(im.tag_v2.get(277,1))
+    camera=info.get('camera_make','').strip().upper()
+    automatic=(camera=='VAONIS' and med<.04 and info['input_profile']=='nessuno')
+    linear=automatic if tiff_mode=='auto' else tiff_mode=='linear'
+    info.update(linear=linear, tiff_mode='linear' if linear else 'developed',
+                tiff_auto_selected=tiff_mode=='auto', tiff_median_adu=med*65535)
+    return rgb,info
+
+
+class NativeTiffError(ValueError):
+    """The input is outside the native TIFF workflow."""
+
+
+def load_native_tiff(path):
+    """Decode without the interactive size limit. Accept up to 32 MP."""
+    with Image.open(path) as im:
+        if im.format!='TIFF' or im.width*im.height>32000000:
+            raise NativeTiffError('Richiesto uno stack TIFF lineare entro 32 megapixel.')
+        return _load_tiff_mode(path,max(im.size),{'warnings':[]},im,'linear')
+
+
+def save_tiff16(rgb, path):
+    """TIFF RGB a 16 bit senza perdita, righe dall'alto verso il basso."""
+    try:
+        from PIL import ImageCms
+        profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+    except (ImportError, OSError):
+        profile=b''
+    h,w=rgb.shape[:2]
+    n=11+bool(profile)
+    ext=8+2+12*n+4
+    first=ext+6+len(profile)
+    entries=[(256,4,1,w),(257,4,1,h),(258,3,3,ext),(259,3,1,1),
+             (262,3,1,2),(273,4,1,first),(274,3,1,1),(277,3,1,3),
+             (278,4,1,h),(279,4,1,6*w*h),(284,3,1,1)]
+    if profile: entries.append((34675,7,len(profile),ext+6))
+    with open(path,'xb') as f:
+        f.write(struct.pack('<2sHIH',b'II',42,8,len(entries)))
+        for row in entries:f.write(struct.pack('<HHII',*row))
+        f.write(struct.pack('<I3H',0,16,16,16)+profile)
+        for k in range(0,h,192):
+            values=np.clip(rgb[k:k+192],0.,1.)
+            f.write(np.rint(values*65535.).astype('<u2').tobytes())
+
+
+# ===== cielo.formats.native_rows =====
+"""Oriented TIFF16 regions and atomic, incremental sRGB PNG products."""
+
+from contextlib import ExitStack
+import operator
+import os
+import struct
+import tempfile
+import zlib
+
+import numpy as np
+from PIL import Image
+
+
+
+class TiffRows:
+    """Read only the native pixels needed for an oriented band of rows."""
+
+    def __init__(self, path):
+        self.path = os.fspath(path)
+        with Image.open(self.path) as im:
+            if im.format != 'TIFF':
+                raise ValueError('È richiesto un TIFF classico a 16 bit.')
+            layout = self._layout = _tiff_layout(self.path, im)
+        self.size = (layout.h, layout.w) if layout.orient >= 5 else (layout.w, layout.h)
+
+    def read(self, y0, y1):
+        """Return [y0, y1) as normalized, contiguous float32 RGB, as in load_frame."""
+        y0, y1 = operator.index(y0), operator.index(y1)
+        w, h = self.size
+        if not 0 <= y0 < y1 <= h:
+            raise ValueError('Intervallo di righe TIFF non valido.')
+        count = y1 - y0
+        layout = self._layout
+        if layout.orient in (3, 4, 7, 8):
+            y0, y1 = h - y1, h - y0
+        with open(self.path, 'rb') as f:
+            if layout.orient >= 5:
+                # A rotated image row is a stored column. Read just these
+                # columns, not every full-width scanline for each request.
+                raw = _tiff_region(f, layout, 0, layout.h, y0, y1)
+            else:
+                raw = _tiff_region(f, layout, y0, y1)
+        values = np.empty((count, w, 3), dtype=np.float32)
+        values[:] = _orient(raw, layout.orient)
+        del raw
+        if layout.photo == 0:
+            np.subtract(65535., values, out=values)
+        values /= 65535.
+        if layout.family == 'Display P3':
+            values = _p3_to_srgb(values)
+        return values
+
+
+class _RowPNG:
+    """One encoder, with one scanline of additional storage."""
+
+    def __init__(self, stream, width, height, bits):
+        if bits not in (8, 16):
+            raise ValueError('PNG RGB a 8 o 16 bit richiesto.')
+        self.stream, self.width, self.remaining = stream, width, height
+        self.bits = bits
+        self.compressor = zlib.compressobj(5)
+        stream.write(b'\x89PNG\r\n\x1a\n')
+        self.chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, bits, 2, 0, 0, 0))
+        self.chunk(b'sRGB', b'\x00')
+
+    def chunk(self, tag, data):
+        self.stream.write(struct.pack('>I', len(data)))
+        self.stream.write(tag)
+        self.stream.write(data)
+        self.stream.write(struct.pack('>I', zlib.crc32(data, zlib.crc32(tag)) & 0xffffffff))
+
+    def append(self, block):
+        values = _check_product_rgb(block)
+        if values.shape[1] != self.width or len(values) > self.remaining:
+            raise ValueError('Dimensioni PNG incoerenti.')
+        direct = self.bits == 8 and values.dtype == np.uint8
+        if not direct and values.dtype.kind != 'f':
+            raise ValueError('Campioni PNG non validi.')
+        self.remaining -= len(values)
+        maximum, dtype = (65535, '>u2') if self.bits == 16 else (255, 'u1')
+        for row in values:
+            if not direct:
+                row = np.rint(np.clip(row, 0, 1) * maximum).astype(dtype)
+            # PNG Sub operates on bytes, one channel-byte per previous pixel.
+            line = np.ascontiguousarray(row).view(np.uint8).reshape(self.width, -1)
+            delta = line.copy()
+            delta[1:] -= line[:-1]
+            payload = self.compressor.compress(b'\x01' + delta.tobytes())
+            if payload:
+                self.chunk(b'IDAT', payload)
+
+    def finish(self):
+        if self.remaining:
+            raise ValueError('PNG incompleto.')
+        self.chunk(b'IDAT', self.compressor.flush())
+        self.chunk(b'IEND', b'')
+
+
+def write_set(targets, size, blocks):
+    """Stream {name: RGB rows} blocks once to {name: (path, bit depth)}.
+
+    Floating-point rows are normalized. For RGB8, uint8 rows are preserved
+    exactly. No file is published until the whole batch has encoded and closed.
+    Each completed product replaces its destination atomically.
+    """
+    width, height = map(operator.index, size)
+    if min(width, height) < 1 or not targets:
+        raise ValueError('Dimensioni PNG incoerenti.')
+    pending, encoders = {}, {}
+    try:
+        with ExitStack() as stack:
+            for name, (path, bits) in targets.items():
+                target = os.path.abspath(os.fspath(path))
+                if target in pending:
+                    raise ValueError('Destinazione PNG duplicata.')
+                stream = stack.enter_context(tempfile.NamedTemporaryFile(
+                    dir=os.path.dirname(target), delete=False))
+                pending[target] = stream.name
+                encoders[name] = _RowPNG(stream, width, height, bits)
+            for group in blocks:
+                if group.keys() != encoders.keys():
+                    raise ValueError('Prodotti PNG incompleti.')
+                for name, encoder in encoders.items():
+                    encoder.append(group[name])
+                del group
+            for encoder in encoders.values():
+                encoder.finish()
+        for target, staging in pending.items():
+            os.replace(staging, target)
+    finally:
+        for staging in pending.values():
+            if os.path.exists(staging):
+                os.remove(staging)
+
+
+def write_rows(path, size, bits, blocks):
+    """Write a single PNG from an iterable of native RGB bands."""
+    write_set({'png': (path, bits)}, size, ({'png': rows} for rows in blocks))
+
+
 # ===== cielo.formats.png =====
 """PNG a 8 e 16 bit."""
 
@@ -8391,6 +8984,117 @@ def save_png16(rgb, path):
     _atomic_stream(path, encode)
 
 
+# ===== cielo.resolution =====
+"""Keep a private original for one session and stream native TIFF exports."""
+from pathlib import Path
+import shutil
+import struct
+import tempfile
+
+import numpy as np
+
+
+
+def native_tiff_size(info):
+    size = tuple(info.get('original_size') or ())
+    if (info.get('format') == 'TIFF' and info.get('bits') == 16 and len(size)==2
+            and size != tuple(info.get('working_size') or size)):
+        return size
+    return None
+
+
+def retain_tiff(path, workdir, info):
+    """The picker may revoke access. Copy bytes, never a reference to its URL."""
+    if not native_tiff_size(info):
+        return None
+    target = Path(workdir) / 'original.tif'
+    try:
+        with tempfile.TemporaryDirectory(dir=str(workdir)) as folder:
+            copy = Path(folder)/'stack.tif'
+            shutil.copyfile(path, copy)
+            if copy.stat().st_size != Path(path).stat().st_size:
+                raise OSError('TIFF incompleto.')
+            copy.replace(target)
+    except OSError as exc:
+        raise OSError('Impossibile conservare il TIFF originale. Verifica lo spazio libero.') from exc
+    return target
+
+
+def _native_noise(reader):
+    """Robust ADU estimate from a few short bands across the original field."""
+    _, h = reader.size
+    sigmas = []
+    for y in np.linspace(0, h-4, 9, dtype=int):
+        light = _native_luma(reader.read(int(y), int(y)+4))*65535.
+        diff = light[1:]-light[:-1]
+        sigmas.append(float(np.median(np.abs(diff-np.median(diff))))*1.04836)
+    return max(.5,float(np.median(sigmas)))
+
+
+def prepare_native_export(path, rgb, info, options, outputs, staging, render, progress):
+    """Evaluate native fine scales once for all products; keep solver and views untouched."""
+    size = native_tiff_size(info)
+    if not size or not path or not Path(path).is_file():
+        raise ValueError('TIFF originale non disponibile. Riapri il file.')
+    reader = TiffRows(path)
+    if reader.size != size or tuple(info['working_size']) != rgb.shape[1::-1]:
+        raise ValueError('TIFF originale non disponibile. Riapri il file.')
+    w,h = size
+    guide = staging / 'sviluppo_16bit.png'
+    if guide.is_file():
+        with guide.open('rb') as f:
+            spec = struct.unpack('>IIBBBBB', f.read(29)[16:29])
+        if spec[:4] != (*rgb.shape[1::-1],16,2):
+            raise ValueError('Dimensioni PNG incoerenti.')
+        developed = _read_png16(guide,spec)
+        guide.unlink()
+    elif outputs['png16']:
+        raise ValueError('PNG 16 bit incompleto.')
+    else:
+        developed = np.asarray(render[0])
+    engine = NativeDetail(rgb,developed,np.asarray(render[2]),size,info['linear'],options,_native_noise(reader))
+    targets = {'final':(staging/'native_finale.png',8)}
+    if outputs['layers']:
+        targets.update(base=(staging/'native_senza_stelle.png',8),stars=(staging/'native_stelle_ridotte.png',8))
+    if outputs['png16']:
+        targets['deep'] = (guide,16)
+
+    def update(percent):
+        progress('Sviluppo TIFF · {} × {} px · {}%'.format(w,h,percent))
+
+    def strips():
+        # Bound allocations even for wide mosaics. All profiles use the
+        # same absolute coordinates, including the last partial band.
+        step = max(1, min(256, 196608//w))
+        checkpoint = getattr(progress,'checkpoint',None)
+        sent = -1
+        for top in range(0,h,step):
+            if callable(checkpoint):
+                checkpoint()
+            pct = (20*top//h)*5
+            if pct!=sent:
+                update(pct)
+                sent = pct
+            end = min(top+step,h)
+            start = max(0,top-engine.halo)
+            block = reader.read(start,min(h,end+engine.halo))
+            total, diffuse = engine.strip(block,start,top,end)
+            final = np.rint(total*255.).astype('uint8')
+            group = {'final':final}
+            if 'base' in targets:
+                base = np.minimum(final,np.rint(diffuse*255.).astype('uint8'))
+                group.update(base=base, stars=final-base)
+            if 'deep' in targets:
+                group['deep'] = total
+            yield group
+            del group, total, diffuse, block, final
+
+    write_set(targets,size,strips())
+    update(100)
+    render[-1].update(native_export=True, export_size=size, detail_method='guided-native-tiff-v2',
+                      native_noise_adu=engine.sigma, reference_size=rgb.shape[1::-1])
+
+
 # ===== cielo.formats.products =====
 """Anteprime, PNG di sessione e rapporti JSON."""
 
@@ -8441,6 +9145,17 @@ def preview_bytes(image):
 """English display text for shared Skycrome metadata, controls and notifications."""
 
 ENGINE_EN = {
+    'Intervallo di righe TIFF non valido.': 'Invalid TIFF row range.',
+    'PNG RGB a 8 o 16 bit richiesto.': 'An 8-bit or 16-bit RGB PNG is required.',
+    'Campioni PNG non validi.': 'Invalid PNG samples.',
+    'Destinazione PNG duplicata.': 'Duplicate PNG destination.',
+    'Prodotti PNG incompleti.': 'Incomplete PNG outputs.',
+    'TIFF originale non disponibile. Riapri il file.': 'Original TIFF unavailable. Reopen the file.',
+    'Risoluzione originale non disponibile per questa immagine.': 'Original resolution unavailable for this image.',
+    'Esportazione TIFF': 'TIFF export',
+    'Sviluppo TIFF · {w} × {h} px · {pct}%': 'Rendering TIFF · {w} × {h} px · {pct}%',
+    'Spazio insufficiente per conservare il TIFF originale.': 'Not enough space to keep the original TIFF.',
+    'Impossibile conservare il TIFF originale. Verifica lo spazio libero.': 'Cannot retain the original TIFF. Check available storage.',
     # Profile and module names remain stable keys in recipes.
     'Campo automatico': 'Auto field',
     'Campo automatico · {target}': 'Auto field · {target}',
@@ -8919,6 +9634,10 @@ CLASSIC_EN = {
     'Toni · ': 'Tone · ',
     'Salva in Foto': 'Save to Photos',
     'Salva in File': 'Save to Files',
+    'Salva in Foto e in archivio': 'Save to Photos and archive',
+    'Salva in File e in archivio': 'Save to Files and archive',
+    'File ha confermato {} di {} prodotti.': 'Files confirmed {} of {} outputs.',
+    'Riprova o scegli un’altra destinazione.': 'Try again or choose another destination.',
     'Anteprima finale': 'Final preview',
     'Confronta prima e dopo': 'Compare before and after',
     'Esamina i livelli': 'Inspect layers',
@@ -9209,6 +9928,7 @@ WEB_EN = {
     'Apertura…': 'Opening…',
     'Se il selettore si è chiuso, tocca Annulla.': 'If the picker has closed, tap Cancel.',
     'Annulla apertura': 'Cancel opening',
+    'Annulla esportazione': 'Cancel export',
     'Annulla': 'Cancel',
     'Livelli foto': 'Layers',
     'Finale': 'Final',
@@ -9264,7 +9984,7 @@ WEB_EN = {
     'Esame della foto': 'Inspect the photo',
     'Pizzica o tocca due volte per ingrandire. Usa il confronto e trascina il divisore. Tocca il livello desiderato per isolare stelle e nebulosità. La mappa è disponibile se il campo è risolto.': 'Pinch or double-tap to zoom. Turn on comparison and drag the divider. Select a layer to isolate the stars or the nebulosity. The map is available once the field is solved.',
     'Archivio locale': 'Local archive',
-    'Esporta prima di cambiare immagine per conservare le modifiche. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.': 'Export before switching images to keep your edits. Your presets are available in future sessions. Tap the status bar to open the log.',
+    'Esporta prima di cambiare immagine. Attiva «Conserva una copia in archivio» per ritrovare i file e il rapporto in Skycrome. I preset restano disponibili anche nelle sessioni successive. Il diario si apre dalla barra di stato.': 'Export before switching images. Turn on “Keep a copy in the archive” to reopen your files and report in Skycrome. Your presets are available in future sessions. Tap the status bar to open the log.',
     'Torna alla foto': 'Back to photo',
     'Selettore non disponibile. Prova un altro metodo di apertura.': 'Picker unavailable. Try another way to open the photo.',
     '2048 px · Più dettaglio': '2048 px · More detail',
@@ -9275,12 +9995,12 @@ WEB_EN = {
     'TIFF, FITS, PNG, JPEG, WebP e formati supportati': 'TIFF, FITS, PNG, JPEG, WebP and other supported formats',
     'Foto': 'Photos',
     'Scegli dalla libreria fotografica': 'Choose from your photo library',
-    'Lato massimo della prossima foto': 'Maximum long edge for the next photo',
+    'Lato massimo dell’anteprima di lavoro': 'Maximum long edge for the working preview',
     'Per i TIFF e i FITS usa File. Cambiando foto perderai le regolazioni non esportate.': 'Use Files for TIFF and FITS. Export any edits you want to keep before switching photos.',
     'Esempio incluso': 'Included demo',
     'NGC 2174 · Testa di Scimmia': 'NGC 2174 · Monkey Head',
     'Archivio': 'Archive',
-    'Risultati già esportati': 'Previous exports',
+    'Risultati salvati in Skycrome': 'Results saved in Skycrome',
     'Altri metodi di apertura': 'Other ways to open a photo',
     'Foto con Pythonista': 'Photos via Pythonista',
     'Usa se la libreria di sistema non risponde': 'Use this if the system photo library stops responding',
@@ -9332,21 +10052,30 @@ WEB_EN = {
     'Chiave API': 'API key',
     'Invia coordinate ed esporta': 'Send coordinates and export',
     'Servono la chiave e il consenso.': 'Enter your API key and give consent to continue.',
-    'PNG finale e rapporto': 'Final PNG and report',
+    'PNG finale': 'Final PNG',
+    'TIFF originale': 'Original TIFF',
+    'Risoluzione del TIFF originale': 'Original TIFF resolution',
+    'La scelta vale per i PNG finali e i livelli. Mappe e confronto usano l’anteprima.': 'This applies to final PNGs and layers. Maps and comparisons use the preview.',
+    'File aggiuntivi': 'Additional files',
+    'Conserva una copia in archivio': 'Keep a copy in the archive',
+    'Prepara download': 'Prepare downloads',
+    'Scegli singoli file': 'Choose individual files',
+    'Include il rapporto JSON': 'Includes the JSON report',
+    'File temporanei. Salva quelli che vuoi conservare prima di chiudere.': 'Temporary files. Save any you want to keep before closing.',
     'Lo sviluppo verrà completato prima del salvataggio.': 'Processing will finish before the image is saved.',
-    'Il risultato verrà conservato nell’archivio locale.': 'The result will be saved in the local archive.',
     'Salva in archivio': 'Save to archive',
     'Mappa online facoltativa': 'Optional online map',
     'Richiede una chiave Astrometry.net': 'Requires an Astrometry.net API key',
     'Seleziona almeno un file.': 'Select at least one file.',
     'Attendi il completamento.': 'Wait for the current operation to finish.',
     'Esportazione completata': 'Export complete',
+    'Esportazione completata e salvata in archivio': 'Export complete. A copy was saved in the archive.',
     'File esportati': 'Exported files',
     'Salva in File': 'Save to Files',
     'Salva PNG in Foto': 'Save PNG to Photos',
     'Condividi': 'Share',
     'Torna all’archivio': 'Back to archive',
-    'Qui troverai le tue esportazioni.': 'Your exports will appear here.',
+    'Qui troverai le copie salvate in archivio.': 'Your archived copies will appear here.',
     'Diagnostica': 'Diagnostics',
     'Sviluppi completati {completed} · Superati {discarded}': 'Completed renders {completed} · Superseded {discarded}',
     'Riprova sviluppo': 'Retry processing',
@@ -9355,7 +10084,6 @@ WEB_EN = {
     'Diario copiato': 'Log copied',
     'Salva diario in File': 'Save log to Files',
     'Scarica diario': 'Download log',
-    'Riapri i file esportati': 'Reopen exported files',
     'Disattiva modalità notte': 'Turn off night mode',
     'Modalità notte': 'Night mode',
     'Filtro rosso solo sullo schermo': 'Red filter for the display only',
@@ -9602,6 +10330,11 @@ MOBILE_EN = {
         'Astrometry.net did not return a map. Check your API key and connection.',
     'Risorse temporanee rilasciate': 'Temporary resources released',
     'Apertura della destinazione…': 'Opening destination…',
+    'Preparazione dei file…': 'Preparing files…',
+    'File pronti': 'Files ready',
+    'Foto · invio dei PNG…': 'Saving PNGs to Photos…',
+    'Foto non ha ancora confermato il salvataggio. Controlla la galleria prima di riprovare.':
+        'Photos has not yet confirmed the save. Check your library before trying again.',
     'Operazione completata': 'Operation complete',
     'File ricevuto dalla pagina · decodifica…': 'File received · decoding…',
     'Sviluppo automatico…': 'Applying automatic adjustments…',
@@ -9804,214 +10537,6 @@ def tr(message, language=None, _depth=0):
                         values[key] = tr(values[key], code, _depth+1)
                 return _I18N_FIELD.sub(lambda m: values[m[1]], target)
     return message
-
-
-# ===== cielo.formats.color =====
-"""Orientamento EXIF, profili e conversione dei colori."""
-
-import numpy as np
-
-
-def _orient(data, orientation):
-    if orientation == 2:
-        return data[:, ::-1]
-    if orientation == 3:
-        return data[::-1, ::-1]
-    if orientation == 4:
-        return data[::-1]
-    if orientation == 5:
-        return data.swapaxes(0, 1)
-    if orientation == 6:
-        return np.rot90(data, -1)
-    if orientation == 7:
-        return data.swapaxes(0, 1)[::-1, ::-1]
-    if orientation == 8:
-        return np.rot90(data, 1)
-    return data
-
-
-def _p3_to_srgb(rgb):
-    # Both Display P3 and sRGB use the same transfer curve and D65 white.
-    a = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    transform = np.array([[1.22494, -0.22494, 0.0],
-                          [-0.04206, 1.04206, 0.0],
-                          [-0.01964, -0.07864, 1.09828]], np.float32)
-    a = np.clip(a @ transform.T, 0.0, 1.0)
-    return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1.0 / 2.4) - 0.055)
-
-
-def _profile_family(profile):
-    if not profile:
-        return 'nessuno'
-    flattened = profile.replace(b'\x00', b'').lower()
-    if b'display p3' in flattened:
-        return 'Display P3'
-    if b'srgb' in flattened:
-        return 'sRGB'
-    return 'altro ICC'
-
-
-# ===== cielo.formats.tiff =====
-"""Stack TIFF16 e scrittura del prodotto RGB16."""
-
-import os
-import struct
-
-from PIL import Image
-import numpy as np
-
-
-
-def _tiff_rgb16(path, max_side, info, im):
-    """Read an uncompressed, unsigned 16-bit TIFF in bounded row blocks.
-    Pillow supplies metadata only. Never call convert('RGB') on RGB16.
-    Area averages preserve low signals without negative lobes near stars.
-    """
-    tags = im.tag_v2
-
-    def numbers(tag, default=()):
-        value = tags.get(tag, default)
-        return tuple(int(k) for k in np.atleast_1d(value))
-
-    # Stored dimensions precede any orientation applied by Pillow.
-    w, h = int(tags[256]), int(tags[257])
-    if max(w, h) > 24000 or w * h > 70000000:
-        raise ValueError('TIFF troppo grande per questo flusso su iPhone.')
-    dw, dh = _dimensions(w, h, max_side)
-    channels = int(tags.get(277, 1))
-    photo = int(tags.get(262, -1))
-    orient = int(tags.get(274, 1))
-    if tags.get(259, 1) != 1 or 324 in tags or tags.get(284, 1) != 1:
-        raise ValueError('Esporta un TIFF 16 bit non compresso, a strisce, con canali intercalati.')
-    if ((channels, photo) not in ((1, 0), (1, 1), (3, 2)) or
-            numbers(258) != (16,) * channels or
-            numbers(339, 1) not in ((1,), (1,) * channels) or
-            tags.get(266, 1) != 1 or tags.get(317, 1) != 1 or
-            orient not in range(1, 9)):
-        raise ValueError('Serve un TIFF RGB o grigio a 16 bit interi senza segno, senza canale alfa.')
-    family = _profile_family(im.info.get('icc_profile'))
-    if family == 'altro ICC':
-        raise ValueError('Profilo ICC del TIFF sconosciuto. Esporta in sRGB o usa uno stack FITS.')
-    rows = int(tags.get(278, h))
-    offsets, counts = numbers(273), numbers(279)
-    stride = 2 * channels * w
-    if rows < 1 or len(offsets) != (h + rows - 1) // rows or len(counts) != len(offsets):
-        raise ValueError('Tabella delle strisce TIFF incompleta.')
-    length = os.path.getsize(path)
-    for i, (start, count) in enumerate(zip(offsets, counts)):
-        if start < 8 or count != min(rows, h - i * rows) * stride or start + count > length:
-            raise ValueError('Striscia TIFF troncata o dimensioni incoerenti.')
-    end = 0
-    for start, count in sorted(zip(offsets, counts)):
-        if start < end:
-            raise ValueError('Strisce TIFF sovrapposte.')
-        end = start + count
-
-    def area(a, edges, fractions, scale):
-        # Integrate along axis 1 at fractional pixel boundaries. Never
-        # quantize the horizontal pass before applying the vertical one.
-        total = np.empty((len(a), a.shape[1] + 1), np.float64)
-        total[:, 0] = 0
-        np.cumsum(a, axis=1, dtype=np.float64, out=total[:, 1:])
-        at = total[:, edges]
-        at += a[:, np.minimum(edges, a.shape[1] - 1)] * fractions
-        return np.diff(at, axis=1) * scale
-
-    xe, xr = np.divmod(np.arange(dw + 1, dtype=np.int64) * w, dw)
-    ye, yr = np.divmod(np.arange(dh + 1, dtype=np.int64) * h, dh)
-    dest = np.empty((dh, dw, 3), np.float32)
-    # Each block covers complete output rows, including fractional edge
-    # pixels shared with the next block. Never allocate a full source plane.
-    step = max(1, 196608 * dh // (h * w))
-    with open(path, 'rb') as f:
-        dtype = {b'II*\0': '<u2', b'MM\0*': '>u2'}.get(f.read(4))
-        if not dtype:
-            raise ValueError('È richiesto un TIFF classico a 16 bit.')
-        for j in range(0, dh, step):
-            k = min(j + step, dh)
-            top, bottom = int(ye[j]), int(ye[k]) + int(yr[k] != 0)
-            raw = np.empty((bottom - top, w, channels), dtype=dtype)
-            line = top
-            while line < bottom:
-                index, offset = divmod(line, rows)
-                take = min(bottom - line, rows - offset)
-                f.seek(offsets[index] + offset * stride)
-                target = raw[line - top:line - top + take].view(np.uint8)
-                if f.readinto(target) != take * stride:
-                    raise ValueError('Lettura del TIFF incompleta.')
-                line += take
-            for c in range(channels):
-                band = raw[..., c]
-                if dw != w:
-                    band = area(band, xe, xr / dw, dw / w)
-                if dh != h:
-                    band = area(band.T, ye[j:k+1] - top, yr[j:k+1] / dh, dh / h).T
-                dest[j:k, :, c] = band
-
-    if channels == 1:
-        if photo == 0:
-            dest[..., 0] = 65535 - dest[..., 0]
-        dest[..., 1:] = dest[..., :1]
-    dest /= 65535.0
-    if family == 'Display P3':
-        dest = _p3_to_srgb(dest)
-        family = 'Display P3 → sRGB'
-    rgb = np.ascontiguousarray(_orient(dest, orient), dtype=np.float32)
-    info.update(format='TIFF', bits=16, input_profile=family,
-                camera_make=str(tags.get(271, '')), camera_model=str(tags.get(272, '')),
-                original_size=(h, w) if orient >= 5 else (w, h),
-                working_size=(rgb.shape[1], rgb.shape[0]))
-    return rgb, info
-
-
-def _load_tiff_mode(path,max_side,info,im,tiff_mode):
-    rgb,info=_tiff_rgb16(path,max_side,info,im)
-    # TIFF has no universal flag for a linear astronomical stack.
-    # Combine provenance and low code values, and allow explicit override.
-    med=float(np.median(rgb[::5,::5]))
-    info['tiff_channels']=int(im.tag_v2.get(277,1))
-    camera=info.get('camera_make','').strip().upper()
-    automatic=(camera=='VAONIS' and med<.04 and info['input_profile']=='nessuno')
-    linear=automatic if tiff_mode=='auto' else tiff_mode=='linear'
-    info.update(linear=linear, tiff_mode='linear' if linear else 'developed',
-                tiff_auto_selected=tiff_mode=='auto', tiff_median_adu=med*65535)
-    return rgb,info
-
-
-class NativeTiffError(ValueError):
-    """The input is outside the native TIFF workflow."""
-
-
-def load_native_tiff(path):
-    """Decode without the interactive size limit. Accept up to 32 MP."""
-    with Image.open(path) as im:
-        if im.format!='TIFF' or im.width*im.height>32000000:
-            raise NativeTiffError('Richiesto uno stack TIFF lineare entro 32 megapixel.')
-        return _load_tiff_mode(path,max(im.size),{'warnings':[]},im,'linear')
-
-
-def save_tiff16(rgb, path):
-    """TIFF RGB a 16 bit senza perdita, righe dall'alto verso il basso."""
-    try:
-        from PIL import ImageCms
-        profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
-    except (ImportError, OSError):
-        profile=b''
-    h,w=rgb.shape[:2]
-    n=11+bool(profile)
-    ext=8+2+12*n+4
-    first=ext+6+len(profile)
-    entries=[(256,4,1,w),(257,4,1,h),(258,3,3,ext),(259,3,1,1),
-             (262,3,1,2),(273,4,1,first),(274,3,1,1),(277,3,1,3),
-             (278,4,1,h),(279,4,1,6*w*h),(284,3,1,1)]
-    if profile: entries.append((34675,7,len(profile),ext+6))
-    with open(path,'xb') as f:
-        f.write(struct.pack('<2sHIH',b'II',42,8,len(entries)))
-        for row in entries:f.write(struct.pack('<HHII',*row))
-        f.write(struct.pack('<I3H',0,16,16,16)+profile)
-        for k in range(0,h,192):
-            values=np.clip(rgb[k:k+192],0.,1.)
-            f.write(np.rint(values*65535.).astype('<u2').tobytes())
 
 
 # ===== cielo.algorithms.background =====
@@ -14104,7 +14629,8 @@ def _process_tiff_mosaic(rgb, info, opts, progress, display_sink=None, plate=Non
 
 def publish_session(root, staging, stem, profile, mode, module, info, options,
                     outputs, plate, final, starless, stars, report):
-    """Commit a complete local session after review, without opening any UI."""
+    """Publish an archive, or just prepare files in disposable staging if root is None."""
+    from contextlib import nullcontext
     from datetime import datetime
     from pathlib import Path
     import re
@@ -14113,22 +14639,37 @@ def publish_session(root, staging, stem, profile, mode, module, info, options,
     stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     stem = re.sub(r'[^\w-]+', '_', stem)[:45].strip('_') or 'Foto'
     prefix = stem + '_' + stamp
-    job = root / (stamp + '_' + stem)
-    root.mkdir(parents=True, exist_ok=True)
-    # Publish all requested files as one session after the review has been accepted.
-    with tempfile.TemporaryDirectory(dir=str(root), prefix='.in_scrittura_') as scratch_job:
-        ready = Path(scratch_job) / 'sessione'
-        ready.mkdir()
+    direct = root is None
+    if direct:
+        job = Path(staging)
+        work = nullcontext()
+    else:
+        job = root / (stamp + '_' + stem)
+        root.mkdir(parents=True, exist_ok=True)
+        work = tempfile.TemporaryDirectory(dir=str(root), prefix='.in_scrittura_')
+    with work as scratch_job:
+        ready = job if direct else Path(scratch_job) / 'sessione'
+        ready.mkdir(exist_ok=direct)
         paths = []
 
         def add_png(suffix, image):
             name = prefix + suffix + '.png'
-            save_session_image(image, ready / name)
+            # The native renderer has already encoded the large products in
+            # strips. Keep the astrometry map on the grid used by the solver.
+            if report.get('native_export') and suffix in ('_finale','_senza_stelle','_stelle_ridotte'):
+                src = staging / ('native' + suffix + '.png')
+                if direct:
+                    src.replace(ready / name)
+                else:
+                    shutil.copyfile(src, ready / name)
+            else:
+                save_session_image(image, ready / name)
             paths.append(job / name)
 
         add_png('_finale', final)
         if plate is not None:
-            save_report(ready / 'astrometria_locale.json',plate)
+            if not direct:
+                save_report(ready / 'astrometria_locale.json',plate)
             if outputs['solve'] and plate.get('status')=='solved':
                 add_png('_mappa',_nova_draw_map(final,plate))
         if outputs['layers']:
@@ -14141,12 +14682,18 @@ def publish_session(root, staging, stem, profile, mode, module, info, options,
         for key, temporary_name, suffix in extras:
             if outputs[key]:
                 name = prefix + suffix
-                shutil.copyfile(str(staging / temporary_name), str(ready / name))
+                if direct:
+                    # The caller owns a private disposable draft. No second
+                    # on-disk copy of a FITS master or 16-bit PNG is needed.
+                    (staging / temporary_name).rename(ready / name)
+                else:
+                    shutil.copyfile(str(staging / temporary_name), str(ready / name))
                 paths.append(job / name)
-        save_report(ready / 'elaborazione.json',
-                    {'profilo': profile, 'modalita_iniziale': mode, 'modulo': module,
-                     'input': info, 'opzioni': options, 'uscite': outputs, 'risultati': report})
-        ready.rename(job)
+        if not direct:
+            save_report(ready / 'elaborazione.json',
+                        {'profilo': profile, 'modalita_iniziale': mode, 'modulo': module,
+                         'input': info, 'opzioni': options, 'uscite': outputs, 'risultati': report})
+            ready.rename(job)
     return job, paths, prefix
 
 
@@ -15595,29 +16142,39 @@ def _ios_load_sized(source, workdir, max_side):
     import os
     from pathlib import Path
 
+    # Keep the actual decoded path, including .img for a Photos asset with an
+    # unknown UTI. Do not fetch a different, unedited version from Photos.
+    selected = None
+
+    def read(path, directory, side=2048):
+        nonlocal selected
+        selected = path
+        if side == 2048:
+            return _ios_read_frame(path, directory)
+        return _ios_read_sized(path, directory, side)
+
     if source == 'File':
         import dialogs
         path = _ios_present('Selettore File', dialogs.pick_document, types=['public.data'])
         if not path:
             raise _IOSCancelled()
         path = Path(os.fsdecode(path))
-        if max_side == 2048:
-            rgb, info = _ios_read_frame(path, workdir)
-        else:
-            rgb, info = _ios_read_sized(path, workdir, max_side)
-        return rgb, info, path.stem
-
-    import photos
-    asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
-    if asset is None:
-        raise _IOSCancelled()
-    if asset.media_type != 'image':
-        raise ValueError(tr('Seleziona una fotografia statica.'))
-    if max_side == 2048:
-        rgb, info = load_photo_asset(asset, workdir, _ios_read_frame)
+        rgb, info = read(path, workdir, max_side)
+        stem = path.stem
     else:
-        rgb, info = load_photo_asset(asset, workdir, _ios_read_sized, max_side=max_side)
-    return rgb, info, 'Foto'
+        import photos
+        asset = _ios_present('Selettore Foto', photos.pick_asset, title=tr('Scegli la foto astronomica'))
+        if asset is None:
+            raise _IOSCancelled()
+        if asset.media_type != 'image':
+            raise ValueError(tr('Seleziona una fotografia statica.'))
+        rgb, info = load_photo_asset(asset, workdir, read, max_side=max_side)
+        stem = 'Foto'
+    if native_tiff_size(info):
+        # Retain before any further panels. A copy failure is an input error,
+        # never a reason to retry the Photos decoder at lower precision.
+        retain_tiff(selected, workdir, info)
+    return rgb, info, stem
 
 
 def _ios_high_depth(info):
@@ -16051,10 +16608,58 @@ def _ios_files_picker(paths):
         release()
 
 
+def _ios_save_pngs(paths):
+    """Submit one PhotoKit transaction and return the confirmed prefix length."""
+    import photos  # Load the Photos framework in Pythonista's classic launcher.
+    from ctypes import c_void_p
+    from objc_util import ObjCBlock, ObjCClass
+
+    if ObjCClass('NSThread').isMainThread():
+        raise RuntimeError(tr('Avvia lo script con ▶ nell’editor di Pythonista.'))
+    library = ObjCClass('PHPhotoLibrary')
+    # PHAccessLevelAddOnly = 1. Never ask for read access to verify a write.
+    status = library.authorizationStatusForAccessLevel_(1)
+    if status in (1, 2):  # restricted, denied
+        raise PermissionError(tr('Foto non ha confermato il salvataggio.'))
+    if status == 0:
+        # iOS may prompt during the transaction. An app lacking the privacy
+        # usage string can be terminated by iOS instead of returning an error.
+        bundle = ObjCClass('NSBundle').mainBundle()
+        if not bundle.objectForInfoDictionaryKey_('NSPhotoLibraryAddUsageDescription'):
+            raise PermissionError(tr('Foto non ha confermato il salvataggio.'))
+    nsurl = ObjCClass('NSURL')
+    urls = [nsurl.fileURLWithPath_(str(path.absolute())) for path in paths]
+    request = ObjCClass('PHAssetChangeRequest')
+    submitted = 0
+
+    def changes(_block):
+        nonlocal submitted
+        try:
+            for url in urls:
+                if request.creationRequestForAssetFromImageAtFileURL_(url) is None:
+                    break
+                submitted += 1
+        except BaseException:
+            # Never unwind a Python exception through an Objective-C callback.
+            return
+
+    # Keep the URLs and block alive until PhotoKit is finished. No
+    # asynchronous completion calls back into a released Pythonista session.
+    block = ObjCBlock(changes, restype=None, argtypes=[c_void_p])
+    committed = library.sharedPhotoLibrary().performChangesAndWait_error_(block, None)
+    if not committed or not submitted:
+        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+    return submitted
+
+
 def _ios_export(paths, destination=None):
+    """Compatibility entry point for transfers from an existing archive."""
+    return _ios_transfer(paths, destination, archived=True)
+
+
+def _ios_transfer(paths, destination, *, archived):
     """Esporta i PNG in Foto o File e instrada i master FITS al selettore File."""
     import console
-    import photos
 
     pending = list(paths)
     album_complete = False
@@ -16066,7 +16671,9 @@ def _ios_export(paths, destination=None):
             choices = ['File']
             if pngs:
                 choices += ['Foto', 'Anteprima']
-            destination = _ios_choice('Dove salvo i prodotti?', choices + ['Conserva solo in Pythonista'])
+            if archived:
+                choices.append('Conserva solo in Pythonista')
+            destination = _ios_choice('Dove salvo i prodotti?', choices)
         if destination == 'Anteprima':
             # console.quicklook() with a LIST of paths makes Pythonista quit:
             # preview the final image only, as a single path.
@@ -16079,21 +16686,24 @@ def _ios_export(paths, destination=None):
                 if count == len(pending):
                     print(tr('Esportazione in File confermata da iOS.'))
                     return 'Foto' if album_complete else 'File'
-                print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
-                      'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
+                if archived:
+                    print(tr('File ha confermato {} di {} prodotti. La sessione completa è '
+                          'nella cartella {} di Pythonista.').format(count, len(pending), app_folder().name))
+                else:
+                    print(tr('File ha confermato {} di {} prodotti.').format(count, len(pending)))
                 return 'Foto' if album_complete else None
             except Exception as error:
                 print(tr('Esportazione in File non riuscita:'), tr(str(error)))
                 _ios_present('Avviso File', console.alert, tr('File non disponibile'),
-                             tr('I prodotti restano nella cartella di lavoro. '
-                             'Puoi conservarli in Pythonista o riprovare.'), 'OK', hide_cancel_button=True)
+                             tr('Riprova o scegli un’altra destinazione.'), 'OK', hide_cancel_button=True)
         elif destination == 'Foto':
             try:
-                for path in pngs:
-                    if photos.create_image_asset(str(path)) is None:
-                        raise OSError(tr('Foto non ha confermato il salvataggio.'))
+                count = _ios_save_pngs(pngs)
+                for path in pngs[:count]:
                     print(tr('Aggiunta a Foto:'), path.name)
                     pending.remove(path)
+                if count != len(pngs):
+                    raise OSError(tr('Foto non ha confermato il salvataggio.'))
                 album_complete = True
                 if not pending:
                     return 'Foto'
@@ -16270,14 +16880,15 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
     png16_path = staging / 'sviluppo_16bit.png'
     saved_comparison = staging / 'confronto.png'
     destinations = {'Salva in Foto': 'Foto', 'Salva in File': 'File',
+                    'Salva in Foto e in archivio': 'Foto e archivio',
+                    'Salva in File e in archivio': 'File e archivio',
                     'Conserva solo in Pythonista': 'Pythonista'}
     actions = ['Anteprima finale', _IOS_FINISH, _IOS_MIX, _IOS_TONES, _IOS_ADVANCED,
                _IOS_PRESETS, 'Confronta prima e dopo', 'Esamina i livelli',
                'Regola e riprova']
     if module is None:
         actions.append('Cambia profilo')
-    actions += ['Scegli prodotti da salvare', 'Salva in Foto', 'Salva in File',
-                'Conserva solo in Pythonista']
+    actions += ['Scegli prodotti da salvare', *destinations]
     if plate and plate.get('status')=='solved':
         actions.insert(1,'Esamina la mappa locale')
     guided = 'analysis' in info
@@ -16300,7 +16911,10 @@ def _ios_review(rgb, info, staging, module, options, outputs, plate=None):
         _diary('ELABORAZIONE', json.dumps(options, sort_keys=True))
         progress = _IOSRenderProgress()
         progress.capture_raw = bool(options.get("finish"))
-        render = render_revision(rgb, info, options, outputs, staging, progress,
+        # A native TIFF export always uses the same high-precision tone guide,
+        # whether or not the user also wants a 16-bit copy in the output.
+        products = dict(outputs, png16=True) if native_tiff_size(info) else outputs
+        render = render_revision(rgb, info, options, products, staging, progress,
                                  plate=plate, processor=process_frame)
         final, report = render[0], render[-1]
         if selected_profile is not None:
@@ -16498,6 +17112,8 @@ def _ios_source_session(root, source, max_side=2048):
                 rgb, info, stem = _ios_load(source, staging)
             else:
                 rgb, info, stem = _ios_load_sized(source, staging, max_side)
+            original = native_tiff_size(info)
+            if max_side == 1280 and not original:
                 info.setdefault('warnings', []).append(
                     'Modalità leggera. Anche il risultato ha il lato lungo limitato a 1280 px.')
         except _IOSCancelled:
@@ -16511,6 +17127,8 @@ def _ios_source_session(root, source, max_side=2048):
         for warning in info.get('warnings', []):
             print(tr(warning))
         print(tr('Dimensioni di lavoro: {} × {} pixel').format(rgb.shape[1], rgb.shape[0]))
+        if original:
+            print(tr('PNG finale'), '·', '{} × {} px'.format(*original))
         if info.get('format') == 'TIFF' and _ios_high_depth(info):
             print(tr('TIFF a 16 bit. Il PNG a 16 bit è attivo. Per conservarlo scegli Salva in File.'))
         plate = try_solve_field(rgb, _ios_progress)
@@ -16534,19 +17152,25 @@ def _ios_source_session(root, source, max_side=2048):
         final, starless, stars, sources, report = render
         report['png16_requested'] = bool(outputs.get('png16'))
         profile = report.get('selected_profile', profile)
+        if original:
+            prepare_native_export(staging / 'original.tif', rgb, info, options,
+                                  outputs, draft, render, _ios_progress)
         del rgb, render
-        job, paths, prefix = publish_session(root, draft, stem, profile, mode, module, info,
+        archived = destination not in ('File', 'Foto')
+        destination = destination.removesuffix(' e archivio')
+        job, paths, prefix = publish_session(root if archived else None, draft, stem, profile, mode, module, info,
                                      options, outputs, plate, final, starless, stars, report)
         del starless, stars
-    print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
-    print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
-    if destination != 'Pythonista':
-        destination = _ios_export(paths, destination=destination)
-    _ios_finish_map(job, prefix, destination, outputs, plate, final, sources)
+        if archived:
+            print(tr('Cartella in Pythonista: ') + root.name + '/' + job.name)
+            print(tr('Per riesportare, avvia lo script e scegli “Riapri un risultato”.'))
+        if destination != 'Pythonista':
+            destination = _ios_transfer(paths, destination, archived=archived)
+        _ios_finish_map(job, prefix, destination, outputs, plate, final, sources, archived=archived)
     return again
 
 
-def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
+def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources, *, archived=True):
     import console
     if not outputs['solve'] or (plate and plate.get('status')=='solved'):
         return
@@ -16577,9 +17201,10 @@ def _ios_finish_map(job, prefix, destination, outputs, plate, final, sources):
         del api_key
     path = job / (prefix + '_mappa.png')
     save_session_image(annotated, path)
-    save_report(job / 'astrometria.json', calibration)
+    if archived:
+        save_report(job / 'astrometria.json', calibration)
     if destination != 'Pythonista':
-        _ios_export([path], destination=destination)
+        _ios_transfer([path], destination, archived=archived)
     else:
         print(tr('Mappa salvata nella stessa cartella in Pythonista.'))
 

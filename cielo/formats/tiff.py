@@ -1,5 +1,6 @@
 """Stack TIFF16 e scrittura del prodotto RGB16."""
 
+from collections import namedtuple
 import os
 import struct
 
@@ -10,11 +11,11 @@ from cielo.arrays import _dimensions
 from cielo.formats.color import _orient, _p3_to_srgb, _profile_family
 
 
-def _tiff_rgb16(path, max_side, info, im):
-    """Read an uncompressed, unsigned 16-bit TIFF in bounded row blocks.
-    Pillow supplies metadata only. Never call convert('RGB') on RGB16.
-    Area averages preserve low signals without negative lobes near stars.
-    """
+_TiffLayout = namedtuple('_TiffLayout', 'w h dw dh channels photo orient family rows offsets stride dtype')
+
+
+def _tiff_layout(path, im, max_side=None):
+    """Validate strip bounds once for both the interactive and native readers."""
     tags = im.tag_v2
 
     def numbers(tag, default=()):
@@ -25,7 +26,7 @@ def _tiff_rgb16(path, max_side, info, im):
     w, h = int(tags[256]), int(tags[257])
     if max(w, h) > 24000 or w * h > 70000000:
         raise ValueError('TIFF troppo grande per questo flusso su iPhone.')
-    dw, dh = _dimensions(w, h, max_side)
+    dw, dh = _dimensions(w, h, max_side if max_side is not None else max(w, h))
     channels = int(tags.get(277, 1))
     photo = int(tags.get(262, -1))
     orient = int(tags.get(274, 1))
@@ -55,6 +56,41 @@ def _tiff_rgb16(path, max_side, info, im):
             raise ValueError('Strisce TIFF sovrapposte.')
         end = start + count
 
+    with open(path, 'rb') as f:
+        dtype = {b'II*\0': '<u2', b'MM\0*': '>u2'}.get(f.read(4))
+        if not dtype:
+            raise ValueError('È richiesto un TIFF classico a 16 bit.')
+    return _TiffLayout(w, h, dw, dh, channels, photo, orient, family, rows, offsets, stride, dtype)
+
+
+def _tiff_region(f, layout, top, bottom, left=0, right=None):
+    """Read the requested stored rectangle, even across nonadjacent strips."""
+    if right is None:
+        right = layout.w
+    width = right - left
+    raw = np.empty((bottom - top, width, layout.channels), dtype=layout.dtype)
+    line = top
+    while line < bottom:
+        index, offset = divmod(line, layout.rows)
+        take = min(bottom - line, layout.rows - offset) if width == layout.w else 1
+        f.seek(layout.offsets[index] + offset * layout.stride + left * 2 * layout.channels)
+        target = raw[line - top:line - top + take].view(np.uint8)
+        if f.readinto(target) != target.nbytes:
+            raise ValueError('Lettura del TIFF incompleta.')
+        line += take
+    return raw
+
+
+def _tiff_rgb16(path, max_side, info, im):
+    """Read an uncompressed, unsigned 16-bit TIFF in bounded row blocks.
+    Pillow supplies metadata only. Never call convert('RGB') on RGB16.
+    Area averages preserve low signals without negative lobes near stars.
+    """
+    tags = im.tag_v2
+    layout = _tiff_layout(path, im, max_side)
+    w, h, dw, dh = layout.w, layout.h, layout.dw, layout.dh
+    channels, photo, orient, family = layout.channels, layout.photo, layout.orient, layout.family
+
     def area(a, edges, fractions, scale):
         # Integrate along axis 1 at fractional pixel boundaries. Never
         # quantize the horizontal pass before applying the vertical one.
@@ -72,22 +108,10 @@ def _tiff_rgb16(path, max_side, info, im):
     # pixels shared with the next block. Never allocate a full source plane.
     step = max(1, 196608 * dh // (h * w))
     with open(path, 'rb') as f:
-        dtype = {b'II*\0': '<u2', b'MM\0*': '>u2'}.get(f.read(4))
-        if not dtype:
-            raise ValueError('È richiesto un TIFF classico a 16 bit.')
         for j in range(0, dh, step):
             k = min(j + step, dh)
             top, bottom = int(ye[j]), int(ye[k]) + int(yr[k] != 0)
-            raw = np.empty((bottom - top, w, channels), dtype=dtype)
-            line = top
-            while line < bottom:
-                index, offset = divmod(line, rows)
-                take = min(bottom - line, rows - offset)
-                f.seek(offsets[index] + offset * stride)
-                target = raw[line - top:line - top + take].view(np.uint8)
-                if f.readinto(target) != take * stride:
-                    raise ValueError('Lettura del TIFF incompleta.')
-                line += take
+            raw = _tiff_region(f, layout, top, bottom)
             for c in range(channels):
                 band = raw[..., c]
                 if dw != w:

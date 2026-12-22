@@ -2,7 +2,7 @@
 
 ## Change the language
 
-Open **… → Language** in the editor and select **English** or **Italiano**. In the classic Pythonista script choose **Language / Lingua** on the first screen. The illustrated 3.0.1 guide shows the Italian controls. You can switch to Italian to follow a lesson and switch back without reopening your photo.
+Open **… → Language** in the editor and select **English** or **Italiano**. In the classic Pythonista script choose **Language / Lingua** on the first screen. The illustrated 3.1.3 guide shows the Italian controls. You can switch to Italian to follow a lesson and switch back without reopening your photo.
 
 Skycrome stores a short language code in `language.txt` in the local archive. Editors using the same archive share this preference. On first use the web editor reads the browser’s preferred languages and classic uses the system locale. English is the fallback. No online translation service is required.
 
@@ -12,6 +12,10 @@ Skycrome stores a short language code in `language.txt` in the local archive. Ed
 | Light → Tones → Gamma | Luce → Toni → Gamma |
 | Stars → Profile → Diameter | Stelle → Profilo → Diametro |
 | Final / Diffuse / Stars | Finale / Diffuso / Stelle |
+| Export → Original TIFF resolution | Esporta → Risoluzione del TIFF originale |
+| Export → Save to Files | Esporta → Salva in File |
+| Export → Save PNG to Photos | Esporta → Salva PNG in Foto |
+| Keep a copy in the archive | Conserva una copia in archivio |
 | Export → Save to archive | Esporta → Salva in archivio |
 
 ## Cambiare lingua

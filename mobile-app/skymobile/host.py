@@ -293,7 +293,7 @@ def _show(server):
         ui = None
     if hasattr(ui, 'WebView'):
         view = ui.WebView()
-        view.name = 'Skycrome 3.1.0'
+        view.name = 'Skycrome 3.1.3'
         view.background_color = '#090d14'
         view.load_url(server.url)
         try:
@@ -323,7 +323,7 @@ def _run(argv):
     options, _ = early.parse_known_args(argv)
     if options.lang:
         use_language(options.lang)
-    parser = argparse.ArgumentParser(description='Skycrome 3.1.0', add_help=False)
+    parser = argparse.ArgumentParser(description='Skycrome 3.1.3', add_help=False)
     flags = parser.add_argument_group(tr('Opzioni'))
     flags.add_argument('-h', '--help', action='help', help=tr('Mostra la guida ed esci'))
     flags.add_argument('--no-browser', action='store_true', help=tr('Stampa l’indirizzo senza aprire la pagina'))
