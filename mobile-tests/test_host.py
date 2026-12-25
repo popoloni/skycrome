@@ -25,7 +25,8 @@ finally:
 
 
 class _Session:
-    def __init__(self, root=None):
+    def __init__(self, root=None, *, browser_only=False):
+        self.browser_only = browser_only
         self.root = root
         self.closed = False
         self.uploaded = None
@@ -122,6 +123,20 @@ class TestHTTP(unittest.TestCase):
         self.assertEqual(int(headers.get('Content-Length')),len(data))
         self.assertEqual(self.request('media/missing')[0],404)
 
+    def test_sandboxed_file_types(self):
+        self.assertTrue(host.FORMATS <= host.MIME.keys())
+        self.assertTrue(all(Path(name).suffix in host.MIME for name in host.STATIC))
+        with patch('mimetypes.guess_type', side_effect=PermissionError('/etc/apache2/mime.types')) as guess:
+            (self.root/'demo.jpg').write_bytes(b'demo')
+            self.assertEqual(self.request('demo.jpg')[2].get_content_type(), 'image/jpeg')
+            for ext, mime in [('PNG','image/png'), ('tiff','image/tiff'), ('fits','application/fits'),
+                              ('json','application/json'), ('txt','text/plain'), ('bin','application/octet-stream')]:
+                self.session.product = self.root / ('product.' + ext)
+                self.session.product.write_bytes(b'payload')
+                code, body, headers = self.request('media/result?download=1')
+                self.assertEqual((code, body, headers.get_content_type()), (200, b'payload', mime))
+            guess.assert_not_called()
+
     def test_upload_and_cleanup(self):
         data = b'xyz'*(host.CHUNK+1)
         code,body,_ = self.request('api/upload?name=M%2033.TIFF&side=1280',data)
@@ -166,6 +181,58 @@ class TestHTTP(unittest.TestCase):
 
 
 class TestLauncher(unittest.TestCase):
+    def test_mac_detection(self):
+        for attrs, expected in [
+                ({'isiOSAppOnMac':lambda: True}, True),
+                ({'isMacCatalystApp':lambda: True}, True),
+                ({'isiOSAppOnMac':lambda: False, 'isMacCatalystApp':lambda: False}, False),
+                ({}, False)]:
+            process = SimpleNamespace(**attrs)
+            objc = SimpleNamespace(ObjCClass=lambda name:SimpleNamespace(processInfo=lambda:process))
+            with patch.dict(sys.modules, {'objc_util':objc}):
+                self.assertEqual(host._pythonista_on_mac(), expected)
+
+    def test_mac_shortcut_and_forced_launch(self):
+        # Exercise the actual HTTP server even when macOS refuses to open Safari.
+        from skymobile import native
+        original_join = threading.Thread.join
+        for detected, extra in [(True, []), (False, ['--mac']), (True, ['--no-browser'])]:
+            output, browser = StringIO(), Mock()
+            if not detected:
+                browser.get.side_effect = RuntimeError('No external browser')
+            responses = []
+            def stop(thread, timeout=None):
+                if timeout != .5:
+                    return original_join(thread, timeout)
+                target = urlsplit(output.getvalue().splitlines()[-1])
+                conn = HTTPConnection(target.netloc, timeout=3)
+                try:
+                    conn.request('GET', target.path+'api/state')
+                    responses.append(json.loads(conn.getresponse().read())['native'])
+                    conn.request('POST', target.path+'api/pick', b'{"source":"file"}',
+                                 {'Content-Type':'application/json'})
+                    responses.append(conn.getresponse().status)
+                finally:
+                    conn.close()
+                raise KeyboardInterrupt
+
+            with tempfile.TemporaryDirectory() as root, redirect_stdout(output), \
+                    patch.object(host, '_pythonista_on_mac', return_value=detected), \
+                    patch.dict(sys.modules, {'webbrowser':browser}), \
+                    patch.object(native, 'available', return_value=True) as panels, \
+                    patch.object(threading.Thread, 'join', stop), patch.object(host, '_show') as show:
+                host.run(['--root',root] + extra)
+                show.assert_not_called()
+                panels.assert_not_called()
+                self.assertEqual(responses, [False, 400])
+                if '--no-browser' in extra:
+                    browser.get.assert_not_called()
+                    self.assertEqual(len(output.getvalue().splitlines()), 1)
+                else:
+                    browser.get.assert_called_once_with('safari')
+                    if detected:
+                        browser.get.return_value.open.assert_called_once_with(output.getvalue().splitlines()[-1])
+
     def test_language_is_applied_before_help_and_is_temporary(self):
         from contextlib import redirect_stdout
         from io import StringIO
@@ -269,6 +336,7 @@ class TestLauncher(unittest.TestCase):
                 self.assertIs(sys.modules['skymobile.host'],host)
                 self.assertEqual(previous,sys.path)
                 self.assertTrue(sessions[-1].closed)
+                self.assertFalse(sessions[-1].browser_only)
         self.assertIsNot(seen[0],seen[1])
         self.assertEqual(events,['fullscreen','wait',200]*2)
         self.assertNotEqual(urls[0],urls[1])

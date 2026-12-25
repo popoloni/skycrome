@@ -86,6 +86,7 @@ cielo/ui/finish_panel.py
 cielo/ui/presets_ui.py
 cielo/ui/pythonista.py
 cielo/version.py
+mobile-app/Mac.py
 mobile-app/demo/NGC2174.png
 mobile-app/demo/diffuse.png
 mobile-app/demo/final.png

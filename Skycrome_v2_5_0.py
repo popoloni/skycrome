@@ -10316,6 +10316,9 @@ MOBILE_EN = {
     'Lingua non disponibile.': 'Language unavailable.',
     'Lingua per questa sessione': 'Language for this session',
     'Stampa l’indirizzo senza aprire la pagina': 'Print the address without opening the page',
+    'Usa Safari e i selettori del browser su Mac': 'Use Safari and browser file pickers on Mac',
+    'Lascia Pythonista in esecuzione. Se Safari non si apre, copia in Safari l’indirizzo qui sotto.':
+        'Keep Pythonista running. If Safari does not open, paste the address below into Safari.',
     'Porta locale, 0 per scelta automatica': 'Local port, 0 for automatic selection',
     'Cartella dell’archivio': 'Archive folder',
     'Porta fuori intervallo.': 'Port outside the valid range.',

@@ -3,7 +3,6 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
-import mimetypes
 import os
 from pathlib import Path
 import re
@@ -28,8 +27,14 @@ FORMATS = frozenset(('.png', '.jpeg', '.jpg', '.webp', '.heic', '.heif',
 MAX_UPLOAD = 300 * 1024 * 1024
 MAX_JSON = 1024 * 1024
 CHUNK = 128 * 1024
+# Pythonista on macOS cannot read /etc/apache2/mime.types. Never consult
+# the system MIME database, even for an unknown download extension.
 MIME = {'.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
         '.svg': 'image/svg+xml', '.webp': 'image/webp',
+        '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+        '.heic': 'image/heic', '.heif': 'image/heif',
+        '.tif': 'image/tiff', '.tiff': 'image/tiff',
+        '.json': 'application/json', '.txt': 'text/plain', '.zip': 'application/zip',
         '.fit': 'application/fits', '.fits': 'application/fits', '.fts': 'application/fits'}
 
 
@@ -121,8 +126,8 @@ class _Handler(BaseHTTPRequestHandler):
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode):
                 raise FileNotFoundError
-            mime = MIME.get(path.suffix.lower()) or mimetypes.guess_type(path.name)[0]
-            self._headers(200, info.st_size, mime or 'application/octet-stream',
+            mime = MIME.get(path.suffix.lower(), 'application/octet-stream')
+            self._headers(200, info.st_size, mime,
                           path.name if download else None)
             if self.command != 'HEAD':
                 remaining = info.st_size
@@ -286,6 +291,32 @@ def make_server(session, port=0):
     return _Server(session, port)
 
 
+def _pythonista_on_mac():
+    """An iOS app running on a Mac can still report an iOS platform."""
+    try:
+        from objc_util import ObjCClass
+        process = ObjCClass('NSProcessInfo').processInfo()
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError):
+        return False
+    for selector in ('isiOSAppOnMac', 'isMacCatalystApp'):
+        try:
+            if getattr(process, selector)():
+                return True
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            continue  # Older iOS versions do not expose both selectors.
+    return False
+
+
+def _open_safari(url):
+    # Pythonista's default browser can be another embedded WebView.
+    # A rejected handoff must leave the printed loopback address usable.
+    try:
+        import webbrowser
+        webbrowser.get('safari').open(url)
+    except Exception:
+        pass
+
+
 def _show(server):
     try:
         import ui
@@ -327,6 +358,7 @@ def _run(argv):
     flags = parser.add_argument_group(tr('Opzioni'))
     flags.add_argument('-h', '--help', action='help', help=tr('Mostra la guida ed esci'))
     flags.add_argument('--no-browser', action='store_true', help=tr('Stampa l’indirizzo senza aprire la pagina'))
+    flags.add_argument('--mac', action='store_true', help=tr('Usa Safari e i selettori del browser su Mac'))
     flags.add_argument('--port', type=int, default=0, help=tr('Porta locale, 0 per scelta automatica'))
     flags.add_argument('--root', type=Path, help=tr('Cartella dell’archivio'))
     flags.add_argument('--lang', choices=codes, help=tr('Lingua per questa sessione'))
@@ -334,7 +366,9 @@ def _run(argv):
     if not 0 <= args.port <= 65535:
         parser.error(tr('Porta fuori intervallo.'))
     from skymobile.session import Session
-    session = Session(root=args.root.expanduser().resolve() if args.root else None)
+    mac = args.mac or _pythonista_on_mac()
+    session = Session(root=args.root.expanduser().resolve() if args.root else None,
+                      browser_only=mac)
     if args.lang:
         session.language = args.lang
     try:
@@ -342,8 +376,12 @@ def _run(argv):
             worker = threading.Thread(target=server.serve_forever, args=(.12,), daemon=True)
             worker.start()
             try:
+                if mac and not args.no_browser:
+                    print(tr('Lascia Pythonista in esecuzione. Se Safari non si apre, copia in Safari l’indirizzo qui sotto.'))
                 print(server.url, flush=True)
-                if args.no_browser or not _show(server):
+                if mac and not args.no_browser:
+                    _open_safari(server.url)
+                if mac or args.no_browser or not _show(server):
                     while worker.is_alive():
                         worker.join(.5)
             except KeyboardInterrupt:

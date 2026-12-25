@@ -49,7 +49,7 @@ def _clean(value):
 
 
 class Session:
-    def __init__(self, root=None):
+    def __init__(self, root=None, *, browser_only=False):
         self.root = Path(root) if root is not None else api.app_folder()
         self.root.mkdir(parents=True, exist_ok=True)
         self.scratch = tempfile.TemporaryDirectory(prefix='skycrome-live-')
@@ -70,11 +70,17 @@ class Session:
             self.log.archive_interruption()
         self.log.trim()
         self.log.write('INIZIO', 'Skycrome ' + VERSION + ' · motore ' + api.VERSION)
-        self.status = dict(version=VERSION, engine=api.VERSION, native=native.available(),
+        # A Pythonista process on Mac can expose iOS modules even when
+        # the editor and its file pickers are running in Safari.
+        self.browser_only = browser_only
+        self.status = dict(version=VERSION, engine=api.VERSION, native=self._native_panels(),
                            frame=None, seq=0, kind='', busy=False, cancellable=False, message='',
                            error='', result=None, notice=notice, saved=None, ticket=None)
         self.thread = threading.Thread(target=self._worker, name='Skycrome', daemon=True)
         self.thread.start()
+
+    def _native_panels(self):
+        return not self.browser_only and native.available()
 
     def close(self):
         with self.cv:
@@ -511,7 +517,7 @@ class Session:
             if action=='share':
                 ids=payload.get('ids')
                 destination=payload.get('destination')
-                if not native.available() or destination not in ('file','share','photo'):
+                if not self._native_panels() or destination not in ('file','share','photo'):
                     raise ValueError('Destinazione non disponibile.')
                 # The diary has its own ID. Never include it with other files.
                 if ids==['diagnostica.txt'] and destination=='file' and 'diagnostica.txt' in self.files:
@@ -529,7 +535,7 @@ class Session:
                 if side not in (1280,2048):
                     raise ValueError('Lato non valido.')
                 source='demo' if action=='demo' else payload.get('source')
-                if action=='pick' and (not native.available() or source not in ('file','photo')):
+                if action=='pick' and (not self._native_panels() or source not in ('file','photo')):
                     raise ValueError('Usa il selettore del browser.')
                 return self._submit('load',dict(source=source,side=side,ticket=payload.get('ticket')))
             if action=='cancel':
@@ -588,7 +594,7 @@ class Session:
                     data['native'] = full
                     if 'destination' in payload:
                         dest = payload['destination']
-                        if dest not in ('file','photo','share') or not native.available():
+                        if dest not in ('file','photo','share') or not self._native_panels():
                             raise ValueError('Destinazione non disponibile.')
                         if dest == 'photo' and data['outputs']['master']:
                             raise ValueError('Per Foto seleziona solo PNG. Per gli altri prodotti scegli File.')

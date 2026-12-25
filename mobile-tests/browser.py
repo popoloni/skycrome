@@ -118,6 +118,9 @@ def run(page, url, source):
     loc('#content input').first.fill('Prova 3')
     choose('Salva');page.wait_for_selector('#sheet',state='hidden')
     hit('#reset')
+    # Finish the reset before reapplying the preset. Within the debounce
+    # window the editor correctly coalesces both edits into a no-op.
+    rev=ready(rev)
     assert float(loc(GAMMA).input_value())==1
     hit('#presets');choose('Prova 3');choose('Applica preset')
     page.wait_for_function("s=>document.querySelector(s).value==='1.18'",arg=GAMMA)
